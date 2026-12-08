@@ -2034,9 +2034,10 @@
                 if (error) throw error;
                 storageMode = 'hybrid';
                 localStorage.setItem('alba_storage_mode', 'hybrid');
-                await initCloudSync();
+                await initCloudSync({ throwOnError: true });
+                await syncTripsToCloud();
                 await openAccountModal();
-                setAccountMessage('Connexion réussie. Tes voyages sont récupérés.');
+                setAccountMessage('Connexion réussie. Tes voyages du compte ont été récupérés et la copie de cet appareil a été synchronisée.');
             } catch (error) {
                 console.error('Connexion ALBA:', error);
                 setAccountMessage(error.message || 'Connexion impossible. Vérifie tes identifiants.');
