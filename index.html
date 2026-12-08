@@ -738,6 +738,46 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #iphone-frame.theme-future .text-sand,#iphone-frame.theme-future .text-orange-500,#iphone-frame.theme-future .text-amber-500 {color:#A88763!important;}
 #iphone-frame.theme-future .bg-sand {background:#A88763!important;}
 </style>
+<style id="alba-titanium-future-2027">
+/* Futuristic ALBA: titanium, pearl, graphite. No violet, blue, beige or brown. */
+#iphone-frame.theme-future {--alba-accent:#AEB5BE!important;--alba-accent-soft:rgba(174,181,190,.14)!important;--alba-glass-border:rgba(174,181,190,.20)!important;}
+#iphone-frame.theme-light {
+ --alba-bg:#EEF0F3!important;--alba-surface:rgba(255,255,255,.92)!important;--alba-surface-solid:#FFFFFF!important;
+ --alba-text:#171B21!important;--alba-muted:#747D88!important;--alba-line:rgba(80,91,105,.16)!important;
+ --alba-shadow:0 10px 30px rgba(28,36,48,.07)!important;
+ background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.98),transparent 45%),linear-gradient(150deg,#F7F8FA,#E8EBEF 80%,#F1F3F5)!important;
+ color:var(--alba-text)!important;color-scheme:light;
+}
+#iphone-frame.theme-dark {
+ --alba-bg:#101318!important;--alba-surface:rgba(29,34,41,.96)!important;--alba-surface-solid:#1D2229!important;
+ --alba-text:#F1F3F6!important;--alba-muted:#A1A9B3!important;--alba-line:rgba(190,199,210,.14)!important;
+ --alba-shadow:0 14px 34px rgba(0,0,0,.32)!important;
+ background:radial-gradient(ellipse at 14% 0%,rgba(145,156,170,.13),transparent 42%),linear-gradient(155deg,#1B2027,#101318 82%)!important;
+ color:var(--alba-text)!important;color-scheme:dark;
+}
+#iphone-frame.theme-light .bg-white {background:rgba(255,255,255,.94)!important;border-color:var(--alba-line)!important;box-shadow:var(--alba-shadow)!important;}
+#iphone-frame.theme-light .bg-stoneBg,#iphone-frame.theme-light .bg-zinc-50,#iphone-frame.theme-light .bg-zinc-100 {background:rgba(205,212,220,.30)!important;}
+#iphone-frame.theme-light .text-ink {color:var(--alba-text)!important;} #iphone-frame.theme-light .text-muted {color:var(--alba-muted)!important;}
+#iphone-frame.theme-light .border-borderSubtle,#iphone-frame.theme-light .border-brandBorder {border-color:var(--alba-line)!important;}
+#iphone-frame.theme-dark .bg-white {background:var(--alba-surface)!important;border-color:var(--alba-line)!important;box-shadow:var(--alba-shadow)!important;}
+#iphone-frame.theme-dark .bg-stoneBg,#iphone-frame.theme-dark .bg-zinc-50,#iphone-frame.theme-dark .bg-zinc-100 {background:rgba(190,199,210,.07)!important;}
+#iphone-frame.theme-dark .bg-brandBg,#iphone-frame.theme-dark .bg-sandLight {background:rgba(174,181,190,.12)!important;}
+#iphone-frame.theme-dark .text-ink,#iphone-frame.theme-dark .text-zinc-900 {color:var(--alba-text)!important;} #iphone-frame.theme-dark .text-muted,#iphone-frame.theme-dark .text-zinc-400 {color:var(--alba-muted)!important;}
+#iphone-frame.theme-dark .border-borderSubtle,#iphone-frame.theme-dark .border-brandBorder {border-color:var(--alba-line)!important;}
+#iphone-frame.theme-dark .bg-ink,#iphone-frame.theme-dark .bg-zinc-900 {background:#343B45!important;color:#F4F6F8!important;border-color:rgba(190,199,210,.18)!important;}
+#iphone-frame.theme-dark input,#iphone-frame.theme-dark select,#iphone-frame.theme-dark textarea {background:rgba(18,22,28,.96)!important;color:var(--alba-text)!important;border-color:var(--alba-line)!important;}
+#iphone-frame.theme-light #alba-tab-bar {background:rgba(247,248,250,.96)!important;border-color:var(--alba-line)!important;}
+#iphone-frame.theme-dark #alba-tab-bar {background:rgba(25,29,36,.97)!important;border-color:var(--alba-line)!important;}
+#iphone-frame.theme-light #alba-tab-bar .nav-btn.active,#iphone-frame.theme-dark #alba-tab-bar .nav-btn.active {color:var(--alba-text)!important;background:rgba(174,181,190,.20)!important;}
+#iphone-frame .text-sand,#iphone-frame .text-orange-500,#iphone-frame .text-amber-500,#iphone-frame.theme-future .text-sand,#iphone-frame.theme-future .text-orange-500,#iphone-frame.theme-future .text-amber-500 {color:#8D98A5!important;}
+#iphone-frame .bg-sand,#iphone-frame.theme-future .bg-sand {background:#929EAA!important;}
+#iphone-frame .bg-sandLight,#iphone-frame.theme-future .bg-sandLight {background:rgba(174,181,190,.16)!important;}
+#iphone-frame #trip-header-editable::after {border-color:rgba(174,181,190,.24)!important;box-shadow:0 0 0 18px rgba(174,181,190,.055),0 0 0 38px rgba(174,181,190,.03)!important;}
+#iphone-frame.theme-light #trip-header-editable {background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(224,229,235,.58))!important;border-color:rgba(255,255,255,.96)!important;}
+#iphone-frame.theme-dark #trip-header-editable {background:linear-gradient(145deg,rgba(52,59,68,.94),rgba(27,32,39,.90))!important;}
+#iphone-frame input:focus,#iphone-frame select:focus,#iphone-frame textarea:focus {border-color:rgba(145,156,170,.78)!important;box-shadow:0 0 0 3px rgba(145,156,170,.16)!important;}
+#iphone-frame #expenses-list button[aria-label="Modifier la dépense"] {touch-action:manipulation;cursor:pointer;}
+</style>
 </head>
 <body class="bg-zinc-200/80 text-ink antialiased min-h-screen flex items-center justify-center p-0 sm:p-6 selection:bg-sand/20">
 
@@ -6306,6 +6346,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             showToast(wasEditing ? 'Dépense mise à jour' : 'Dépense ajoutée');
         }
 
+        function editExpenseFromButton(button) {
+            const id = button && button.getAttribute('data-expense-id');
+            if (id === null || id === undefined || id === '') return showToast('Identifiant de dépense manquant');
+            editExpense(id);
+        }
+
         function editExpense(id) {
             const trip = getTrip();
             const expense = (trip.expenses || []).find(e => String(e.id) === String(id));
@@ -6534,7 +6580,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <span class="text-xs font-bold text-ink whitespace-nowrap">-${(Number(exp.amountEur || 0) * (historyCurrency === 'EUR' ? 1 : Number(trip.rate || 0))).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})} ${historyCurrency === 'EUR' ? '€' : historyCurrency}</span>
-                            <button type="button" aria-label="Modifier la dépense" onclick="editExpense(${JSON.stringify(exp.id)})" class="w-8 h-8 rounded-lg bg-stoneBg text-muted flex items-center justify-center"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button type="button" aria-label="Modifier la dépense" data-expense-id="${escapeHtml(String(exp.id))}" onclick="editExpenseFromButton(this)" class="w-9 h-9 min-w-9 rounded-xl bg-stoneBg text-muted flex items-center justify-center relative z-10 pointer-events-auto"><i data-lucide="pencil" class="w-4 h-4 pointer-events-none"></i></button>
                             <button type="button" aria-label="Supprimer la dépense" onclick="deleteExpense(${JSON.stringify(exp.id)})" class="w-8 h-8 rounded-lg bg-stoneBg text-muted hover:text-red-500 flex items-center justify-center"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
