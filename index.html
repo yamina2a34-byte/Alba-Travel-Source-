@@ -501,8 +501,9 @@
 
                         <div class="grid grid-cols-2 gap-2">
                             <input id="inspo-title-input" type="text" placeholder="Nom du lieu ou spot" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
-                            <input id="inspo-address-input" type="text" placeholder="Adresse / Ville" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
+                            <input id="inspo-address-input" type="text" placeholder="Adresse précise" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                         </div>
+                        <input id="inspo-city-input" type="text" placeholder="Ville (ex. Alger, Oran, Constantine)" class="w-full bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                         <div class="grid grid-cols-2 gap-2">
                             <input id="inspo-phone-input" type="tel" inputmode="tel" placeholder="Téléphone" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                             <input id="inspo-whatsapp-input" type="tel" inputmode="tel" placeholder="WhatsApp (indicatif pays)" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
@@ -561,7 +562,8 @@
                         <button onclick="setInspoFilter('planned')" data-filter="planned" class="inspo-filter-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-white text-muted border border-borderSubtle transition">Programmé</button>
                     </div>
 
-                    <!-- Ligne 2 : Les 13 catégories -->
+                    <!-- Filtre par ville -->
+                    <div class="flex items-center gap-2"><span class="text-[10px] font-semibold text-muted shrink-0">VILLE</span><select id="inspo-city-filter" onchange="setInspoCityFilter(this.value)" class="min-w-0 flex-1 bg-white text-xs text-ink rounded-xl px-3 py-2 border border-borderSubtle"><option value="ALL">Toutes les villes</option></select></div>
                     <div id="inspo-cat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
 
                     <div id="inspirations-list" class="space-y-2.5"></div>
@@ -869,9 +871,10 @@
 
                     <!-- Expenses History with Sort Selector -->
                     <div class="space-y-2.5">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
                             <div class="flex items-center gap-2">
                                 <h3 class="text-xs font-semibold text-muted uppercase tracking-wider">Historique</h3>
+                                <select id="exp-history-currency" onchange="renderBudget()" aria-label="Devise de l’historique" class="bg-white text-[10px] font-bold text-sand rounded-lg px-2 py-1.5 border border-borderSubtle"><option value="EUR">EUR €</option></select>
                                 <button id="clear-exp-filter-btn" onclick="clearExpenseCategoryFilter()" class="hidden text-[10px] font-semibold bg-sandLight text-sand px-2 py-0.5 rounded-full">Filtre ×</button>
                             </div>
                             <select id="exp-sort-select" onchange="renderBudget()" class="bg-white text-[11px] font-medium text-ink rounded-lg px-2.5 py-1 border border-borderSubtle focus:outline-none">
@@ -1003,6 +1006,7 @@
                 <input id="edit-inspo-title" type="text" placeholder="Nom du lieu" class="w-full bg-stoneBg text-xs font-semibold text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <input id="edit-inspo-url" type="url" placeholder="Lien TikTok, Instagram, Booking..." class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <input id="edit-inspo-address" type="text" placeholder="Adresse" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
+                <input id="edit-inspo-city" type="text" placeholder="Ville (ex. Alger, Oran, Constantine)" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <div class="grid grid-cols-2 gap-2">
                     <input id="edit-inspo-phone" type="tel" inputmode="tel" placeholder="Téléphone" class="bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                     <input id="edit-inspo-whatsapp" type="tel" inputmode="tel" placeholder="WhatsApp (avec indicatif)" class="bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
