@@ -4389,7 +4389,7 @@
                 if (!trip.itinerary[day]) trip.itinerary[day] = [];
                 trip.itinerary[day].push({
                     id: Date.now(), sourceInspirationId: item.id, time, title: item.title,
-                    address: item.address || '', transit: '',
+                    address: item.address || '', city: item.city || '', transit: '',
                     booked: item.booked, tag: item.category
                 });
                 trip.itinerary[day].sort((a, b) => a.time.localeCompare(b.time));
