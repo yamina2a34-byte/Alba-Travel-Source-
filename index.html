@@ -2563,6 +2563,22 @@
                 .subscribe();
         }
 
+        // Compare le contenu réel des voyages : un voyage local plus riche ne doit jamais être remplacé par une copie cloud vide.
+        function tripContentScore(trip) {
+            if (!trip || typeof trip !== 'object') return 0;
+            let score = 0;
+            ['inspirations','expenses','reservations','flights','rentals','todos','companions','luggages','gearList','settlements'].forEach(key => {
+                const list = Array.isArray(trip[key]) ? trip[key] : [];
+                score += list.filter(item => item && (typeof item !== 'object' || Object.keys(item).length > 0)).length * 10;
+            });
+            const itinerary = trip.itinerary && typeof trip.itinerary === 'object' ? trip.itinerary : {};
+            score += Object.values(itinerary).reduce((sum, day) => sum + (Array.isArray(day) ? day.filter(Boolean).length : 0), 0) * 12;
+            const daysMeta = trip.daysMeta && typeof trip.daysMeta === 'object' ? Object.keys(trip.daysMeta).length : 0;
+            score += daysMeta;
+            ['notes','description','destination','startDate','endDate'].forEach(key => { if (String(trip[key] || '').trim()) score += 2; });
+            return score;
+        }
+
         async function performCloudSyncInit(options = {}) {
             ensureSupabaseClient();
             // Le cloud ne doit jamais empêcher ALBA de fonctionner en local.
@@ -2617,14 +2633,22 @@
                 const memberships = membershipResult.data || [];
                 const roleByTrip = new Map(memberships.map(m => [m.trip_id, m.role]));
 
+                // Sauvegarde de secours locale avant toute fusion avec le compte connecté.
+                try { localStorage.setItem('alba_precloud_backup_' + Date.now(), JSON.stringify(state)); } catch (backupError) { console.warn('Sauvegarde pré-cloud indisponible :', backupError); }
                 isHydrating = true;
                 const localById = new Map((state.trips || []).map(t => [t.id, t]));
+                let localCloudContentUpgrades = false;
                 const cloudTrips = (rows || []).map(row => {
                     const role = row.owner_id === albaUserId ? 'owner' : (roleByTrip.get(row.id) || 'viewer');
-                    const local = localById.get(row.id);
-                    const localIsNewer = role !== 'viewer' && local?.updated_at && row.updated_at && new Date(local.updated_at).getTime() > new Date(row.updated_at).getTime();
+                    const cloudTitle = String(row.title || row.data?.title || '').trim().toLocaleLowerCase();
+                    const local = localById.get(row.id) || (state.trips || []).find(t => String(t.title || '').trim().toLocaleLowerCase() === cloudTitle);
+                    const localIsNewer = role !== 'viewer' && !!local && (
+                        (local.updated_at && row.updated_at && new Date(local.updated_at).getTime() > new Date(row.updated_at).getTime()) ||
+                        tripContentScore(local) > tripContentScore(row.data || {})
+                    );
+                    if (localIsNewer) localCloudContentUpgrades = true;
                     const source = localIsNewer ? local : (row.data || {});
-                    return { ...source, id: row.id, title: source.title || row.title || 'Voyage', updated_at: localIsNewer ? local.updated_at : row.updated_at, _albaOwnerId: row.owner_id, _albaRole: role };
+                    return { ...source, id: row.id, title: source.title || row.title || 'Voyage', updated_at: localIsNewer ? (local.updated_at || new Date().toISOString()) : row.updated_at, _albaOwnerId: row.owner_id, _albaRole: role };
                 });
                 knownCloudTripIds = new Set(cloudTrips.filter(t => t._albaRole === 'owner').map(t => t.id));
                 const cloudIds = new Set(cloudTrips.map(t => t.id));
@@ -2636,7 +2660,7 @@
                 state.trips.forEach(t => { t.id = ensureUuid(t.id); });
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                 isHydrating = false;
-                if (localTrips.length || cloudStarterPreferencesUpdated) await syncTripsToCloud();
+                if (localTrips.length || cloudStarterPreferencesUpdated || localCloudContentUpgrades) await syncTripsToCloud();
                 await acceptTripInviteFromUrl();
                 if (location.hash === '') {
                     const { data: refreshedRows } = await supabaseClient.from('trips').select('id,owner_id,title,data,updated_at').order('updated_at', { ascending: false });
