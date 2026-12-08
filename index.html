@@ -2152,9 +2152,33 @@
         function loadState() {
             let saved = null;
             try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('noma_travel_v4_state');
-                if (raw) saved = JSON.parse(raw);
-            } catch (e) { console.warn('Lecture locale impossible', e); }
+                // Récupération non destructive : une ancienne installation peut avoir
+                // une clé v6 vide/incomplète alors que la sauvegarde v4 contient le voyage.
+                const currentRaw = localStorage.getItem(STORAGE_KEY);
+                const legacyRaw = localStorage.getItem('noma_travel_v4_state');
+                const currentState = currentRaw ? JSON.parse(currentRaw) : null;
+                const legacyState = legacyRaw ? JSON.parse(legacyRaw) : null;
+                if (currentState && legacyState && Array.isArray(currentState.trips) && Array.isArray(legacyState.trips)) {
+                    const byId = new Map();
+                    [...legacyState.trips, ...currentState.trips].forEach(trip => {
+                        if (!trip || typeof trip !== 'object') return;
+                        const key = String(trip.id || (trip.title || '') + '|' + (trip.createdAt || ''));
+                        const previous = byId.get(key);
+                        const previousTime = Date.parse(previous?.updated_at || previous?.updatedAt || 0) || 0;
+                        const nextTime = Date.parse(trip.updated_at || trip.updatedAt || 0) || 0;
+                        if (!previous || nextTime >= previousTime) byId.set(key, trip);
+                    });
+                    saved = { ...legacyState, ...currentState, trips: [...byId.values()] };
+                } else {
+                    saved = currentState || legacyState || null;
+                }
+            } catch (e) {
+                console.warn('Lecture locale impossible', e);
+                try {
+                    const fallback = localStorage.getItem('noma_travel_v4_state');
+                    if (fallback) saved = JSON.parse(fallback);
+                } catch (legacyError) { console.warn('Lecture de la sauvegarde historique impossible', legacyError); }
+            }
 
             // Une installation qui possède un état vide/incomplet ne doit jamais rester sur « 0 voyage ».
             // On réinjecte les trois voyages de départ localement, même si une ancienne version a déjà
