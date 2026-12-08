@@ -734,6 +734,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #iphone-frame.theme-light #trip-header-editable {background:linear-gradient(145deg,rgba(255,252,247,.96),rgba(232,220,204,.52))!important;border-color:rgba(255,252,247,.96)!important;}
 #iphone-frame.theme-dark #trip-header-editable {background:linear-gradient(145deg,rgba(53,43,33,.94),rgba(32,26,20,.84))!important;}
 #iphone-frame input:focus,#iphone-frame select:focus,#iphone-frame textarea:focus {border-color:rgba(168,135,99,.70)!important;box-shadow:0 0 0 3px rgba(168,135,99,.13)!important;}
+
+#iphone-frame.theme-future .text-sand,#iphone-frame.theme-future .text-orange-500,#iphone-frame.theme-future .text-amber-500 {color:#A88763!important;}
+#iphone-frame.theme-future .bg-sand {background:#A88763!important;}
 </style>
 </head>
 <body class="bg-zinc-200/80 text-ink antialiased min-h-screen flex items-center justify-center p-0 sm:p-6 selection:bg-sand/20">
@@ -4326,6 +4329,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             }
         }
 
+        function syncAllFlightExpenses(trip) {
+            const before = JSON.stringify(trip.expenses || []);
+            (trip.flights || []).forEach(flight => syncFlightExpense(trip, flight));
+            if (before !== JSON.stringify(trip.expenses || [])) saveState();
+        }
+
         function saveFlight() {
             const trip = getTrip();
             const number = document.getElementById('fl-number').value.trim().toUpperCase() || 'VOL';
@@ -6339,6 +6348,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
         function renderBudget() {
             const trip = getTrip();
+            syncAllFlightExpenses(trip);
             const spent = (trip.expenses || []).reduce((sum, expense) => sum + (Number(expense.amountEur) || 0), 0);
             const totalBudget = Math.max(0, Number(trip.totalBudget) || 0);
             const rem = totalBudget - spent;
