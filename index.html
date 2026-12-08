@@ -500,6 +500,19 @@
                         <p class="text-xs text-muted mt-0.5">Lieux, activités et idées à organiser avant de réserver · Appui long pour modifier</p>
                     </header>
 
+                    <!-- Répertoire des villes -->
+                    <section class="bg-white rounded-2xl p-4 border border-borderSubtle space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div><h2 class="text-sm font-bold text-ink">Mes villes</h2><p class="text-[10px] text-muted">Un répertoire pour classer tous tes lieux</p></div>
+                            <span id="trip-city-count" class="text-[10px] text-muted"></span>
+                        </div>
+                        <div class="flex gap-2">
+                            <input id="new-trip-city" type="text" placeholder="Ajouter une ville…" class="min-w-0 flex-1 bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
+                            <button onclick="addTripCity()" class="shrink-0 px-4 rounded-xl bg-ink text-white text-xs font-semibold">Ajouter</button>
+                        </div>
+                        <div id="trip-cities-list" class="space-y-2"></div>
+                    </section>
+
                     <!-- Quick Add Card -->
                     <div class="bg-white rounded-2xl p-4 border border-borderSubtle shadow-2xs space-y-3">
                         <div class="relative flex items-center">
@@ -512,7 +525,7 @@
                             <input id="inspo-title-input" type="text" placeholder="Nom du lieu ou spot" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                             <input id="inspo-address-input" type="text" placeholder="Adresse précise" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                         </div>
-                        <input id="inspo-city-input" type="text" placeholder="Ville (ex. Alger, Oran, Constantine)" class="w-full bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
+                        <select id="inspo-city-input" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2 border border-borderSubtle"><option value="">Ville à associer (facultatif)</option></select>
                         <div class="grid grid-cols-2 gap-2">
                             <input id="inspo-phone-input" type="tel" inputmode="tel" placeholder="Téléphone" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                             <input id="inspo-whatsapp-input" type="tel" inputmode="tel" placeholder="WhatsApp (indicatif pays)" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
@@ -648,6 +661,11 @@
                         <p class="text-[9px] text-muted">Prévisions actualisées automatiquement. Disponibilité selon l’horizon météo (jusqu’à 16 jours).</p>
                     </div>
                     <div id="itinerary-conflict-alert" class="hidden rounded-xl border border-amber-300/60 bg-amber-50 text-amber-800 px-3 py-2 text-[10px]"></div>
+                    <div class="bg-white rounded-2xl border border-borderSubtle p-3 space-y-2">
+                        <div class="flex items-center justify-between"><span class="text-xs font-semibold text-ink">Sélection multiple</span><button onclick="selectAllItinerarySteps()" class="text-[10px] font-semibold text-sand">Tout sélectionner</button></div>
+                        <div class="flex items-center gap-2"><span id="itinerary-selection-count" class="text-[10px] text-muted flex-1">0 étape sélectionnée</span><button onclick="clearItinerarySelection()" class="text-[10px] text-muted">Effacer</button></div>
+                        <div class="flex gap-2"><select id="bulk-itinerary-city" class="min-w-0 flex-1 bg-stoneBg text-xs text-ink rounded-xl px-3 py-2 border border-borderSubtle"><option value="">Choisir une ville…</option></select><button onclick="assignSelectedItineraryCity()" class="shrink-0 px-3 py-2 bg-ink text-white rounded-xl text-[10px] font-semibold">Attribuer</button></div>
+                    </div>
                     <div id="itinerary-timeline" class="relative pl-4 space-y-2 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-borderSubtle"></div>
 
                     <div class="bg-white rounded-2xl p-4 border border-borderSubtle space-y-2">
@@ -1015,7 +1033,7 @@
                 <input id="edit-inspo-title" type="text" placeholder="Nom du lieu" class="w-full bg-stoneBg text-xs font-semibold text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <input id="edit-inspo-url" type="url" placeholder="Lien TikTok, Instagram, Booking..." class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <input id="edit-inspo-address" type="text" placeholder="Adresse" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
-                <input id="edit-inspo-city" type="text" placeholder="Ville (ex. Alger, Oran, Constantine)" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
+                <select id="edit-inspo-city" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle"><option value="">Sans ville</option></select>
                 <div class="grid grid-cols-2 gap-2">
                     <input id="edit-inspo-phone" type="tel" inputmode="tel" placeholder="Téléphone" class="bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                     <input id="edit-inspo-whatsapp" type="tel" inputmode="tel" placeholder="WhatsApp (avec indicatif)" class="bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
@@ -1864,6 +1882,7 @@
         let editingItineraryStepId = null;
         let inspoFilter = 'all';
         let activeCategoryPill = 'ALL';
+        let selectedItineraryStepIds = new Set();
         let activeInspoCity = 'ALL';
         let activeAssignInspoId = null;
         let selectedDay = 1;
@@ -3986,6 +4005,98 @@
             return u ? 'Lien Web' : 'Note';
         }
 
+        function getTripCities(trip) {
+            if (!trip) return [];
+            if (!Array.isArray(trip.cities)) trip.cities = [];
+            (trip.inspirations || []).forEach(item => {
+                const name = String(item.city || '').trim();
+                if (name && !trip.cities.some(c => c.toLowerCase() === name.toLowerCase())) trip.cities.push(name);
+            });
+            trip.cities = [...new Set(trip.cities.map(c => String(c || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'fr'));
+            return trip.cities;
+        }
+
+        function renderTripCities() {
+            const trip = getTrip();
+            if (!trip) return;
+            const cities = getTripCities(trip);
+            const list = document.getElementById('trip-cities-list');
+            const count = document.getElementById('trip-city-count');
+            if (count) count.textContent = cities.length + ' ville(s)';
+            if (list) list.innerHTML = cities.length ? cities.map((city, i) => `
+                <div class="flex items-center gap-2 rounded-xl bg-stoneBg px-3 py-2">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sand"></i><span class="min-w-0 flex-1 text-xs font-medium text-ink">${escapeHtml(city)}</span>
+                    <button onclick="renameTripCity(${i})" class="p-1.5 text-muted" aria-label="Renommer"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="deleteTripCity(${i})" class="p-1.5 text-muted" aria-label="Supprimer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>`).join('') : '<p class="text-[10px] text-muted py-1">Aucune ville pour le moment. Ajoute ta première ville ci-dessus.</p>';
+            ['inspo-city-input','edit-inspo-city','bulk-itinerary-city'].forEach(id => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                const previous = sel.value;
+                const first = id === 'inspo-city-input' ? 'Ville à associer (facultatif)' : id === 'edit-inspo-city' ? 'Sans ville' : 'Choisir une ville…';
+                sel.innerHTML = '<option value="">' + first + '</option>' + cities.map(c => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join('');
+                sel.value = cities.includes(previous) ? previous : '';
+            });
+            window.lucide?.createIcons?.();
+        }
+
+        function addTripCity() {
+            const trip = getTrip(); const input = document.getElementById('new-trip-city');
+            const name = String(input?.value || '').trim();
+            if (!trip || !name) return;
+            const cities = getTripCities(trip);
+            if (cities.some(c => c.toLowerCase() === name.toLowerCase())) return showToast('Cette ville existe déjà');
+            trip.cities.push(name); input.value = '';
+            saveState(); renderTripCities(); renderInspirations(); renderItinerary();
+            showToast('Ville ajoutée');
+        }
+
+        function renameTripCity(index) {
+            const trip = getTrip(); const cities = getTripCities(trip); const oldName = cities[index];
+            if (!oldName) return;
+            const next = window.prompt('Nouveau nom de la ville :', oldName);
+            if (next == null) return;
+            const name = next.trim();
+            if (!name) return showToast('Le nom ne peut pas être vide');
+            if (cities.some(c => c.toLowerCase() === name.toLowerCase() && c !== oldName)) return showToast('Cette ville existe déjà');
+            trip.cities = cities.map(c => c === oldName ? name : c);
+            (trip.inspirations || []).forEach(item => { if (String(item.city || '').trim() === oldName) item.city = name; });
+            Object.values(trip.itinerary || {}).flat().forEach(step => { if (String(step.city || '').trim() === oldName) step.city = name; });
+            saveState(); renderTripCities(); renderInspirations(); renderItinerary();
+            showToast('Ville renommée');
+        }
+
+        function deleteTripCity(index) {
+            const trip = getTrip(); const cities = getTripCities(trip); const name = cities[index];
+            if (!name || !window.confirm('Supprimer "' + name + '" du répertoire ? Les activités et lieux ne seront pas supprimés, leur ville sera simplement effacée.')) return;
+            trip.cities = cities.filter(c => c !== name);
+            (trip.inspirations || []).forEach(item => { if (String(item.city || '').trim() === name) item.city = ''; });
+            Object.values(trip.itinerary || {}).flat().forEach(step => { if (String(step.city || '').trim() === name) step.city = ''; });
+            saveState(); renderTripCities(); renderInspirations(); renderItinerary();
+            showToast('Ville supprimée du répertoire');
+        }
+
+        function updateItinerarySelection(id, checked) {
+            if (checked) selectedItineraryStepIds.add(String(id)); else selectedItineraryStepIds.delete(String(id));
+            const count = document.getElementById('itinerary-selection-count');
+            if (count) count.textContent = selectedItineraryStepIds.size + ' étape(s) sélectionnée(s)';
+        }
+        function selectAllItinerarySteps() {
+            const trip = getTrip(); (trip?.itinerary?.[selectedDay] || []).forEach(step => selectedItineraryStepIds.add(String(step.id)));
+            renderItinerary();
+        }
+        function clearItinerarySelection() { selectedItineraryStepIds.clear(); renderItinerary(); }
+        function assignSelectedItineraryCity() {
+            const trip = getTrip(); const city = document.getElementById('bulk-itinerary-city')?.value || '';
+            if (!trip || !city || !selectedItineraryStepIds.size) return showToast('Sélectionne des étapes et une ville');
+            let updated = 0;
+            Object.values(trip.itinerary || {}).flat().forEach(step => {
+                if (selectedItineraryStepIds.has(String(step.id))) { step.city = city; updated++; }
+            });
+            selectedItineraryStepIds.clear(); saveState(); renderItinerary();
+            showToast(updated + ' étape(s) associée(s) à ' + city);
+        }
+
         function addInspiration() {
             const trip = getTrip();
             const url = document.getElementById('inspo-url-input').value.trim();
@@ -3999,6 +4110,7 @@
             const hours = document.getElementById('inspo-hours-input').value.trim();
             const duration = document.getElementById('inspo-duration-input').value.trim();
             const category = document.getElementById('inspo-category-select').value;
+            if (city && !getTripCities(trip).some(c => c.toLowerCase() === city.toLowerCase())) trip.cities.push(city);
 
             if (!url && !title && !pendingPhotoDataUrl) {
                 showToast('Ajoute un lien, un nom ou une photo');
@@ -4076,6 +4188,7 @@
             const item = trip.inspirations.find(i => i.id === id);
             if (!item) return;
             editingInspoId = id;
+            renderTripCities();
             document.getElementById('edit-inspo-title').value = item.title || '';
             document.getElementById('edit-inspo-url').value = item.url || '';
             document.getElementById('edit-inspo-address').value = item.address || '';
@@ -4156,6 +4269,7 @@
 
         function renderInspirations() {
             const trip = getTrip();
+            renderTripCities();
             const unorg = trip.inspirations.filter(i => i.status === 'unorganized').length;
             document.getElementById('count-unorganized').textContent = unorg;
             document.getElementById('header-badge-count').textContent = unorg;
@@ -4787,6 +4901,9 @@
 
         function renderItinerary() {
             const trip = getTrip();
+            renderTripCities();
+            const selectionCount = document.getElementById('itinerary-selection-count');
+            if (selectionCount) selectionCount.textContent = selectedItineraryStepIds.size + ' étape(s) sélectionnée(s)';
             const meta = trip.daysMeta[selectedDay] || { title: `Jour ${selectedDay}`, date: '' };
             document.getElementById('current-day-title').textContent = meta.title;
             const journalInput = document.getElementById('day-journal-input');
@@ -4858,6 +4975,7 @@
                         <div class="absolute -left-[13px] top-4 w-2.5 h-2.5 rounded-full bg-sand ring-4 ring-stoneBg"></div>
                         <div class="bg-white rounded-2xl p-3.5 border border-borderSubtle">
                             <div class="flex items-center justify-between mb-1 gap-2">
+                                <label class="flex items-center gap-1.5 text-[9px] text-muted"><input type="checkbox" class="rounded border-borderSubtle" ${selectedItineraryStepIds.has(String(step.id)) ? 'checked' : ''} onchange="updateItinerarySelection(${step.id}, this.checked)"> Sélectionner</label>
                                 <div class="flex items-center gap-2 min-w-0">
                                     <button type="button" class="step-drag-handle shrink-0 w-7 h-8 rounded-lg bg-stoneBg text-muted flex items-center justify-center cursor-grab active:cursor-grabbing" style="touch-action:none" aria-label="Maintenir pour déplacer"><i data-lucide="grip-vertical" class="w-4 h-4"></i></button>
                                     <span class="text-xs font-bold text-ink">${step.time}</span>
@@ -4871,6 +4989,7 @@
                                 </div>
                             </div>
                             <h3 class="text-xs font-semibold text-ink">${step.title}</h3>
+                            ${step.city ? `<p class="text-[10px] text-sand mt-0.5">📍 ${escapeHtml(step.city)}</p>` : ''}
                             ${step.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(step.address)}" target="_blank" class="text-[11px] text-sand flex items-center gap-1 mt-1"><i data-lucide="map-pin" class="w-3 h-3"></i> ${step.address}</a>` : ''}
                             ${step.durationMinutes ? `<p class="text-[10px] text-muted mt-1">Durée prévue : ${step.durationMinutes >= 60 ? `${Math.floor(step.durationMinutes/60)} h${step.durationMinutes%60 ? ` ${step.durationMinutes%60} min` : ''}` : `${step.durationMinutes} min`}</p>` : ''}
                             <div class="flex items-center justify-between mt-2"><button onclick="openReservationForStep(${step.id})" class="text-[10px] font-semibold text-sand flex items-center gap-1"><i data-lucide="ticket" class="w-3 h-3"></i> Lier une réservation</button><span class="text-[9px] text-muted">Maintenir ⋮⋮ pour déplacer</span></div>
