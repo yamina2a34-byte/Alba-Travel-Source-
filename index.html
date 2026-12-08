@@ -5366,6 +5366,15 @@
             else if (sortMode === 'payer') list.sort((a, b) => (a.paidBy || '').localeCompare(b.paidBy || ''));
             else if (sortMode === 'method') list.sort((a, b) => (a.method || 'CB').localeCompare(b.method || 'CB'));
 
+            const historyCurrencySelect = document.getElementById('exp-history-currency');
+            const previousHistoryCurrency = historyCurrencySelect?.value || 'EUR';
+            const localCurrency = trip.currency || 'LOCAL';
+            if (historyCurrencySelect) {
+                historyCurrencySelect.innerHTML = '<option value="EUR">EUR €</option>' + (localCurrency !== 'EUR' ? '<option value="' + escapeHtml(localCurrency) + '">' + escapeHtml(localCurrency) + '</option>' : '');
+                historyCurrencySelect.value = previousHistoryCurrency === localCurrency && localCurrency !== 'EUR' ? localCurrency : 'EUR';
+            }
+            const historyCurrency = historyCurrencySelect?.value || 'EUR';
+
             document.getElementById('expenses-list').innerHTML = list.length ? list.map(exp => {
                 const methodBadge = exp.method === 'Espèces' ? '💵 Espèces' : '💳 CB';
                 return `
@@ -5379,7 +5388,7 @@
                             <p class="text-[9px] text-muted">Partagé avec : ${(exp.splitWith || getTripPeople(trip)).join(', ')}</p>
                         </div>
                         <div class="flex items-center gap-2.5">
-                            <span class="text-xs font-bold text-ink">-${exp.amountEur.toFixed(2)} €</span>
+                            <span class="text-xs font-bold text-ink">-${(Number(exp.amountEur || 0) * (historyCurrency === 'EUR' ? 1 : Number(trip.rate || 0))).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})} ${historyCurrency === 'EUR' ? '€' : historyCurrency}</span>
                             <button onclick="deleteExpense(${exp.id})" class="text-muted hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
