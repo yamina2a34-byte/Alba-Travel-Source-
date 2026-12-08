@@ -2205,7 +2205,7 @@
             // Évite de réécrire tout l'état local deux fois à chaque démarrage.
             // Avec des photos / beaucoup de voyages, JSON.stringify était une source
             // de blocage visible de plusieurs secondes sur iPhone.
-            if (missingStarters.length > 0 || demoTemplatesUpdated || starterPreferencesUpdated || !Array.isArray(restoredState.templates) || JSON.stringify(restored.templates) !== JSON.stringify(restoredState.templates)) {
+            if (missingStarters.length > 0 || demoTemplatesUpdated || starterPreferencesUpdated || !Array.isArray(restoredState.templates) || JSON.stringify(restored.trips) !== JSON.stringify(restoredState.trips) || JSON.stringify(restored.templates) !== JSON.stringify(restoredState.templates)) {
                 try {
                     const serialized = JSON.stringify(restored);
                     localStorage.setItem(STORAGE_KEY, serialized);
