@@ -1519,6 +1519,12 @@
                     </div>
                     <p id="storage-mode-status" class="text-[10px] text-muted">Mode actuel : synchronisation cloud activée.</p>
                     <button onclick="saveToCloudNow()" class="w-full mt-2 border border-borderSubtle bg-stoneBg text-ink text-[11px] font-semibold py-2.5 rounded-xl">Sauvegarder maintenant</button>
+                    <div class="grid grid-cols-2 gap-2 mt-2">
+                        <button onclick="exportAlbaBackup()" class="border border-borderSubtle bg-white text-ink text-[11px] font-semibold py-2.5 rounded-xl">↓ Exporter une sauvegarde</button>
+                        <button onclick="document.getElementById('alba-backup-input').click()" class="border border-borderSubtle bg-white text-ink text-[11px] font-semibold py-2.5 rounded-xl">↑ Restaurer une sauvegarde</button>
+                    </div>
+                    <input id="alba-backup-input" type="file" accept="application/json,.json" class="hidden" onchange="importAlbaBackup(this)">
+                    <p class="text-[9px] text-muted">Une copie complète de tes voyages et modèles. La restauration fusionne les données sans remplacer tes voyages actuels.</p>
                 </div>
                 <div class="border-t border-borderSubtle pt-3 flex items-center justify-between">
                     <div><h4 class="text-xs font-bold text-ink">Corbeille</h4><p class="text-[10px] text-muted">Restaurer les voyages supprimés</p></div>
@@ -2104,6 +2110,80 @@
             }
         }
 
+        function exportAlbaBackup() {
+            try {
+                const snapshot = {
+                    format: 'alba-travel-backup',
+                    version: 1,
+                    createdAt: new Date().toISOString(),
+                    app: 'ALBA Travel',
+                    state: JSON.parse(JSON.stringify(state))
+                };
+                const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                const stamp = new Date().toISOString().slice(0, 10);
+                link.href = url;
+                link.download = 'ALBA-sauvegarde-' + stamp + '.json';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                showToast('Sauvegarde ALBA exportée');
+            } catch (error) {
+                console.error('Export sauvegarde ALBA:', error);
+                showToast('Impossible de créer la sauvegarde');
+            }
+        }
+
+        async function importAlbaBackup(input) {
+            const file = input?.files?.[0];
+            if (!file) return;
+            try {
+                if (file.size > 25 * 1024 * 1024) throw new Error('Le fichier dépasse 25 Mo.');
+                const parsed = JSON.parse(await file.text());
+                const incoming = parsed?.format === 'alba-travel-backup' ? parsed.state : parsed?.state || parsed;
+                if (!incoming || !Array.isArray(incoming.trips)) throw new Error('Ce fichier ne contient pas de sauvegarde ALBA valide.');
+                const current = Array.isArray(state.trips) ? state.trips : [];
+                const byId = new Map(current.map(trip => [String(trip.id), trip]));
+                let restoredCount = 0;
+                incoming.trips.forEach(rawTrip => {
+                    if (!rawTrip || typeof rawTrip !== 'object') return;
+                    const trip = { ...rawTrip, id: ensureUuid(rawTrip.id) };
+                    const existing = byId.get(String(trip.id));
+                    if (!existing) {
+                        byId.set(String(trip.id), trip);
+                        restoredCount++;
+                        return;
+                    }
+                    const backupTime = Date.parse(trip.updated_at || trip.updatedAt || 0) || 0;
+                    const currentTime = Date.parse(existing.updated_at || existing.updatedAt || 0) || 0;
+                    if (backupTime > currentTime || (backupTime === currentTime && JSON.stringify(trip).length > JSON.stringify(existing).length)) {
+                        byId.set(String(trip.id), trip);
+                        restoredCount++;
+                    }
+                });
+                const merged = { ...incoming, ...state, trips: [...byId.values()] };
+                if (Array.isArray(incoming.templates)) {
+                    const templates = new Map((state.templates || []).map(item => [String(item.id || item.name), item]));
+                    incoming.templates.forEach(item => { if (item) templates.set(String(item.id || item.name), item); });
+                    merged.templates = [...templates.values()];
+                }
+                state = merged;
+                const serialized = JSON.stringify(state);
+                localStorage.setItem(STORAGE_KEY, serialized);
+                localStorage.setItem('noma_travel_v4_state', serialized);
+                if (storageMode === 'hybrid' && albaUserId) scheduleCloudSync();
+                renderHome();
+                showToast(restoredCount + ' voyage(s) restauré(s) ou actualisé(s)');
+            } catch (error) {
+                console.error('Import sauvegarde ALBA:', error);
+                showToast(error.message || 'Sauvegarde impossible à restaurer');
+            } finally {
+                if (input) input.value = '';
+            }
+        }
+
         function refreshStoragePreferenceUI() {
             document.querySelectorAll('[data-storage-choice]').forEach(btn => {
                 const active = btn.dataset.storageChoice === storageMode;
@@ -2297,10 +2377,8 @@
                     trip._albaRole = 'owner';
                 }
             }
-            for (const id of removedOwnedIds) {
-                const { error } = await supabaseClient.from('trips').delete().eq('id', id).eq('owner_id', albaUserId);
-                if (error) throw error;
-            }
+            // Sécurité anti-perte : une absence locale ne déclenche jamais une suppression cloud.
+            // Les suppressions volontaires passent par la corbeille (deletedAt), synchronisée comme donnée.
             knownCloudTripIds = currentOwnedIds;
             lastSyncError = '';
         }
