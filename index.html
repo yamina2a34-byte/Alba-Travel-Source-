@@ -1593,11 +1593,24 @@
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InppcWJrbHFwc3JzeGJxdnp5bmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1OTE5NTIsImV4cCI6MjExMDE2Nzk1Mn0.ODNBckkvVx8dZADI7RHO1ljx3m55dfm8X99yFbLpDBE';
         // Supabase est optionnel au démarrage : l'application locale doit fonctionner
         // même si le CDN est lent, bloqué ou momentanément indisponible.
-        let supabaseClient = window.supabase?.createClient
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-                auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-            })
-            : null;
+        // Le CDN Supabase est chargé avec defer dans le head : le script principal
+        // peut donc s'exécuter avant lui. On crée le client à la demande, puis à DOMContentLoaded.
+        let supabaseClient = null;
+        function ensureSupabaseClient() {
+            if (!supabaseClient && window.supabase?.createClient) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+                    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+                });
+            }
+            return supabaseClient;
+        }
+        function withAlbaTimeout(promise, ms, message) {
+            let timer;
+            return Promise.race([
+                Promise.resolve(promise),
+                new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message || 'Le service met trop de temps à répondre.')), ms); })
+            ]).finally(() => clearTimeout(timer));
+        }
         let albaUserId = null;
         let syncQueue = Promise.resolve();
         let syncTimer = null;
@@ -1916,14 +1929,25 @@
             applyTheme(); refreshStoragePreferenceUI(); document.getElementById('preferences-modal').classList.remove('hidden'); window.lucide?.createIcons?.();
         }
         async function openAccountModal() {
+            const modal = document.getElementById('account-modal');
+            const statusLabel = document.getElementById('account-status-label');
+            modal.classList.remove('hidden');
+            if (statusLabel) statusLabel.textContent = 'Vérification du compte…';
+            setAccountMessage('Récupération de ta session ALBA…');
+            const client = ensureSupabaseClient();
+            if (!client) {
+                if (statusLabel) statusLabel.textContent = 'Service de compte indisponible';
+                setAccountMessage('Le module de connexion n’a pas pu se charger. Vérifie Internet puis relance ALBA.');
+                return;
+            }
             let user = null;
             try {
-                const { data, error } = await supabaseClient.auth.getUser();
+                const { data, error } = await withAlbaTimeout(client.auth.getSession(), 9000, 'La vérification du compte prend trop de temps. Réessaie avec une meilleure connexion.');
                 if (error) throw error;
-                user = data.user;
+                user = data?.session?.user || null;
             } catch (error) {
+                if (statusLabel) statusLabel.textContent = 'Vérification interrompue';
                 setAccountMessage(error.message || 'Impossible de vérifier la session. Vérifie ta connexion puis réessaie.');
-                document.getElementById('account-modal').classList.remove('hidden');
                 return;
             }
             const hasEmail = !!user?.email;
@@ -1944,7 +1968,6 @@
                 : hasPendingEmail || (isRegistered && !isEmailConfirmed)
                     ? 'Adresse en attente de confirmation : ' + user.email + '. Ouvre le lien reçu par e-mail sur cet appareil, puis reviens ici pour définir ton mot de passe.'
                     : 'Tu utilises actuellement ALBA en mode invité. Crée ton compte pour conserver tes voyages et les retrouver sur un autre appareil.';
-            const statusLabel = document.getElementById('account-status-label');
             if (statusLabel) statusLabel.textContent = isRegistered && isEmailConfirmed ? 'Compte personnel connecté' : hasPendingEmail ? 'Confirmation de l’e-mail en attente' : 'Mode invité · compte non créé';
             const details = document.getElementById('account-details');
             if (details) {
@@ -1960,7 +1983,6 @@
             document.getElementById('account-password').value = '';
             document.getElementById('account-new-password').value = '';
             document.getElementById('account-message').textContent = '';
-            document.getElementById('account-modal').classList.remove('hidden');
             window.lucide?.createIcons?.();
         }
         function setAccountMessage(message) {
@@ -1989,6 +2011,7 @@
         }
 
         async function createAlbaAccount() {
+            if (!ensureSupabaseClient()) return setAccountMessage('Le service de compte est indisponible. Relance ALBA puis réessaie.');
             const email = document.getElementById('account-email').value.trim();
             if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setAccountMessage('Entre une adresse e-mail valide.');
             const button = document.getElementById('account-create-button');
@@ -2026,6 +2049,7 @@
             }
         }
         async function setAlbaPassword() {
+            if (!ensureSupabaseClient()) return setAccountMessage('Le service de compte est indisponible. Relance ALBA puis réessaie.');
             const password = document.getElementById('account-new-password').value;
             if (password.length < 8) return setAccountMessage('Choisis un mot de passe de 8 caractères minimum.');
             try {
@@ -2044,25 +2068,35 @@
             }
         }
         async function loginAlbaAccount() {
+            const client = ensureSupabaseClient();
+            if (!client) return setAccountMessage('Le service de compte est indisponible. Relance ALBA puis réessaie.');
             const email = document.getElementById('account-email').value.trim();
             const password = document.getElementById('account-password').value;
             if (!email || !password) return setAccountMessage('Renseigne ton e-mail et ton mot de passe.');
-            setAccountMessage('Connexion…');
+            const button = document.querySelector('#account-form button[onclick="loginAlbaAccount()"]');
+            if (button) { button.disabled = true; button.textContent = 'Connexion en cours…'; }
+            setAccountMessage('Connexion à ton compte ALBA…');
             try {
-                const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-                if (error) throw error;
+                const result = await withAlbaTimeout(client.auth.signInWithPassword({ email, password }), 15000, 'La connexion prend trop de temps. Vérifie Internet puis réessaie.');
+                if (result.error) throw result.error;
                 storageMode = 'hybrid';
                 localStorage.setItem('alba_storage_mode', 'hybrid');
-                await initCloudSync({ throwOnError: true });
-                await syncTripsToCloud();
+                // Après authentification, on force une nouvelle lecture avec l'identité qui vient de se connecter.
+                cloudInitPromise = null;
+                await withAlbaTimeout(performCloudSyncInit({ throwOnError: true }), 30000, 'Le compte est connecté, mais le chargement des voyages prend trop de temps. Réessaie la synchronisation.');
+                await withAlbaTimeout(syncTripsToCloud(), 20000, 'La sauvegarde des voyages prend trop de temps. Tes données locales sont conservées.');
                 await openAccountModal();
                 setAccountMessage('Connexion réussie. Tes voyages du compte ont été récupérés et la copie de cet appareil a été synchronisée.');
             } catch (error) {
                 console.error('Connexion ALBA:', error);
-                setAccountMessage(error.message || 'Connexion impossible. Vérifie tes identifiants.');
+                setAccountMessage(explainAccountError(error) || 'Connexion impossible. Vérifie tes identifiants.');
+            } finally {
+                if (button) { button.disabled = false; button.textContent = 'J’ai déjà un compte · Me connecter'; }
             }
         }
         async function resetAlbaPassword() {
+            const client = ensureSupabaseClient();
+            if (!client) return setAccountMessage('Le service de compte est indisponible. Relance ALBA puis réessaie.');
             const email = document.getElementById('account-email').value.trim();
             if (!email) return setAccountMessage('Entre ton adresse e-mail pour recevoir le lien de réinitialisation.');
             try {
@@ -2074,6 +2108,7 @@
             }
         }
         async function signOutAlbaAccount() {
+            if (!ensureSupabaseClient()) return setAccountMessage('Le service de compte est indisponible.');
             if (!window.confirm('Se déconnecter de ce compte sur cet appareil ? Les voyages enregistrés dans ton compte resteront dans le cloud.')) return;
             try {
                 await syncTripsToCloud();
@@ -2109,6 +2144,7 @@
             showToast(mode === 'local' ? 'ALBA Local activé' : 'Synchronisation ALBA activée');
         }
         async function saveToCloudNow() {
+            ensureSupabaseClient();
             const button = document.querySelector('button[onclick="saveToCloudNow()"]');
             if (button) { button.disabled = true; button.textContent = 'Sauvegarde en cours…'; }
             try {
@@ -2130,7 +2166,7 @@
             }
         }
 
-        function exportAlbaBackup() {
+        async function exportAlbaBackup() {
             try {
                 const snapshot = {
                     format: 'alba-travel-backup',
@@ -2139,20 +2175,27 @@
                     app: 'ALBA Travel',
                     state: JSON.parse(JSON.stringify(state))
                 };
-                const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
                 const stamp = new Date().toISOString().slice(0, 10);
+                const file = new File([JSON.stringify(snapshot, null, 2)], 'ALBA-sauvegarde-' + stamp + '.json', { type: 'application/json' });
+                if (navigator.share && navigator.canShare?.({ files: [file] })) {
+                    await navigator.share({ files: [file], title: 'Sauvegarde ALBA Travel' });
+                    showToast('Sauvegarde prête à être enregistrée ou partagée');
+                    return;
+                }
+                const url = URL.createObjectURL(file);
+                const link = document.createElement('a');
                 link.href = url;
-                link.download = 'ALBA-sauvegarde-' + stamp + '.json';
+                link.download = file.name;
+                link.rel = 'noopener';
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
                 showToast('Sauvegarde ALBA exportée');
             } catch (error) {
+                if (error?.name === 'AbortError') return;
                 console.error('Export sauvegarde ALBA:', error);
-                showToast('Impossible de créer la sauvegarde');
+                showToast(error.message || 'Impossible de créer la sauvegarde');
             }
         }
 
@@ -2521,6 +2564,7 @@
         }
 
         async function performCloudSyncInit(options = {}) {
+            ensureSupabaseClient();
             // Le cloud ne doit jamais empêcher ALBA de fonctionner en local.
             // Si le CDN Supabase n'est pas disponible, on conserve immédiatement la copie locale.
             if (!supabaseClient) {
@@ -2543,9 +2587,11 @@
                 return;
             }
             try {
-                let { data: { session } } = await supabaseClient.auth.getSession();
+                const sessionResult = await withAlbaTimeout(supabaseClient.auth.getSession(), 10000, 'La session cloud met trop de temps à répondre.');
+                let session = sessionResult.data?.session;
+                if (sessionResult.error) throw sessionResult.error;
                 if (!session) {
-                    const { data, error } = await supabaseClient.auth.signInAnonymously();
+                    const { data, error } = await withAlbaTimeout(supabaseClient.auth.signInAnonymously(), 10000, 'La connexion invitée met trop de temps à répondre.');
                     if (error) throw error;
                     session = data.session;
                 }
@@ -2556,14 +2602,16 @@
                 // Le RPC est idempotent : les voyages déjà présents ne sont jamais dupliqués.
                 // Le seed est une amélioration, pas un verrou : son échec ne doit jamais empêcher
                 // le chargement des voyages déjà accessibles au compte.
-                const { data: starterTripsCreated, error: starterSeedError } = await supabaseClient.rpc('seed_alba_starter_trips');
+                const seedResult = await withAlbaTimeout(supabaseClient.rpc('seed_alba_starter_trips'), 4500, 'Initialisation des voyages modèles trop lente.').catch(error => ({ data: null, error }));
+                const starterTripsCreated = seedResult.data;
+                const starterSeedError = seedResult.error;
                 if (starterSeedError) console.warn('ALBA seed de démarrage indisponible :', starterSeedError);
                 if (starterTripsCreated) console.info('ALBA :', starterTripsCreated, 'voyage(s) de démarrage ajouté(s).');
 
-                const [{ data: rows, error }, membershipResult] = await Promise.all([
+                const [{ data: rows, error }, membershipResult] = await withAlbaTimeout(Promise.all([
                     supabaseClient.from('trips').select('id,owner_id,title,data,updated_at').order('updated_at', { ascending: false }),
                     supabaseClient.from('trip_members').select('trip_id,role').eq('user_id', albaUserId)
-                ]);
+                ]), 14000, 'Le chargement des voyages prend trop de temps. La copie de cet appareil est conservée.');
                 if (error) throw error;
                 if (membershipResult.error) console.warn('ALBA memberships indisponibles :', membershipResult.error);
                 const memberships = membershipResult.data || [];
@@ -5667,10 +5715,29 @@
             const rentals = (trip.rentals || []).map(r=>`<li><strong>${escapePrintHtml(r.provider || r.name || 'Location')}</strong> — ${escapePrintHtml(r.pickup || r.pickupLocation || '')} · ${escapePrintHtml(r.startDate || '')}</li>`).join('');
             const expenses = (trip.expenses || []).map(e=>`<tr><td>${escapePrintHtml(e.label)}</td><td>${escapePrintHtml(e.category)}</td><td>${escapePrintHtml(e.paidBy)}</td><td>${Number(e.amountEur || 0).toFixed(2)} €</td></tr>`).join('');
             const totalSpent = (trip.expenses || []).reduce((sum,e)=>sum+Number(e.amountEur||0),0);
+            const printDocument = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${escapePrintHtml(trip.title)} — ALBA</title><style>body{font:12px/1.5 Arial,sans-serif;color:#242321;margin:32px;padding-top:58px}.pdf-nav{position:fixed;top:0;left:0;right:0;z-index:10;padding:12px 16px;background:rgba(250,250,250,.97);border-bottom:1px solid #e4e4e7;display:flex;align-items:center;gap:12px}.pdf-nav button{border:1px solid #ddd;background:white;border-radius:999px;padding:9px 14px;font-weight:600;color:#242321}.pdf-nav span{font-size:12px;color:#777}h1{font:28px Georgia;margin:0}h2{font:18px Georgia;border-bottom:1px solid #ddd;padding-bottom:6px;margin-top:28px}h3{font-size:14px;margin-bottom:4px}.muted{color:#777}section{break-inside:avoid}li{margin:5px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;border-bottom:1px solid #ddd}.cover{padding:18px;background:#f4eee5;border-radius:12px}@media print{body{margin:15mm}.no-print{display:none}}</style></head><body><nav class="pdf-nav no-print"><button type="button" onclick="window.close();if(!window.closed)history.back()">‹ Retour à ALBA</button><span>Balaye aussi vers la droite pour revenir</span></nav><div class="cover"><p style="letter-spacing:4px;color:#a66f57">ALBA TRAVEL</p><h1>${escapePrintHtml(trip.title)}</h1><p>${escapePrintHtml(trip.destination || '')} · ${escapePrintHtml(trip.duration || '')} jours</p><p class="muted">Carnet de voyage exporté le ${new Date().toLocaleDateString('fr-FR')}</p></div><h2>Réservations — vols</h2><ul>${flights || '<li>Aucun vol renseigné</li>'}</ul><h2>Locations de véhicule</h2><ul>${rentals || '<li>Aucune location renseignée</li>'}</ul><h2>Autres réservations</h2><ul>${reservations || '<li>Aucune autre réservation</li>'}</ul><h2>Itinéraire</h2>${itineraryHtml || '<p>Aucun itinéraire renseigné.</p>'}<h2>Budget</h2><p>Budget prévu : ${Number(trip.totalBudget||0).toFixed(2)} € · Dépenses enregistrées : ${totalSpent.toFixed(2)} € · Restant : ${(Number(trip.totalBudget||0)-totalSpent).toFixed(2)} €</p><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Payé par</th><th>Montant</th></tr></thead><tbody>${expenses || '<tr><td colspan="4">Aucune dépense</td></tr>'}</tbody></table><p class="muted">Document privé généré localement par ALBA TRAVEL.</p><script>let sx=0,sy=0;document.addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});document.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(sx<55&&t.clientX-sx>70&&Math.abs(t.clientY-sy)<65){window.close();if(!window.closed)history.back()}},{passive:true});window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`;
             const w = window.open('', '_blank');
-            if (!w) return showToast('Autorise les fenêtres surgissantes pour exporter le PDF');
-            w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${escapePrintHtml(trip.title)} — ALBA</title><style>body{font:12px/1.5 Arial,sans-serif;color:#242321;margin:32px;padding-top:58px}.pdf-nav{position:fixed;top:0;left:0;right:0;z-index:10;padding:12px 16px;background:rgba(250,250,250,.97);border-bottom:1px solid #e4e4e7;display:flex;align-items:center;gap:12px}.pdf-nav button{border:1px solid #ddd;background:white;border-radius:999px;padding:9px 14px;font-weight:600;color:#242321}.pdf-nav span{font-size:12px;color:#777}h1{font:28px Georgia;margin:0}h2{font:18px Georgia;border-bottom:1px solid #ddd;padding-bottom:6px;margin-top:28px}h3{font-size:14px;margin-bottom:4px}.muted{color:#777}section{break-inside:avoid}li{margin:5px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;border-bottom:1px solid #ddd}.cover{padding:18px;background:#f4eee5;border-radius:12px}@media print{body{margin:15mm}.no-print{display:none}}</style></head><body><nav class="pdf-nav no-print"><button type="button" onclick="window.close();if(!window.closed)history.back()">‹ Retour à ALBA</button><span>Balaye aussi vers la droite pour revenir</span></nav><div class="cover"><p style="letter-spacing:4px;color:#a66f57">ALBA TRAVEL</p><h1>${escapePrintHtml(trip.title)}</h1><p>${escapePrintHtml(trip.destination || '')} · ${escapePrintHtml(trip.duration || '')} jours</p><p class="muted">Carnet de voyage exporté le ${new Date().toLocaleDateString('fr-FR')}</p></div><h2>Réservations — vols</h2><ul>${flights || '<li>Aucun vol renseigné</li>'}</ul><h2>Locations de véhicule</h2><ul>${rentals || '<li>Aucune location renseignée</li>'}</ul><h2>Autres réservations</h2><ul>${reservations || '<li>Aucune autre réservation</li>'}</ul><h2>Itinéraire</h2>${itineraryHtml || '<p>Aucun itinéraire renseigné.</p>'}<h2>Budget</h2><p>Budget prévu : ${Number(trip.totalBudget||0).toFixed(2)} € · Dépenses enregistrées : ${totalSpent.toFixed(2)} € · Restant : ${(Number(trip.totalBudget||0)-totalSpent).toFixed(2)} €</p><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Payé par</th><th>Montant</th></tr></thead><tbody>${expenses || '<tr><td colspan="4">Aucune dépense</td></tr>'}</tbody></table><p class="muted">Document privé généré localement par ALBA TRAVEL.</p><script>let sx=0,sy=0;document.addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});document.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(sx<55&&t.clientX-sx>70&&Math.abs(t.clientY-sy)<65){window.close();if(!window.closed)history.back()}},{passive:true});window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
-            w.document.close();
+            if (w) {
+                w.document.write(printDocument);
+                w.document.close();
+                return;
+            }
+            // Dans l'app installée iOS, les pop-ups peuvent être bloquées : proposer le partage du document imprimable.
+            const printableFile = new File([printDocument], 'ALBA-' + (trip.title || 'Voyage').replace(/[^a-z0-9-_]+/gi, '-') + '.html', { type: 'text/html' });
+            if (navigator.share && navigator.canShare?.({ files: [printableFile] })) {
+                navigator.share({ files: [printableFile], title: 'Carnet de voyage ALBA' })
+                    .then(() => showToast('Document prêt à être enregistré ou imprimé'))
+                    .catch(error => { if (error?.name !== 'AbortError') showToast('Partage indisponible. Réessaie depuis Safari.'); });
+                return;
+            }
+            const printUrl = URL.createObjectURL(printableFile);
+            const fallbackLink = document.createElement('a');
+            fallbackLink.href = printUrl;
+            fallbackLink.target = '_blank';
+            fallbackLink.rel = 'noopener';
+            fallbackLink.click();
+            setTimeout(() => URL.revokeObjectURL(printUrl), 60000);
+            showToast('Document exportable ouvert. Utilise Partager puis Imprimer pour créer le PDF.');
         }
 
         // --- COMPANIONS & SHARE/IMPORT ---
@@ -6297,6 +6364,7 @@
         // Le moteur d'icônes est externe : son indisponibilité ne doit jamais empêcher
         // l'application locale de démarrer.
         window.addEventListener('DOMContentLoaded', () => {
+            ensureSupabaseClient();
             const createAccountButton = document.getElementById('account-create-button');
             if (createAccountButton) createAccountButton.addEventListener('click', createAlbaAccount);
             applyTheme();
