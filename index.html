@@ -6252,7 +6252,149 @@
             const rentals = (trip.rentals || []).map(r=>`<li><strong>${escapePrintHtml(r.provider || r.name || 'Location')}</strong> — ${escapePrintHtml(r.pickup || r.pickupLocation || '')} · ${escapePrintHtml(r.startDate || '')}</li>`).join('');
             const expenses = (trip.expenses || []).map(e=>`<tr><td>${escapePrintHtml(e.label)}</td><td>${escapePrintHtml(e.category)}</td><td>${escapePrintHtml(e.paidBy)}</td><td>${Number(e.amountEur || 0).toFixed(2)} €</td></tr>`).join('');
             const totalSpent = (trip.expenses || []).reduce((sum,e)=>sum+Number(e.amountEur||0),0);
-            const printDocument = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${escapePrintHtml(trip.title)} — ALBA</title><style>body{font:12px/1.5 Arial,sans-serif;color:#242321;margin:32px;padding-top:58px}.pdf-nav{position:fixed;top:0;left:0;right:0;z-index:10;padding:12px 16px;background:rgba(250,250,250,.97);border-bottom:1px solid #e4e4e7;display:flex;align-items:center;gap:12px}.pdf-nav button{border:1px solid #ddd;background:white;border-radius:999px;padding:9px 14px;font-weight:600;color:#242321}.pdf-nav span{font-size:12px;color:#777}h1{font:28px Georgia;margin:0}h2{font:18px Georgia;border-bottom:1px solid #ddd;padding-bottom:6px;margin-top:28px}h3{font-size:14px;margin-bottom:4px}.muted{color:#777}section{break-inside:avoid}li{margin:5px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;border-bottom:1px solid #ddd}.cover{padding:18px;background:#f4eee5;border-radius:12px}@media print{body{margin:15mm}.no-print{display:none}}</style></head><body><nav class="pdf-nav no-print"><button type="button" onclick="window.close();if(!window.closed)history.back()">‹ Retour à ALBA</button><span>Balaye aussi vers la droite pour revenir</span></nav><div class="cover"><p style="letter-spacing:4px;color:#a66f57">ALBA TRAVEL</p><h1>${escapePrintHtml(trip.title)}</h1><p>${escapePrintHtml(trip.destination || '')} · ${escapePrintHtml(trip.duration || '')} jours</p><p class="muted">Carnet de voyage exporté le ${new Date().toLocaleDateString('fr-FR')}</p></div><h2>Réservations — vols</h2><ul>${flights || '<li>Aucun vol renseigné</li>'}</ul><h2>Locations de véhicule</h2><ul>${rentals || '<li>Aucune location renseignée</li>'}</ul><h2>Autres réservations</h2><ul>${reservations || '<li>Aucune autre réservation</li>'}</ul><h2>Itinéraire</h2>${itineraryHtml || '<p>Aucun itinéraire renseigné.</p>'}<h2>Budget</h2><p>Budget prévu : ${Number(trip.totalBudget||0).toFixed(2)} € · Dépenses enregistrées : ${totalSpent.toFixed(2)} € · Restant : ${(Number(trip.totalBudget||0)-totalSpent).toFixed(2)} €</p><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Payé par</th><th>Montant</th></tr></thead><tbody>${expenses || '<tr><td colspan="4">Aucune dépense</td></tr>'}</tbody></table><p class="muted">Document privé généré localement par ALBA TRAVEL.</p><script>let sx=0,sy=0;document.addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});document.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(sx<55&&t.clientX-sx>70&&Math.abs(t.clientY-sy)<65){window.close();if(!window.closed)history.back()}},{passive:true});window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`;
+            const printDocument = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${escapePrintHtml(trip.title)} — ALBA</title><style>body{font:12px/1.5 Arial,sans-serif;color:#242321;margin:32px;padding-top:58px}.pdf-nav{position:fixed;top:0;left:0;right:0;z-index:10;padding:12px 16px;background:rgba(250,250,250,.97);border-bottom:1px solid #e4e4e7;display:flex;align-items:center;gap:12px}.pdf-nav button{border:1px solid #ddd;background:white;border-radius:999px;padding:9px 14px;font-weight:600;color:#242321}.pdf-nav span{font-size:12px;color:#777}h1{font:28px Georgia;margin:0}h2{font:18px Georgia;border-bottom:1px solid #ddd;padding-bottom:6px;margin-top:28px}h3{font-size:14px;margin-bottom:4px}.muted{color:#777}section{break-inside:avoid}li{margin:5px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;border-bottom:1px solid #ddd}.cover{padding:18px;background:#f4eee5;border-radius:12px}@media print{body{margin:15mm}.no-print{display:none}}
+        /* ALBA NIGHTSHIFT — independent cool-toned dark identity */
+        #iphone-frame.theme-dark {
+          --alba-accent:#8fc5ff;
+          --alba-accent-soft:rgba(93,166,245,.15);
+          --alba-bg:#080e18;
+          --alba-surface:rgba(20,32,49,.82);
+          --alba-surface-solid:#142238;
+          --alba-text:#f2f7ff;
+          --alba-muted:#9eafc5;
+          --alba-line:rgba(151,190,232,.16);
+          --alba-shadow:0 16px 42px rgba(0,0,0,.3);
+          background:
+            radial-gradient(ellipse at 12% -4%,rgba(46,104,173,.28),transparent 38%),
+            radial-gradient(ellipse at 100% 38%,rgba(47,77,126,.18),transparent 34%),
+            linear-gradient(160deg,#0b1422 0%,#080e18 68%,#0b1420 100%) !important;
+          color:var(--alba-text)!important;
+          color-scheme:dark;
+        }
+        body.alba-dark-outer { background:#060b13!important; }
+        #iphone-frame.theme-dark::before {
+          background:
+            radial-gradient(ellipse at 88% 4%,rgba(83,157,238,.17),transparent 33%),
+            radial-gradient(ellipse at 4% 52%,rgba(64,112,180,.08),transparent 31%);
+        }
+        #iphone-frame.theme-dark .bg-white,
+        #iphone-frame.theme-dark .bg-white.rounded-2xl,
+        #iphone-frame.theme-dark .bg-white.rounded-3xl {
+          background:linear-gradient(145deg,rgba(25,40,60,.91),rgba(15,26,42,.88))!important;
+          border-color:var(--alba-line)!important;
+          color:var(--alba-text);
+          box-shadow:var(--alba-shadow);
+        }
+        #iphone-frame.theme-dark .bg-stoneBg,
+        #iphone-frame.theme-dark .bg-zinc-50,
+        #iphone-frame.theme-dark .bg-zinc-100 { background-color:rgba(16,28,44,.76)!important; }
+        #iphone-frame.theme-dark .bg-brandBg,
+        #iphone-frame.theme-dark .bg-brandBg\/60,
+        #iphone-frame.theme-dark .bg-sandLight,
+        #iphone-frame.theme-dark .bg-sandLight.text-sand {
+          background:rgba(72,139,211,.14)!important;
+          color:#a9d3ff!important;
+        }
+        #iphone-frame.theme-dark .text-sand,
+        #iphone-frame.theme-dark .text-amber-600,
+        #iphone-frame.theme-dark .text-orange-500 { color:#9bcaff!important; }
+        #iphone-frame.theme-dark .border-sand,
+        #iphone-frame.theme-dark .border-brandBorder,
+        #iphone-frame.theme-dark .border-brandBorder\/60,
+        #iphone-frame.theme-dark .border-borderSubtle,
+        #iphone-frame.theme-dark .border-zinc-200 { border-color:var(--alba-line)!important; }
+        #iphone-frame.theme-dark .text-ink,
+        #iphone-frame.theme-dark .text-zinc-900 { color:var(--alba-text)!important; }
+        #iphone-frame.theme-dark .text-muted,
+        #iphone-frame.theme-dark .text-zinc-400 { color:var(--alba-muted)!important; }
+        #iphone-frame.theme-dark .bg-ink,
+        #iphone-frame.theme-dark .bg-zinc-900 {
+          background:linear-gradient(135deg,#1d3858,#12243b)!important;
+          color:#f4f8ff!important;
+          border:1px solid rgba(139,190,244,.17);
+        }
+        #iphone-frame.theme-dark .bg-ink .text-white,
+        #iphone-frame.theme-dark .bg-ink.text-white,
+        #iphone-frame.theme-dark .bg-zinc-900 .text-white { color:#f4f8ff!important; }
+        #iphone-frame.theme-dark .bg-zinc-200 { background:#263a53!important; }
+        #iphone-frame.theme-dark .ios-tab-blur,
+        #iphone-frame.theme-dark #alba-tab-bar {
+          background:rgba(8,16,28,.88)!important;
+          border:1px solid rgba(144,187,235,.17)!important;
+          box-shadow:0 14px 42px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.055)!important;
+          -webkit-backdrop-filter:blur(30px) saturate(1.45);
+          backdrop-filter:blur(30px) saturate(1.45);
+        }
+        #iphone-frame.theme-dark #alba-tab-bar .nav-btn.active {
+          color:#b9dcff!important;
+          background:linear-gradient(145deg,rgba(66,133,202,.24),rgba(31,70,116,.2))!important;
+          box-shadow:inset 0 1px rgba(255,255,255,.08),0 4px 18px rgba(0,0,0,.2);
+        }
+        #iphone-frame.theme-dark input,
+        #iphone-frame.theme-dark select,
+        #iphone-frame.theme-dark textarea {
+          background:rgba(12,24,40,.9)!important;
+          color:var(--alba-text)!important;
+          border-color:var(--alba-line)!important;
+          box-shadow:inset 0 1px rgba(255,255,255,.025);
+        }
+        #iphone-frame.theme-dark input::placeholder,
+        #iphone-frame.theme-dark textarea::placeholder { color:#8297b0!important; }
+        #iphone-frame.theme-dark .bg-emerald-50 { background:#12352f!important; }
+        #iphone-frame.theme-dark .text-emerald-700 { color:#8de0c0!important; }
+        #iphone-frame.theme-dark .bg-red-50 { background:#3a202b!important; }
+        #iphone-frame.theme-dark .text-red-500 { color:#ff9cac!important; }
+        #iphone-frame.theme-dark #trip-header-editable {
+          background:linear-gradient(145deg,rgba(27,48,73,.94),rgba(13,25,42,.88))!important;
+          border-color:rgba(145,190,239,.2)!important;
+          box-shadow:0 18px 48px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.075);
+        }
+        #iphone-frame.theme-dark #trip-header-editable::after {
+          border-color:rgba(121,181,245,.24);
+          box-shadow:0 0 0 18px rgba(121,181,245,.055),0 0 0 38px rgba(121,181,245,.03);
+        }
+        #iphone-frame.theme-dark .bg-zinc-900.text-white,
+        #iphone-frame.theme-dark .text-white.bg-ink { color:#f4f8ff!important; }
+        #iphone-frame.theme-dark [data-theme-choice].ring-sand {
+          --tw-ring-color:#8fc5ff!important;
+          background:rgba(65,132,199,.18)!important;
+          color:#c0e0ff!important;
+        }
+        #iphone-frame.theme-dark .focus\:ring-sand:focus,
+        #iphone-frame.theme-dark button:focus-visible,
+        #iphone-frame.theme-dark a:focus-visible,
+        #iphone-frame.theme-dark input:focus-visible,
+        #iphone-frame.theme-dark select:focus-visible,
+        #iphone-frame.theme-dark textarea:focus-visible {
+          outline-color:#8fc5ff!important;
+          --tw-ring-color:rgba(105,174,239,.55)!important;
+        }
+        #iphone-frame.theme-dark #preferences-modal > div,
+        #iphone-frame.theme-dark [id$="-modal"] > div:first-child {
+          background-color:#111d2d!important;
+          color:var(--alba-text);
+          border-color:var(--alba-line);
+        }
+        #iphone-frame.theme-dark .bg-white .text-sand,
+        #iphone-frame.theme-dark .bg-white .text-ink { color:inherit; }
+        #iphone-frame.theme-dark .shadow-sm,
+        #iphone-frame.theme-dark .shadow-md { box-shadow:0 12px 32px rgba(0,0,0,.22)!important; }
+        #iphone-frame.theme-dark .text-rose-500,
+        #iphone-frame.theme-dark .text-pink-500 { color:#ff9db9!important; }
+        #iphone-frame.theme-dark .bg-rose-50,
+        #iphone-frame.theme-dark .bg-pink-50 { background:#382033!important; }
+        #iphone-frame.theme-dark .bg-blue-50 { background:#142d49!important; }
+        #iphone-frame.theme-dark .text-blue-600 { color:#9bcaff!important; }
+        #iphone-frame.theme-dark .bg-amber-50 { background:#2b2b22!important; }
+        #iphone-frame.theme-dark .text-amber-700 { color:#d6d9a4!important; }
+        #iphone-frame.theme-dark .bg-purple-50 { background:#282345!important; }
+        #iphone-frame.theme-dark .text-purple-600 { color:#c4b5ff!important; }
+        #iphone-frame.theme-dark .bg-orange-50 { background:#30251f!important; }
+        #iphone-frame.theme-dark .text-orange-600 { color:#ffc39c!important; }
+        @media(prefers-reduced-motion:reduce) {
+          #iphone-frame.theme-future, #iphone-frame.theme-future * { animation-duration:.01ms!important; }
+        }
+</style></head><body><nav class="pdf-nav no-print"><button type="button" onclick="window.close();if(!window.closed)history.back()">‹ Retour à ALBA</button><span>Balaye aussi vers la droite pour revenir</span></nav><div class="cover"><p style="letter-spacing:4px;color:#a66f57">ALBA TRAVEL</p><h1>${escapePrintHtml(trip.title)}</h1><p>${escapePrintHtml(trip.destination || '')} · ${escapePrintHtml(trip.duration || '')} jours</p><p class="muted">Carnet de voyage exporté le ${new Date().toLocaleDateString('fr-FR')}</p></div><h2>Réservations — vols</h2><ul>${flights || '<li>Aucun vol renseigné</li>'}</ul><h2>Locations de véhicule</h2><ul>${rentals || '<li>Aucune location renseignée</li>'}</ul><h2>Autres réservations</h2><ul>${reservations || '<li>Aucune autre réservation</li>'}</ul><h2>Itinéraire</h2>${itineraryHtml || '<p>Aucun itinéraire renseigné.</p>'}<h2>Budget</h2><p>Budget prévu : ${Number(trip.totalBudget||0).toFixed(2)} € · Dépenses enregistrées : ${totalSpent.toFixed(2)} € · Restant : ${(Number(trip.totalBudget||0)-totalSpent).toFixed(2)} €</p><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Payé par</th><th>Montant</th></tr></thead><tbody>${expenses || '<tr><td colspan="4">Aucune dépense</td></tr>'}</tbody></table><p class="muted">Document privé généré localement par ALBA TRAVEL.</p><script>let sx=0,sy=0;document.addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});document.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(sx<55&&t.clientX-sx>70&&Math.abs(t.clientY-sy)<65){window.close();if(!window.closed)history.back()}},{passive:true});window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`;
             const w = window.open('', '_blank');
             if (w) {
                 w.document.write(printDocument);
@@ -6923,7 +7065,7 @@
                 runWhenIdle(() => initCloudSync(), 2200);
                 runWhenIdle(() => {
                     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-                        navigator.serviceWorker.register('./sw.js?v=29')
+                        navigator.serviceWorker.register('./sw.js?v=30')
                             .then(reg => reg.update().catch(() => {}))
                             .catch(err => console.warn('ALBA offline worker:', err));
                     }
