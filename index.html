@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Alba">
     <title>Alba Travel — Organisateur de Voyage</title>
-    <meta name="theme-color" content="#EBDEC5">
+    <meta name="theme-color" content="#0B1220">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -30,12 +30,12 @@
                     },
                     colors: {
                         stoneBg: '#FAFAFA',
-                        brandBg: '#EBDEC5',
-                        brandBorder: '#DFCDAE',
+                        brandBg: '#EAF2FC',
+                        brandBorder: '#D4E1F1',
                         ink: '#18181B',
                         muted: '#71717A',
-                        sand: '#B77A5F',
-                        sandLight: '#FDF6F3',
+                        sand: '#438FE8',
+                        sandLight: '#EDF5FF',
                         borderSubtle: '#E4E4E7',
                     }
                 }
@@ -506,6 +506,109 @@
           #iphone-frame.theme-future .tab-content > header,
           #iphone-frame.theme-future #trip-header-editable { animation:none!important; }
         }
+</style>
+
+<style id="alba-2027-cold-design">
+/* ALBA 2027 — cold, luminous, technology-led identity. No beige/brown accents. */
+#iphone-frame.theme-future {
+  --alba-accent:#65B8FF !important;
+  --alba-accent-soft:rgba(75,164,255,.14) !important;
+  --alba-glass-border:rgba(135,184,235,.22) !important;
+}
+#iphone-frame.theme-light {
+  --alba-bg:#F3F7FC !important;
+  --alba-surface:rgba(255,255,255,.78) !important;
+  --alba-surface-solid:#FFFFFF !important;
+  --alba-text:#111D30 !important;
+  --alba-muted:#71829A !important;
+  --alba-line:rgba(93,125,165,.18) !important;
+  --alba-shadow:0 14px 38px rgba(35,70,115,.09) !important;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(177,211,250,.48),transparent 40%),
+    radial-gradient(ellipse at 100% 42%,rgba(199,224,250,.34),transparent 36%),
+    var(--alba-bg) !important;
+}
+#iphone-frame.theme-dark {
+  --alba-bg:#080E19 !important;
+  --alba-surface:rgba(19,31,49,.82) !important;
+  --alba-surface-solid:#131F31 !important;
+  --alba-text:#F1F6FF !important;
+  --alba-muted:#9AAEC8 !important;
+  --alba-line:rgba(143,184,235,.17) !important;
+  --alba-shadow:0 16px 42px rgba(0,0,0,.3) !important;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(36,91,151,.28),transparent 42%),
+    radial-gradient(ellipse at 100% 46%,rgba(34,74,119,.16),transparent 38%),
+    var(--alba-bg) !important;
+}
+/* Re-map every legacy warm utility/accent to ALBA ice blue. */
+#iphone-frame.theme-future .text-sand,
+#iphone-frame.theme-future .text-orange-500,
+#iphone-frame.theme-future .text-amber-500 { color:#438FE8 !important; }
+#iphone-frame.theme-future .bg-sand,
+#iphone-frame.theme-future .bg-orange-500,
+#iphone-frame.theme-future .bg-amber-500 { background-color:#438FE8 !important; }
+#iphone-frame.theme-future .bg-sandLight,
+#iphone-frame.theme-future .bg-brandBg,
+#iphone-frame.theme-future .bg-brandBg\/60 {
+  background:rgba(86,157,230,.10) !important;
+}
+#iphone-frame.theme-future .border-brandBorder,
+#iphone-frame.theme-future .border-brandBorder\/60 { border-color:rgba(105,158,215,.24) !important; }
+#iphone-frame.theme-future .ring-sand,
+#iphone-frame.theme-future .focus\:ring-sand:focus { --tw-ring-color:rgba(76,157,238,.55) !important; }
+#iphone-frame.theme-future button:focus-visible,
+#iphone-frame.theme-future a:focus-visible,
+#iphone-frame.theme-future input:focus-visible,
+#iphone-frame.theme-future select:focus-visible,
+#iphone-frame.theme-future textarea:focus-visible { outline-color:rgba(87,169,255,.8) !important; }
+#iphone-frame.theme-future input:focus,
+#iphone-frame.theme-future select:focus,
+#iphone-frame.theme-future textarea:focus {
+  border-color:rgba(87,169,255,.75) !important;
+  box-shadow:0 0 0 3px rgba(87,169,255,.14) !important;
+}
+#iphone-frame.theme-light #alba-tab-bar {
+  background:rgba(247,251,255,.78) !important;
+  border-color:rgba(255,255,255,.92) !important;
+}
+#iphone-frame.theme-light #alba-tab-bar .nav-btn.active {
+  color:#2677C8 !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(219,237,255,.82)) !important;
+}
+#iphone-frame.theme-dark #alba-tab-bar {
+  background:rgba(10,19,32,.88) !important;
+  border-color:rgba(132,177,231,.2) !important;
+}
+#iphone-frame.theme-dark #alba-tab-bar .nav-btn.active {
+  color:#A9D8FF !important;
+  background:linear-gradient(145deg,rgba(48,105,164,.3),rgba(32,62,98,.22)) !important;
+}
+#iphone-frame.theme-dark .bg-sandLight,
+#iphone-frame.theme-dark .bg-brandBg,
+#iphone-frame.theme-dark .bg-brandBg\/60 { background:rgba(70,133,198,.16) !important; }
+#iphone-frame.theme-dark .text-sand,
+#iphone-frame.theme-dark .bg-sandLight.text-sand { color:#9BD1FF !important; }
+#iphone-frame.theme-dark .border-brandBorder,
+#iphone-frame.theme-dark .border-brandBorder\/60 { border-color:rgba(125,174,226,.22) !important; }
+#iphone-frame.theme-dark .bg-ink { background:#1A2C43 !important; color:#F2F7FF !important; }
+#iphone-frame.theme-dark .bg-ink .text-white,
+#iphone-frame.theme-dark .bg-ink.text-white { color:#F2F7FF !important; }
+#iphone-frame.theme-dark input,
+#iphone-frame.theme-dark select,
+#iphone-frame.theme-dark textarea { background:rgba(15,27,43,.94) !important; border-color:rgba(137,177,224,.2) !important; }
+#iphone-frame.theme-dark .text-zinc-400 { color:#9AAEC8 !important; }
+/* Neutralize old outer-shell navigation and focus colors too. */
+#alba-tab-bar { border-color:rgba(117,153,195,.2) !important; }
+#alba-tab-bar .nav-btn.active { color:#438FE8 !important; background:rgba(76,151,226,.1) !important; }
+#alba-tab-bar .nav-btn.active::before { background:#65B8FF !important; }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline-color:rgba(76,157,238,.78) !important; }
+.dragging-section { border-color:#65B8FF !important; }
+@media (prefers-reduced-motion:no-preference) {
+  #iphone-frame.theme-future .bg-white { transition:background .25s ease,border-color .25s ease,box-shadow .25s ease; }
+  #iphone-frame.theme-future .rounded-2xl,
+  #iphone-frame.theme-future .rounded-3xl { box-shadow:0 8px 28px rgba(28,66,112,.045); }
+}
 </style>
 </head>
 <body class="bg-zinc-200/80 text-ink antialiased min-h-screen flex items-center justify-center p-0 sm:p-6 selection:bg-sand/20">
@@ -7065,7 +7168,7 @@
                 runWhenIdle(() => initCloudSync(), 2200);
                 runWhenIdle(() => {
                     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-                        navigator.serviceWorker.register('./sw.js?v=30')
+                        navigator.serviceWorker.register('./sw.js?v=31')
                             .then(reg => reg.update().catch(() => {}))
                             .catch(err => console.warn('ALBA offline worker:', err));
                     }
