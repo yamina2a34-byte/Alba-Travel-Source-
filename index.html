@@ -94,7 +94,7 @@
             transition: color .2s ease, background .2s ease, transform .2s ease;
         }
         #alba-tab-bar .nav-btn.active {
-            color: #9b6048;
+            color: #438FE8;
             background: rgba(183, 122, 95, .09);
         }
         #alba-tab-bar .nav-btn.active::before {
@@ -105,7 +105,7 @@
             width: 20px;
             height: 2px;
             border-radius: 2px;
-            background: #B77A5F;
+            background: #438FE8;
             transform: translateX(-50%);
         }
         #alba-tab-bar .nav-btn span:not(#nav-inspo-dot) {
@@ -128,7 +128,7 @@
         }
         #iphone-frame.theme-dark #alba-tab-bar .nav-btn.active {
             background: rgba(183, 122, 95, .16);
-            color: #e1ad92;
+            color: #9BD1FF;
         }
         /* Feuilles iOS : présentation cohérente, confortable et adaptée aux encoches. */
         #item-detail-modal > div:first-child,
@@ -215,7 +215,7 @@
             opacity: 0.65;
             transform: scale(0.98);
             box-shadow: 0 12px 24px -6px rgba(24, 24, 27, 0.18);
-            border-color: #B77A5F !important;
+            border-color: #438FE8 !important;
         }
         .long-press-hint {
             user-select: none;
@@ -226,12 +226,12 @@
         #iphone-frame.theme-dark { background:#171615; color:#f2eee8; color-scheme:dark; }
         #iphone-frame.theme-dark .bg-white { background-color:#242321 !important; }
         #iphone-frame.theme-dark .bg-stoneBg, #iphone-frame.theme-dark .bg-zinc-50, #iphone-frame.theme-dark .bg-zinc-100 { background-color:#302e2b !important; }
-        #iphone-frame.theme-dark .bg-brandBg, #iphone-frame.theme-dark .bg-brandBg\/60 { background-color:#30291f !important; }
+        #iphone-frame.theme-dark .bg-brandBg, #iphone-frame.theme-dark .bg-brandBg\/60 { background-color:#14243A !important; }
         #iphone-frame.theme-dark .text-ink { color:#f2eee8 !important; }
         #iphone-frame.theme-dark .text-muted { color:#b8b1a7 !important; }
         #iphone-frame.theme-dark .border-borderSubtle, #iphone-frame.theme-dark .border-zinc-200 { border-color:#49453f !important; }
-        #iphone-frame.theme-dark .border-brandBorder, #iphone-frame.theme-dark .border-brandBorder\/60 { border-color:#5b4937 !important; }
-        #iphone-frame.theme-dark .bg-sandLight { background-color:#392d27 !important; }
+        #iphone-frame.theme-dark .border-brandBorder, #iphone-frame.theme-dark .border-brandBorder\/60 { border-color:#294766 !important; }
+        #iphone-frame.theme-dark .bg-sandLight { background-color:#172B43 !important; }
         #iphone-frame.theme-dark input, #iphone-frame.theme-dark select, #iphone-frame.theme-dark textarea { background-color:#302e2b !important; color:#f2eee8 !important; border-color:#514c45 !important; }
         #iphone-frame.theme-dark input::placeholder, #iphone-frame.theme-dark textarea::placeholder { color:#aaa197 !important; }
         #iphone-frame.theme-dark .ios-tab-blur { background-color:rgba(35,34,32,.96) !important; }
@@ -250,7 +250,7 @@
     
         /* ALBA FUTURE — interface spatiale, deux palettes natives, sans toucher aux données. */
         #iphone-frame.theme-future {
-            --alba-accent: #b77a5f;
+            --alba-accent: #438FE8;
             --alba-accent-soft: rgba(183,122,95,.12);
             --alba-glass-border: rgba(130,145,165,.18);
             isolation: isolate;
@@ -349,7 +349,7 @@
             backdrop-filter: blur(30px) saturate(1.4);
         }
         #iphone-frame.theme-dark #alba-tab-bar .nav-btn.active {
-            color: #f0c7ad !important;
+            color: #A9D8FF !important;
             background: linear-gradient(145deg, rgba(183,122,95,.2), rgba(76,91,112,.22)) !important;
             box-shadow: inset 0 1px rgba(255,255,255,.07), 0 4px 16px rgba(0,0,0,.18);
         }
@@ -963,8 +963,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                         <div class="flex items-center gap-4">
                             <div class="relative w-24 h-24 shrink-0">
                                 <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90" aria-hidden="true">
-                                    <circle cx="50" cy="50" r="40" fill="none" stroke="#EBDEC5" stroke-width="8"></circle>
-                                    <circle id="trip-readiness-ring" cx="50" cy="50" r="40" fill="none" stroke="#B77A5F" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="transition-all duration-500"></circle>
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="#EAF2FC" stroke-width="8"></circle>
+                                    <circle id="trip-readiness-ring" cx="50" cy="50" r="40" fill="none" stroke="#438FE8" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="transition-all duration-500"></circle>
                                 </svg>
                                 <div class="absolute inset-0 flex flex-col items-center justify-center">
                                     <span id="trip-readiness-score" class="text-xl font-semibold text-ink tabular-nums">—</span>
@@ -5221,7 +5221,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                         totalMeters += route.distance;
                         totalSeconds += route.duration;
                         const routeCoords = route.geometry.coordinates.map(c => [c[1], c[0]]);
-                        L.polyline(routeCoords, { color: '#B77A5F', weight: 5, opacity: .9, lineCap: 'round', lineJoin: 'round' }).addTo(leafletLayerGroup);
+                        L.polyline(routeCoords, { color: '#438FE8', weight: 5, opacity: .9, lineCap: 'round', lineJoin: 'round' }).addTo(leafletLayerGroup);
                         if (!trip.mapRouteCache) trip.mapRouteCache = {};
                         const rawGeometry = route.geometry.coordinates;
                         const stride = Math.max(1, Math.ceil(rawGeometry.length / 300));
@@ -5235,7 +5235,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                             totalMeters += Number(cachedRoute.distance || 0);
                             totalSeconds += Number(cachedRoute.duration || 0);
                             const cachedCoords = cachedRoute.geometry.map(c => [c[1], c[0]]);
-                            L.polyline(cachedCoords, { color: '#B77A5F', weight: 5, opacity: .65, dashArray: '7 7', lineCap: 'round', lineJoin: 'round' }).addTo(leafletLayerGroup);
+                            L.polyline(cachedCoords, { color: '#438FE8', weight: 5, opacity: .65, dashArray: '7 7', lineCap: 'round', lineJoin: 'round' }).addTo(leafletLayerGroup);
                             details.insertAdjacentHTML('beforeend', `<div class="rounded-xl border border-borderSubtle p-3"><div class="flex items-center justify-between"><p class="text-[11px] font-bold text-ink">Jour ${group.day} · itinéraire mémorisé</p><p class="text-[10px] font-semibold text-sand">${(Number(cachedRoute.distance || 0) / 1000).toFixed(1).replace('.', ',')} km · ${formatRouteDuration(Number(cachedRoute.duration || 0))}</p></div><p class="text-[10px] text-muted mt-1">Dernier trajet calculé enregistré sur cet appareil ou synchronisé avec le voyage.</p></div>`);
                         } else {
                             details.insertAdjacentHTML('beforeend', `<div class="rounded-xl border border-amber-200 bg-amber-50 p-3"><p class="text-[11px] font-bold text-amber-900">Jour ${group.day} · Route non calculée</p><p class="text-[10px] text-amber-800 mt-1">Le service de calcul routier ne répond pas et aucun trajet mémorisé n'est disponible. Les étapes restent visibles sur la carte.</p></div>`);
