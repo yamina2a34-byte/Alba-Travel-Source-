@@ -588,6 +588,15 @@
                     <div class="flex items-center gap-2"><span class="text-[10px] font-semibold text-muted shrink-0">VILLE</span><select id="inspo-city-filter" onchange="setInspoCityFilter(this.value)" class="min-w-0 flex-1 bg-white text-xs text-ink rounded-xl px-3 py-2 border border-borderSubtle"><option value="ALL">Toutes les villes</option></select></div>
                     <div id="inspo-cat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
 
+                    <div class="flex items-center justify-between gap-2">
+                        <button onclick="toggleInspoSelectionMode()" id="inspo-selection-toggle" class="text-[10px] font-semibold text-sand px-3 py-2 rounded-xl border border-sand/30 bg-sandLight">Sélectionner plusieurs</button>
+                        <div id="inspo-bulk-toolbar" class="hidden flex-1 flex items-center justify-end gap-2">
+                            <span id="inspo-selection-count" class="text-[10px] font-semibold text-ink">0 sélectionné</span>
+                            <button onclick="selectAllVisibleInspirations()" class="text-[10px] text-muted underline">Tout sélectionner</button>
+                            <button onclick="openBulkInspoModal()" class="text-[10px] font-semibold bg-ink text-white px-3 py-2 rounded-xl">Modifier</button>
+                            <button onclick="clearInspoSelection()" class="text-[10px] text-muted px-1">Annuler</button>
+                        </div>
+                    </div>
                     <div id="inspirations-list" class="space-y-2.5"></div>
                 </section>
 
@@ -1021,6 +1030,24 @@
         </div>
 
         <!-- 4. ÉDITION D'UN BLOC INSPIRATION (APPUI LONG) -->
+        <div id="bulk-inspo-modal" class="hidden absolute inset-0 z-50 bg-zinc-950/40 backdrop-blur-[2px] flex items-end justify-center">
+            <div class="bg-white w-full rounded-t-3xl p-5 pb-8 space-y-3 shadow-xl max-h-[88vh] overflow-y-auto no-scrollbar">
+                <div class="w-10 h-1 bg-zinc-200 rounded-full mx-auto"></div>
+                <div class="flex items-center justify-between">
+                    <div><h3 class="text-base font-bold text-ink">Modifier la sélection</h3><p id="bulk-inspo-subtitle" class="text-[10px] text-muted mt-0.5">Les mêmes réglages seront appliqués à tous les éléments choisis.</p></div>
+                    <button onclick="closeModal('bulk-inspo-modal')" class="w-7 h-7 rounded-full bg-stoneBg flex items-center justify-center text-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <p class="text-[10px] text-muted">Laisse « Ne pas modifier » pour conserver la valeur actuelle de chaque inspiration.</p>
+                <label class="block text-[10px] font-semibold text-muted">VILLE</label>
+                <select id="bulk-inspo-city" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-3 border border-borderSubtle"><option value="__KEEP__">Ne pas modifier</option><option value="__CLEAR__">Retirer la ville</option></select>
+                <label class="block text-[10px] font-semibold text-muted">CATÉGORIE</label>
+                <select id="bulk-inspo-category" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-3 border border-borderSubtle"><option value="__KEEP__">Ne pas modifier</option></select>
+                <label class="block text-[10px] font-semibold text-muted">RÉSERVATION</label>
+                <select id="bulk-inspo-booked" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-3 border border-borderSubtle"><option value="__KEEP__">Ne pas modifier</option><option value="true">Marquer comme réservé</option><option value="false">À réserver</option></select>
+                <button onclick="applyBulkInspoChanges()" class="w-full bg-ink text-white text-xs font-semibold py-3.5 rounded-xl">Appliquer à toute la sélection</button>
+            </div>
+        </div>
+
         <div id="edit-inspo-modal" class="hidden absolute inset-0 z-40 bg-zinc-950/40 backdrop-blur-[2px] flex items-end justify-center">
             <div class="bg-white w-full rounded-t-3xl p-5 pb-8 space-y-3 shadow-xl max-h-[92vh] overflow-y-auto no-scrollbar">
                 <div class="w-10 h-1 bg-zinc-200 rounded-full mx-auto"></div>
@@ -1895,6 +1922,8 @@
         let editingItineraryStepId = null;
         let inspoFilter = 'all';
         let activeCategoryPill = 'ALL';
+        let selectedInspirationIds = new Set();
+        let inspoSelectionMode = false;
         let selectedItineraryStepIds = new Set();
         let activeInspoCity = 'ALL';
         let activeAssignInspoId = null;
@@ -4339,6 +4368,70 @@
             try { const u = new URL(value); return ['http:', 'https:'].includes(u.protocol) ? u.href : ''; } catch (_) { return ''; }
         }
 
+        function updateInspoSelectionUI() {
+            const toolbar = document.getElementById('inspo-bulk-toolbar');
+            const count = document.getElementById('inspo-selection-count');
+            const toggle = document.getElementById('inspo-selection-toggle');
+            if (toolbar) toolbar.classList.toggle('hidden', !inspoSelectionMode);
+            if (count) count.textContent = selectedInspirationIds.size + ' sélectionné(s)';
+            if (toggle) toggle.textContent = inspoSelectionMode ? 'Terminer la sélection' : 'Sélectionner plusieurs';
+        }
+        function toggleInspoSelectionMode() {
+            inspoSelectionMode = !inspoSelectionMode;
+            if (!inspoSelectionMode) selectedInspirationIds.clear();
+            renderInspirations();
+        }
+        function toggleInspoSelection(id, checked) {
+            const key = String(id);
+            if (checked) selectedInspirationIds.add(key); else selectedInspirationIds.delete(key);
+            const card = document.querySelector('[data-inspo-id="' + CSS.escape(key) + '"]');
+            if (card) { card.classList.toggle('ring-2', checked); card.classList.toggle('ring-sand', checked); }
+            updateInspoSelectionUI();
+        }
+        function selectAllVisibleInspirations() {
+            document.querySelectorAll('#inspirations-list [data-inspo-select]').forEach(input => selectedInspirationIds.add(String(input.dataset.inspoSelect)));
+            renderInspirations();
+        }
+        function clearInspoSelection() {
+            selectedInspirationIds.clear();
+            inspoSelectionMode = false;
+            renderInspirations();
+        }
+        function openBulkInspoModal() {
+            if (!selectedInspirationIds.size) return showToast('Sélectionne au moins une inspiration');
+            const city = document.getElementById('bulk-inspo-city');
+            const category = document.getElementById('bulk-inspo-category');
+            city.innerHTML = '<option value="__KEEP__">Ne pas modifier</option><option value="__CLEAR__">Retirer la ville</option>' + getTripCities(getTrip()).map(c => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join('');
+            category.innerHTML = '<option value="__KEEP__">Ne pas modifier</option>' + PLACE_CATEGORIES.map(c => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join('');
+            document.getElementById('bulk-inspo-booked').value = '__KEEP__';
+            document.getElementById('bulk-inspo-subtitle').textContent = selectedInspirationIds.size + ' inspiration(s) sélectionnée(s) · les réglages choisis seront communs à toutes.';
+            document.getElementById('bulk-inspo-modal').classList.remove('hidden');
+            window.lucide?.createIcons?.();
+        }
+        function applyBulkInspoChanges() {
+            const trip = getTrip();
+            if (!trip) return;
+            const city = document.getElementById('bulk-inspo-city').value;
+            const category = document.getElementById('bulk-inspo-category').value;
+            const booked = document.getElementById('bulk-inspo-booked').value;
+            const selected = (trip.inspirations || []).filter(item => selectedInspirationIds.has(String(item.id)));
+            if (!selected.length) return showToast('Aucune inspiration sélectionnée');
+            selected.forEach(item => {
+                if (city === '__CLEAR__') item.city = '';
+                else if (city !== '__KEEP__') item.city = city;
+                if (category !== '__KEEP__') item.category = category;
+                if (booked !== '__KEEP__') item.booked = booked === 'true';
+            });
+            if (city !== '__KEEP__' && city !== '__CLEAR__' && !getTripCities(trip).some(c => c.toLowerCase() === city.toLowerCase())) trip.cities.push(city);
+            const total = selected.length;
+            selectedInspirationIds.clear();
+            inspoSelectionMode = false;
+            saveState();
+            closeModal('bulk-inspo-modal');
+            renderInspirations();
+            showToast('Modifications appliquées à ' + total + ' inspiration(s)');
+        }
+
         function renderInspirations() {
             const trip = getTrip();
             renderTripCities();
@@ -4376,8 +4469,11 @@
             }
 
             container.innerHTML = filtered.map(item => `
-                <div data-inspo-id="${item.id}" class="inspo-card-item long-press-hint bg-white rounded-2xl p-3.5 border border-borderSubtle space-y-2.5 transition">
+                <div data-inspo-id="${item.id}" class="inspo-card-item long-press-hint bg-white rounded-2xl p-3.5 border border-borderSubtle space-y-2.5 transition ${selectedInspirationIds.has(String(item.id)) ? 'ring-2 ring-sand' : ''}">
                     <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            \${inspoSelectionMode ? \`<input type="checkbox" data-inspo-select="\${escapeHtml(item.id)}" \${selectedInspirationIds.has(String(item.id)) ? 'checked' : ''} onchange="toggleInspoSelection('\${String(item.id).replace(/'/g, "\\'")}',this.checked)" class="w-4 h-4 accent-[var(--sand)] shrink-0">\` : ''}
+                        </div>
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sandLight text-sand">${item.category}</span>
                             ${item.city ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-stoneBg text-muted">📍 ' + escapeHtml(item.city) + '</span>' : ''}
@@ -4423,6 +4519,7 @@
                 </div>
             `).join('');
 
+            updateInspoSelectionUI();
             // Bind long-press on each inspiration card
             container.querySelectorAll('.inspo-card-item').forEach(card => {
                 const id = parseInt(card.dataset.inspoId);
