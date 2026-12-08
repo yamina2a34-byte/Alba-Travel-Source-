@@ -1849,6 +1849,7 @@
         let editingItineraryStepId = null;
         let inspoFilter = 'all';
         let activeCategoryPill = 'ALL';
+        let activeInspoCity = 'ALL';
         let activeAssignInspoId = null;
         let selectedDay = 1;
         let expCurrency = 'EUR';
@@ -3856,6 +3857,7 @@
             const url = document.getElementById('inspo-url-input').value.trim();
             const title = document.getElementById('inspo-title-input').value.trim();
             const address = document.getElementById('inspo-address-input').value.trim();
+            const city = document.getElementById('inspo-city-input').value.trim();
             const phone = document.getElementById('inspo-phone-input').value.trim();
             const whatsapp = document.getElementById('inspo-whatsapp-input').value.trim();
             const website = document.getElementById('inspo-website-input').value.trim();
@@ -3872,7 +3874,7 @@
             trip.inspirations.unshift({
                 id: Date.now(), url, platform: detectPlatform(url),
                 title: title || `${category} repéré`,
-                address, category, phone, whatsapp, website, price, hours, duration, notes: '',
+                address, city, category, phone, whatsapp, website, price, hours, duration, notes: '',
                 booked: inspoBookedFlag,
                 status: 'unorganized', assignedDay: null,
                 image: pendingPhotoDataUrl
@@ -3881,6 +3883,7 @@
             document.getElementById('inspo-url-input').value = '';
             document.getElementById('inspo-title-input').value = '';
             document.getElementById('inspo-address-input').value = '';
+            document.getElementById('inspo-city-input').value = '';
             ['inspo-phone-input','inspo-whatsapp-input','inspo-website-input','inspo-price-input','inspo-hours-input','inspo-duration-input'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('photo-upload-label').textContent = 'Joindre Photo, Billet ou QR Code';
             pendingPhotoDataUrl = null;
@@ -3942,6 +3945,7 @@
             document.getElementById('edit-inspo-title').value = item.title || '';
             document.getElementById('edit-inspo-url').value = item.url || '';
             document.getElementById('edit-inspo-address').value = item.address || '';
+            document.getElementById('edit-inspo-city').value = item.city || '';
             document.getElementById('edit-inspo-phone').value = item.phone || '';
             document.getElementById('edit-inspo-whatsapp').value = item.whatsapp || '';
             document.getElementById('edit-inspo-website').value = item.website || '';
@@ -3962,6 +3966,7 @@
             item.url = document.getElementById('edit-inspo-url').value.trim();
             item.platform = detectPlatform(item.url);
             item.address = document.getElementById('edit-inspo-address').value.trim();
+            item.city = document.getElementById('edit-inspo-city').value.trim();
             item.phone = document.getElementById('edit-inspo-phone').value.trim();
             item.whatsapp = document.getElementById('edit-inspo-whatsapp').value.trim();
             item.website = document.getElementById('edit-inspo-website').value.trim();
@@ -3992,6 +3997,11 @@
             renderInspirations();
         }
 
+        function setInspoCityFilter(city) {
+            activeInspoCity = city || 'ALL';
+            renderInspirations();
+        }
+
         function setCategoryPill(cat) {
             activeCategoryPill = activeCategoryPill === cat ? 'ALL' : cat;
             renderInspirations();
@@ -4017,6 +4027,14 @@
             document.getElementById('header-badge-count').textContent = unorg;
             document.getElementById('nav-inspo-dot').style.display = unorg > 0 ? 'block' : 'none';
 
+            const citySelect = document.getElementById('inspo-city-filter');
+            const cities = [...new Set((trip.inspirations || []).map(i => String(i.city || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'fr'));
+            if (citySelect) {
+                activeInspoCity = cities.includes(activeInspoCity) ? activeInspoCity : 'ALL';
+                citySelect.innerHTML = '<option value="ALL">Toutes les villes</option>' + cities.map(city => '<option value="' + escapeHtml(city) + '">' + escapeHtml(city) + '</option>').join('');
+                citySelect.value = activeInspoCity;
+            }
+
             document.getElementById('inspo-cat-pills').innerHTML = PLACE_CATEGORIES.map(c => {
                 const isAct = activeCategoryPill === c;
                 return `<button onclick="setCategoryPill('${c}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-semibold transition ${isAct ? 'bg-sand text-white' : 'bg-white text-muted border border-borderSubtle'}">${c}</button>`;
@@ -4024,6 +4042,7 @@
 
             const filtered = trip.inspirations.filter(i => {
                 if (activeCategoryPill !== 'ALL' && i.category !== activeCategoryPill) return false;
+                if (activeInspoCity !== 'ALL' && String(i.city || '').trim() !== activeInspoCity) return false;
                 if (inspoFilter === 'unorganized') return i.status === 'unorganized';
                 if (inspoFilter === 'booked') return i.booked || i.image;
                 if (inspoFilter === 'planned') return i.status === 'planned';
