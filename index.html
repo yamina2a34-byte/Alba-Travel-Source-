@@ -247,7 +247,145 @@
         #iphone-frame.theme-dark .bg-red-50 { background-color:#3b2624 !important; }
         #iphone-frame.theme-dark .text-red-500 { color:#ff9a91 !important; }
         #iphone-frame.theme-dark .bg-sandLight.text-sand { color:#e5b79e !important; }
-    </style>
+    
+        /* ALBA FUTURE — interface spatiale, deux palettes natives, sans toucher aux données. */
+        #iphone-frame.theme-future {
+            --alba-accent: #b77a5f;
+            --alba-accent-soft: rgba(183,122,95,.12);
+            --alba-glass-border: rgba(130,145,165,.18);
+            isolation: isolate;
+            transition: background-color .35s ease, color .35s ease;
+        }
+        #iphone-frame.theme-light {
+            --alba-bg: #f4f7fb;
+            --alba-surface: rgba(255,255,255,.78);
+            --alba-surface-solid: #ffffff;
+            --alba-text: #172033;
+            --alba-muted: #788397;
+            --alba-line: rgba(116,132,155,.18);
+            --alba-shadow: 0 12px 34px rgba(52,75,108,.075);
+            background: radial-gradient(ellipse at 8% 0%, rgba(220,232,248,.85), transparent 38%), radial-gradient(ellipse at 100% 35%, rgba(245,229,218,.45), transparent 34%), var(--alba-bg) !important;
+            color: var(--alba-text);
+            color-scheme: light;
+        }
+        #iphone-frame.theme-light .bg-stoneBg,
+        #iphone-frame.theme-light .bg-zinc-50,
+        #iphone-frame.theme-light .bg-zinc-100 { background-color: transparent !important; }
+        #iphone-frame.theme-light .bg-white {
+            background: var(--alba-surface) !important;
+            border-color: var(--alba-glass-border) !important;
+            box-shadow: var(--alba-shadow);
+            -webkit-backdrop-filter: blur(22px) saturate(1.35);
+            backdrop-filter: blur(22px) saturate(1.35);
+        }
+        #iphone-frame.theme-light .text-ink { color: var(--alba-text) !important; }
+        #iphone-frame.theme-light .text-muted { color: var(--alba-muted) !important; }
+        #iphone-frame.theme-light .border-borderSubtle,
+        #iphone-frame.theme-light .border-zinc-200,
+        #iphone-frame.theme-light .border-brandBorder { border-color: var(--alba-line) !important; }
+        #iphone-frame.theme-light .bg-sandLight { background: rgba(183,122,95,.09) !important; }
+        #iphone-frame.theme-light #alba-tab-bar {
+            background: rgba(249,251,255,.76) !important;
+            border: 1px solid rgba(255,255,255,.88) !important;
+            box-shadow: 0 -10px 38px rgba(50,70,100,.10), inset 0 1px rgba(255,255,255,.9);
+            -webkit-backdrop-filter: blur(30px) saturate(1.6);
+            backdrop-filter: blur(30px) saturate(1.6);
+        }
+        #iphone-frame.theme-light #alba-tab-bar .nav-btn.active {
+            color: #8d5d49 !important;
+            background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(229,237,248,.72)) !important;
+            box-shadow: 0 3px 12px rgba(73,95,126,.10), inset 0 1px rgba(255,255,255,.95);
+        }
+        #iphone-frame.theme-light input,
+        #iphone-frame.theme-light select,
+        #iphone-frame.theme-light textarea {
+            background: rgba(255,255,255,.76) !important;
+            color: var(--alba-text) !important;
+            border-color: var(--alba-line) !important;
+            border-radius: 14px;
+            box-shadow: inset 0 1px 2px rgba(40,55,80,.025);
+        }
+        #iphone-frame.theme-dark {
+            --alba-bg: #0b1018;
+            --alba-surface: rgba(24,33,47,.78);
+            --alba-surface-solid: #172131;
+            --alba-text: #f1f5fb;
+            --alba-muted: #9ba9bc;
+            --alba-line: rgba(180,198,222,.14);
+            --alba-shadow: 0 14px 38px rgba(0,0,0,.24);
+            background: radial-gradient(ellipse at 10% 0%, rgba(41,66,99,.34), transparent 40%), radial-gradient(ellipse at 100% 45%, rgba(104,72,62,.15), transparent 34%), var(--alba-bg) !important;
+            color: var(--alba-text);
+            color-scheme: dark;
+        }
+        #iphone-frame.theme-dark .bg-white {
+            background: var(--alba-surface) !important;
+            border-color: var(--alba-line) !important;
+            box-shadow: var(--alba-shadow);
+            -webkit-backdrop-filter: blur(22px) saturate(1.25);
+            backdrop-filter: blur(22px) saturate(1.25);
+        }
+        #iphone-frame.theme-dark .bg-stoneBg,
+        #iphone-frame.theme-dark .bg-zinc-50,
+        #iphone-frame.theme-dark .bg-zinc-100 { background-color: transparent !important; }
+        #iphone-frame.theme-dark .bg-brandBg,
+        #iphone-frame.theme-dark .bg-brandBg\/60 { background: rgba(183,122,95,.13) !important; }
+        #iphone-frame.theme-dark .text-ink,
+        #iphone-frame.theme-dark .text-zinc-900 { color: var(--alba-text) !important; }
+        #iphone-frame.theme-dark .text-muted,
+        #iphone-frame.theme-dark .text-zinc-400 { color: var(--alba-muted) !important; }
+        #iphone-frame.theme-dark .border-borderSubtle,
+        #iphone-frame.theme-dark .border-zinc-200,
+        #iphone-frame.theme-dark .border-brandBorder { border-color: var(--alba-line) !important; }
+        #iphone-frame.theme-dark .bg-sandLight { background: rgba(183,122,95,.14) !important; }
+        #iphone-frame.theme-dark .bg-ink { background: #172131 !important; color: #f1f5fb !important; }
+        #iphone-frame.theme-dark .bg-ink .text-white,
+        #iphone-frame.theme-dark .bg-ink.text-white { color: #f1f5fb !important; }
+        #iphone-frame.theme-dark .bg-zinc-900 { background-color: #080c12 !important; }
+        #iphone-frame.theme-dark #alba-tab-bar {
+            background: rgba(13,20,31,.82) !important;
+            border: 1px solid rgba(170,192,220,.13) !important;
+            box-shadow: 0 -12px 42px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.035);
+            -webkit-backdrop-filter: blur(30px) saturate(1.4);
+            backdrop-filter: blur(30px) saturate(1.4);
+        }
+        #iphone-frame.theme-dark #alba-tab-bar .nav-btn.active {
+            color: #f0c7ad !important;
+            background: linear-gradient(145deg, rgba(183,122,95,.2), rgba(76,91,112,.22)) !important;
+            box-shadow: inset 0 1px rgba(255,255,255,.07), 0 4px 16px rgba(0,0,0,.18);
+        }
+        #iphone-frame.theme-dark input,
+        #iphone-frame.theme-dark select,
+        #iphone-frame.theme-dark textarea {
+            background: rgba(21,31,45,.9) !important;
+            color: var(--alba-text) !important;
+            border-color: var(--alba-line) !important;
+            border-radius: 14px;
+        }
+        #iphone-frame.theme-future .rounded-2xl,
+        #iphone-frame.theme-future .rounded-3xl { transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease; }
+        #iphone-frame.theme-future button { transition: transform .18s ease, box-shadow .2s ease, background-color .2s ease; }
+        #iphone-frame.theme-future button:active { transform: scale(.975); }
+        #iphone-frame.theme-future .nav-btn.active::before {
+            width: 22px; height: 2px; border-radius: 9px;
+            box-shadow: 0 0 12px currentColor;
+        }
+        #iphone-frame.theme-future input:focus,
+        #iphone-frame.theme-future select:focus,
+        #iphone-frame.theme-future textarea:focus {
+            border-color: rgba(183,122,95,.72) !important;
+            box-shadow: 0 0 0 4px rgba(183,122,95,.13), 0 8px 24px rgba(50,70,100,.07);
+        }
+        #iphone-frame.theme-future [role="dialog"],
+        #iphone-frame.theme-future .fixed.inset-0 > div:first-child {
+            border-color: var(--alba-line);
+        }
+        body.alba-light-outer { background: #e9eef5 !important; }
+        body.alba-dark-outer { background: #080c12 !important; }
+        @media (prefers-reduced-motion: reduce) {
+            #iphone-frame.theme-future,
+            #iphone-frame.theme-future * { transition-duration: .01ms !important; }
+        }
+</style>
 </head>
 <body class="bg-zinc-200/80 text-ink antialiased min-h-screen flex items-center justify-center p-0 sm:p-6 selection:bg-sand/20">
 
@@ -2070,19 +2208,32 @@
 
         function applyTheme() {
             const frame = document.getElementById('iphone-frame');
-            const dark = currentThemePreference === 'dark' || (currentThemePreference === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            const systemDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            const dark = currentThemePreference === 'dark' || (currentThemePreference === 'system' && systemDark);
+            frame.classList.add('theme-future');
             frame.classList.toggle('theme-dark', dark);
+            frame.classList.toggle('theme-light', !dark);
             document.body.classList.toggle('alba-dark-outer', dark);
+            document.body.classList.toggle('alba-light-outer', !dark);
             document.querySelectorAll('[data-theme-choice]').forEach(btn => {
                 const active = btn.dataset.themeChoice === currentThemePreference;
                 btn.classList.toggle('ring-2', active); btn.classList.toggle('ring-sand', active); btn.classList.toggle('bg-sandLight', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
             });
             const meta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
             if (meta) meta.content = dark ? 'black-translucent' : 'default';
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeMeta) themeMeta.content = dark ? '#0B1018' : '#F4F7FB';
         }
         function setTheme(mode) {
             if (!['light','dark','system'].includes(mode)) return;
             currentThemePreference = mode; localStorage.setItem('alba_theme_preference', mode); applyTheme();
+        }
+        if (window.matchMedia) {
+            const albaSystemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+            const onAlbaSystemThemeChange = () => { if (currentThemePreference === 'system') applyTheme(); };
+            if (albaSystemTheme.addEventListener) albaSystemTheme.addEventListener('change', onAlbaSystemThemeChange);
+            else if (albaSystemTheme.addListener) albaSystemTheme.addListener(onAlbaSystemThemeChange);
         }
         function openPreferencesModal() {
             applyTheme(); refreshStoragePreferenceUI(); document.getElementById('preferences-modal').classList.remove('hidden'); window.lucide?.createIcons?.();
