@@ -385,6 +385,127 @@
             #iphone-frame.theme-future,
             #iphone-frame.theme-future * { transition-duration: .01ms !important; }
         }
+
+        /* ALBA 10/10 — FUTURE EXPERIENCE SYSTEM · visual-only layer */
+        #iphone-frame {
+          position:relative; isolation:isolate;
+          box-shadow:0 28px 90px rgba(26,39,61,.16), inset 0 1px rgba(255,255,255,.72);
+        }
+        #iphone-frame::before {
+          content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+          background:
+            radial-gradient(ellipse at 92% 8%, rgba(135,174,220,.12), transparent 28%),
+            radial-gradient(ellipse at 4% 48%, rgba(190,151,130,.09), transparent 30%);
+        }
+        #iphone-frame > * { position:relative; }
+        #trip-workspace { background:transparent; }
+        #trip-workspace > .safe-top-pad,
+        #trip-workspace > div:first-child:not(#departure-mode) {
+          background:color-mix(in srgb, var(--alba-surface, rgba(255,255,255,.72)) 82%, transparent) !important;
+          border-bottom:1px solid var(--alba-line, rgba(116,132,155,.18)) !important;
+          -webkit-backdrop-filter:blur(26px) saturate(1.5);
+          backdrop-filter:blur(26px) saturate(1.5);
+        }
+        #app-viewport { scroll-padding-top:18px; }
+        #app-viewport > .tab-content { padding-top:22px; padding-bottom:34px; }
+        #app-viewport .tab-content > header h1 {
+          font-size:clamp(25px,6vw,29px); line-height:1.08;
+          letter-spacing:-.045em; font-weight:750;
+        }
+        #app-viewport .tab-content > header p {
+          font-size:12px; line-height:1.5; letter-spacing:.005em;
+        }
+        #trip-header-editable {
+          position:relative; overflow:hidden; isolation:isolate;
+          padding:17px 16px 18px; margin:0 -3px 4px;
+          border:1px solid var(--alba-line,rgba(116,132,155,.18));
+          border-radius:25px;
+          background:linear-gradient(135deg,rgba(255,255,255,.56),rgba(255,255,255,.16));
+          box-shadow:var(--alba-shadow,0 12px 34px rgba(52,75,108,.075));
+        }
+        #trip-header-editable::after {
+          content:""; position:absolute; width:170px;height:170px;right:-65px;top:-86px;
+          border-radius:50%; border:1px solid rgba(151,177,211,.22);
+          box-shadow:0 0 0 18px rgba(151,177,211,.045),0 0 0 38px rgba(151,177,211,.03);
+          pointer-events:none; z-index:-1;
+        }
+        #trip-title-display { font-size:clamp(27px,7vw,34px)!important; line-height:1.04!important; letter-spacing:-.055em!important; }
+        #trip-subtitle-display { font-size:12px!important; line-height:1.5!important; }
+        #app-viewport .tab-content .bg-white.rounded-2xl,
+        #app-viewport .tab-content .bg-white.rounded-3xl,
+        #app-viewport .tab-content .bg-white.rounded-xl {
+          border:1px solid var(--alba-line,rgba(116,132,155,.18)) !important;
+          box-shadow:var(--alba-shadow,0 12px 34px rgba(52,75,108,.075));
+        }
+        #app-viewport .tab-content .rounded-2xl,
+        #app-viewport .tab-content .rounded-3xl { border-radius:21px; }
+        #app-viewport .tab-content .rounded-xl { border-radius:15px; }
+        #app-viewport .tab-content h2 { letter-spacing:-.025em; }
+        #app-viewport .tab-content button:not(.nav-btn) {
+          border-radius:13px;
+          transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, filter .2s ease;
+        }
+        #app-viewport .tab-content button:not(.nav-btn):active { transform:scale(.965); filter:brightness(.98); }
+        #app-viewport .tab-content input,
+        #app-viewport .tab-content select,
+        #app-viewport .tab-content textarea {
+          min-height:44px; border-radius:14px!important;
+        }
+        #alba-tab-bar {
+          left:12px; right:12px; bottom:max(9px,env(safe-area-inset-bottom));
+          border:1px solid var(--alba-line,rgba(116,132,155,.18)) !important;
+          border-radius:23px; padding:7px 7px max(7px,env(safe-area-inset-bottom));
+          overflow:hidden;
+          box-shadow:0 12px 38px rgba(26,39,61,.14), inset 0 1px rgba(255,255,255,.7)!important;
+        }
+        #alba-tab-bar .nav-btn { min-height:51px; border-radius:16px; }
+        #alba-tab-bar .nav-btn.active::before { top:3px; width:18px; height:2px; }
+        #alba-tab-bar .nav-btn i { width:21px;height:21px; }
+        #alba-tab-bar .nav-btn span:not(#nav-inspo-dot) { font-size:10px; font-weight:600; letter-spacing:-.015em; }
+        #app-viewport { padding-bottom:116px!important; }
+        #iphone-frame.theme-light #trip-header-editable {
+          background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(232,240,250,.58));
+          border-color:rgba(255,255,255,.92);
+          box-shadow:0 16px 42px rgba(65,89,125,.09),inset 0 1px rgba(255,255,255,.95);
+        }
+        #iphone-frame.theme-dark::before {
+          background:radial-gradient(ellipse at 90% 4%,rgba(75,119,177,.18),transparent 32%),
+                     radial-gradient(ellipse at 5% 50%,rgba(183,122,95,.09),transparent 30%);
+        }
+        #iphone-frame.theme-dark #trip-header-editable {
+          background:linear-gradient(145deg,rgba(33,48,68,.92),rgba(20,29,42,.76));
+          border-color:rgba(175,198,229,.17);
+          box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07);
+        }
+        #iphone-frame.theme-dark #trip-header-editable::after {
+          border-color:rgba(129,166,211,.18);
+          box-shadow:0 0 0 18px rgba(129,166,211,.04),0 0 0 38px rgba(129,166,211,.025);
+        }
+        #iphone-frame.theme-dark #alba-tab-bar {
+          background:rgba(12,19,30,.88)!important;
+          border-color:rgba(171,194,222,.16)!important;
+          box-shadow:0 12px 38px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.06)!important;
+        }
+        #iphone-frame.theme-light #alba-tab-bar {
+          background:rgba(249,252,255,.82)!important;
+          border-color:rgba(255,255,255,.94)!important;
+        }
+        #iphone-frame.theme-future .tab-content > header,
+        #iphone-frame.theme-future #trip-header-editable { animation:albaContentIn .42s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes albaContentIn { from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:translateY(0)} }
+        @media(min-width:600px) {
+          #iphone-frame { border-radius:42px; }
+          #alba-tab-bar { bottom:10px; }
+        }
+        @media(max-width:360px) {
+          #app-viewport .tab-content { padding-left:15px;padding-right:15px; }
+          #alba-tab-bar { left:7px;right:7px; }
+          #alba-tab-bar .nav-btn span:not(#nav-inspo-dot) { font-size:9px; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+          #iphone-frame.theme-future .tab-content > header,
+          #iphone-frame.theme-future #trip-header-editable { animation:none!important; }
+        }
 </style>
 </head>
 <body class="bg-zinc-200/80 text-ink antialiased min-h-screen flex items-center justify-center p-0 sm:p-6 selection:bg-sand/20">
@@ -6802,7 +6923,7 @@
                 runWhenIdle(() => initCloudSync(), 2200);
                 runWhenIdle(() => {
                     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-                        navigator.serviceWorker.register('./sw.js?v=28')
+                        navigator.serviceWorker.register('./sw.js?v=29')
                             .then(reg => reg.update().catch(() => {}))
                             .catch(err => console.warn('ALBA offline worker:', err));
                     }
