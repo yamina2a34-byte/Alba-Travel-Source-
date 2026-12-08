@@ -6291,7 +6291,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             if (wasEditing) {
                 const index = trip.expenses.findIndex(e => String(e.id) === String(editingExpenseId));
                 if (index < 0) { cancelExpenseEdit(); showToast('Cette dépense n’existe plus'); return; }
-                trip.expenses[index] = { ...trip.expenses[index], label, amountEur, category, method, day, paidBy, splitWith };
+                const existingExpense = trip.expenses[index];
+                if (existingExpense.sourceFlightId) {
+                    const linkedFlight = (trip.flights || []).find(f => String(f.id) === String(existingExpense.sourceFlightId));
+                    if (linkedFlight) linkedFlight.costEur = amountEur;
+                }
+                trip.expenses[index] = { ...existingExpense, label, amountEur, category, method, day, paidBy, splitWith };
             } else {
                 trip.expenses.unshift({ id: Date.now(), label, amountEur, category, method, day, paidBy, splitWith, createdAt: Date.now() });
             }
@@ -6341,7 +6346,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
         function deleteExpense(id) {
             const trip = getTrip();
-            trip.expenses = trip.expenses.filter(e => e.id !== id);
+            const expense = (trip.expenses || []).find(e => String(e.id) === String(id));
+            if (expense?.sourceFlightId) {
+                const linkedFlight = (trip.flights || []).find(f => String(f.id) === String(expense.sourceFlightId));
+                if (linkedFlight) linkedFlight.costEur = 0;
+            }
+            trip.expenses = (trip.expenses || []).filter(e => String(e.id) !== String(id));
             saveState();
             renderBudget();
         }
