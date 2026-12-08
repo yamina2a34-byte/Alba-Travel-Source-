@@ -2235,23 +2235,46 @@
             try {
                 // Récupération non destructive : une ancienne installation peut avoir
                 // une clé v6 vide/incomplète alors que la sauvegarde v4 contient le voyage.
-                const currentRaw = localStorage.getItem(STORAGE_KEY);
-                const legacyRaw = localStorage.getItem('noma_travel_v4_state');
-                const currentState = currentRaw ? JSON.parse(currentRaw) : null;
-                const legacyState = legacyRaw ? JSON.parse(legacyRaw) : null;
-                if (currentState && legacyState && Array.isArray(currentState.trips) && Array.isArray(legacyState.trips)) {
+                // Recherche toutes les anciennes sauvegardes JSON du même espace ALBA,
+                // pas seulement les deux clés connues : une mise à jour ne doit pas masquer un ancien voyage.
+                const candidateStates = [];
+                const preferredKeys = [STORAGE_KEY, 'noma_travel_v4_state'];
+                preferredKeys.forEach(key => {
+                    try {
+                        const raw = localStorage.getItem(key);
+                        const parsed = raw ? JSON.parse(raw) : null;
+                        if (parsed && Array.isArray(parsed.trips)) candidateStates.push({ key, state: parsed });
+                    } catch (_) {}
+                });
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key || preferredKeys.includes(key)) continue;
+                    try {
+                        const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+                        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.trips)) {
+                            candidateStates.push({ key, state: parsed });
+                        }
+                    } catch (_) {}
+                }
+                if (candidateStates.length) {
                     const byId = new Map();
-                    [...legacyState.trips, ...currentState.trips].forEach(trip => {
-                        if (!trip || typeof trip !== 'object') return;
-                        const key = String(trip.id || (trip.title || '') + '|' + (trip.createdAt || ''));
-                        const previous = byId.get(key);
-                        const previousTime = Date.parse(previous?.updated_at || previous?.updatedAt || 0) || 0;
-                        const nextTime = Date.parse(trip.updated_at || trip.updatedAt || 0) || 0;
-                        if (!previous || nextTime >= previousTime) byId.set(key, trip);
+                    candidateStates.forEach(({ state: candidate }) => {
+                        candidate.trips.forEach(trip => {
+                            if (!trip || typeof trip !== 'object') return;
+                            const key = String(trip.id || (trip.title || '') + '|' + (trip.createdAt || ''));
+                            const previous = byId.get(key);
+                            const previousTime = Date.parse(previous?.updated_at || previous?.updatedAt || 0) || 0;
+                            const nextTime = Date.parse(trip.updated_at || trip.updatedAt || 0) || 0;
+                            if (!previous || nextTime > previousTime ||
+                                (nextTime === previousTime && JSON.stringify(trip).length > JSON.stringify(previous).length)) {
+                                byId.set(key, trip);
+                            }
+                        });
                     });
-                    saved = { ...legacyState, ...currentState, trips: [...byId.values()] };
-                } else {
-                    saved = currentState || legacyState || null;
+                    const preferred = candidateStates.find(item => item.key === STORAGE_KEY)?.state
+                        || candidateStates.find(item => item.key === 'noma_travel_v4_state')?.state
+                        || candidateStates[candidateStates.length - 1].state;
+                    saved = { ...candidateStates[0].state, ...preferred, trips: [...byId.values()] };
                 }
             } catch (e) {
                 console.warn('Lecture locale impossible', e);
