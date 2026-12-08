@@ -4471,7 +4471,7 @@
             container.innerHTML = filtered.map(item => `
                 <div data-inspo-id="${item.id}" class="inspo-card-item long-press-hint bg-white rounded-2xl p-3.5 border border-borderSubtle space-y-2.5 transition ${selectedInspirationIds.has(String(item.id)) ? 'ring-2 ring-sand' : ''}">
                     <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2">
+                        <div class="${inspoSelectionMode ? 'flex items-center gap-2' : 'hidden'}">
                             ${inspoSelectionMode ? `<input type="checkbox" data-inspo-select="${escapeHtml(item.id)}" ${selectedInspirationIds.has(String(item.id)) ? 'checked' : ''} onchange="toggleInspoSelection('${String(item.id).replace(/'/g, "\\'")}',this.checked)" class="w-4 h-4 accent-[var(--sand)] shrink-0">` : ''}
                         </div>
                         <div class="flex items-center gap-1.5 flex-wrap">
@@ -6507,7 +6507,7 @@
                 runWhenIdle(() => initCloudSync(), 2200);
                 runWhenIdle(() => {
                     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-                        navigator.serviceWorker.register('./sw.js?v=22')
+                        navigator.serviceWorker.register('./sw.js?v=25')
                             .then(reg => reg.update().catch(() => {}))
                             .catch(err => console.warn('ALBA offline worker:', err));
                     }
