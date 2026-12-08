@@ -691,7 +691,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #iphone-frame.theme-dark #alba-tab-bar {background:rgba(22,23,29,.96)!important;border:1px solid rgba(198,198,210,.13)!important;box-shadow:0 -5px 22px rgba(0,0,0,.22)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
 #iphone-frame.theme-dark #alba-tab-bar .nav-btn.active {color:#C6BDEB!important;background:rgba(155,145,198,.14)!important;box-shadow:none!important;}
 /* Stable bottom navigation: flex layout, no absolute positioning or keyboard jumps. */
-#trip-workspace {position:relative!important;display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important;}
+#trip-workspace {position:relative!important;flex-direction:column!important;min-height:0!important;flex:1 1 0%!important;height:auto!important;}
+#trip-workspace:not(.hidden) {display:flex!important;}
+#trip-workspace.hidden {display:none!important;}
 #trip-workspace > #app-viewport {position:relative!important;flex:1 1 0%!important;min-height:0!important;max-height:none!important;overscroll-behavior:contain;scroll-padding-bottom:12px;}
 #trip-workspace > #alba-tab-bar {position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;flex:0 0 auto!important;width:100%!important;transform:none!important;margin:0!important;z-index:30!important;}
 #alba-tab-bar {border-radius:0!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;}
@@ -703,6 +705,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #iphone-frame.theme-future button:active {transform:scale(.985)!important;}
 #iphone-frame.theme-future .bg-white {backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;}
 @media(prefers-reduced-motion:reduce){#iphone-frame.theme-future *{animation:none!important;transition:none!important;}}
+</style>
+<style id="alba-warm-luxe-recovery">
+/* ALBA warm luxury palette: ivory, sand, taupe and espresso. */
+#iphone-frame.theme-future {--alba-accent:#A88763!important;--alba-accent-soft:rgba(168,135,99,.14)!important;--alba-glass-border:rgba(143,119,94,.20)!important;}
+#iphone-frame.theme-light {--alba-bg:#F3EEE6!important;--alba-surface:rgba(255,252,247,.94)!important;--alba-surface-solid:#FFFCF7!important;--alba-text:#302820!important;--alba-muted:#887C70!important;--alba-line:rgba(126,103,79,.17)!important;--alba-shadow:0 9px 26px rgba(68,52,36,.065)!important;background:radial-gradient(ellipse at 10% 0%,rgba(226,210,188,.42),transparent 43%),linear-gradient(155deg,#F8F4ED,#EEE7DC 78%,#F5F0E8)!important;color:var(--alba-text)!important;color-scheme:light;}
+#iphone-frame.theme-dark {--alba-bg:#171411!important;--alba-surface:rgba(39,33,27,.96)!important;--alba-surface-solid:#27211B!important;--alba-text:#F4EDE3!important;--alba-muted:#B9AA98!important;--alba-line:rgba(211,190,164,.15)!important;--alba-shadow:0 12px 30px rgba(0,0,0,.28)!important;background:radial-gradient(ellipse at 12% 0%,rgba(133,101,69,.18),transparent 42%),linear-gradient(155deg,#211B16,#14110E 82%)!important;color:var(--alba-text)!important;color-scheme:dark;}
+#iphone-frame .text-sand,#iphone-frame .text-orange-500,#iphone-frame .text-amber-500 {color:#A88763!important;}
+#iphone-frame .bg-sand {background:#A88763!important;}
+#iphone-frame .bg-sandLight,#iphone-frame .bg-brandBg {background:rgba(168,135,99,.12)!important;}
+#iphone-frame.theme-light .bg-white {background:rgba(255,252,247,.94)!important;border-color:var(--alba-line)!important;box-shadow:var(--alba-shadow)!important;}
+#iphone-frame.theme-light .bg-stoneBg,#iphone-frame.theme-light .bg-zinc-50,#iphone-frame.theme-light .bg-zinc-100 {background:rgba(229,218,204,.30)!important;}
+#iphone-frame.theme-light .text-ink {color:var(--alba-text)!important;} #iphone-frame.theme-light .text-muted {color:var(--alba-muted)!important;}
+#iphone-frame.theme-light .border-borderSubtle,#iphone-frame.theme-light .border-brandBorder {border-color:var(--alba-line)!important;}
+#iphone-frame.theme-light #alba-tab-bar {background:rgba(249,245,238,.96)!important;border-color:var(--alba-line)!important;}
+#iphone-frame.theme-light #alba-tab-bar .nav-btn.active {color:#8B6D4D!important;background:rgba(168,135,99,.13)!important;}
+#iphone-frame.theme-dark .bg-white {background:var(--alba-surface)!important;border-color:var(--alba-line)!important;box-shadow:var(--alba-shadow)!important;}
+#iphone-frame.theme-dark .bg-stoneBg,#iphone-frame.theme-dark .bg-zinc-50,#iphone-frame.theme-dark .bg-zinc-100 {background:rgba(211,190,164,.07)!important;}
+#iphone-frame.theme-dark .bg-brandBg,#iphone-frame.theme-dark .bg-sandLight {background:rgba(168,135,99,.13)!important;}
+#iphone-frame.theme-dark .text-sand {color:#D2B38F!important;}
+#iphone-frame.theme-dark .text-ink,#iphone-frame.theme-dark .text-zinc-900 {color:var(--alba-text)!important;} #iphone-frame.theme-dark .text-muted,#iphone-frame.theme-dark .text-zinc-400 {color:var(--alba-muted)!important;}
+#iphone-frame.theme-dark .border-borderSubtle,#iphone-frame.theme-dark .border-brandBorder {border-color:var(--alba-line)!important;}
+#iphone-frame.theme-dark .bg-ink,#iphone-frame.theme-dark .bg-zinc-900 {background:#3A3027!important;color:#F4EDE3!important;border-color:rgba(211,190,164,.16)!important;}
+#iphone-frame.theme-dark input,#iphone-frame.theme-dark select,#iphone-frame.theme-dark textarea {background:rgba(25,21,17,.96)!important;color:var(--alba-text)!important;border-color:var(--alba-line)!important;}
+#iphone-frame.theme-dark #alba-tab-bar {background:rgba(31,26,21,.97)!important;border-color:var(--alba-line)!important;}
+#iphone-frame.theme-dark #alba-tab-bar .nav-btn.active {color:#D2B38F!important;background:rgba(168,135,99,.16)!important;}
+#iphone-frame #trip-header-editable::after {border-color:rgba(168,135,99,.20)!important;box-shadow:0 0 0 18px rgba(168,135,99,.045),0 0 0 38px rgba(168,135,99,.025)!important;}
+#iphone-frame.theme-light #trip-header-editable {background:linear-gradient(145deg,rgba(255,252,247,.96),rgba(232,220,204,.52))!important;border-color:rgba(255,252,247,.96)!important;}
+#iphone-frame.theme-dark #trip-header-editable {background:linear-gradient(145deg,rgba(53,43,33,.94),rgba(32,26,20,.84))!important;}
+#iphone-frame input:focus,#iphone-frame select:focus,#iphone-frame textarea:focus {border-color:rgba(168,135,99,.70)!important;box-shadow:0 0 0 3px rgba(168,135,99,.13)!important;}
 </style>
 </head>
 <body class="bg-zinc-200/80 text-ink antialiased min-h-screen flex items-center justify-center p-0 sm:p-6 selection:bg-sand/20">
@@ -1488,7 +1519,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                                 <option value="Moi">Payé par Moi</option>
                             </select>
                         </div>
-                        <button onclick="addExpense()" class="w-full bg-ink text-white text-xs font-semibold py-2.5 rounded-xl active:scale-95 transition">Ajouter la dépense</button>
+                        <div class="flex gap-2"><button id="exp-submit-button" onclick="addExpense()" class="flex-1 bg-ink text-white text-xs font-semibold py-2.5 rounded-xl active:scale-95 transition">Ajouter la dépense</button><button id="exp-cancel-button" type="button" onclick="cancelExpenseEdit()" class="hidden px-4 bg-stoneBg border border-borderSubtle text-muted text-xs font-semibold py-2.5 rounded-xl">Annuler</button></div>
                     </div>
 
                     <!-- Expenses History with Sort Selector -->
@@ -2515,6 +2546,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         let activeAssignInspoId = null;
         let selectedDay = 1;
         let expCurrency = 'EUR';
+        let editingExpenseId = null;
         let budgetChartMode = 'category';
         let expenseCategoryFilter = null;
         let selectedExpenseParticipants = null;
@@ -4277,6 +4309,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             reader.readAsDataURL(file);
         }
 
+        function syncFlightExpense(trip, flight, previousFlight = null) {
+            trip.expenses = trip.expenses || [];
+            const flightId = String(flight.id);
+            const currentLabel = `Vol ${flight.number} (${flight.depIata} → ${flight.arrIata})`;
+            const previousLabel = previousFlight ? `Vol ${previousFlight.number} (${previousFlight.depIata} → ${previousFlight.arrIata})` : currentLabel;
+            const linked = trip.expenses.filter(e => String(e.sourceFlightId || '') === flightId || (!e.sourceFlightId && e.category === 'Vols' && (e.label === previousLabel || e.label === currentLabel)));
+            if (Number(flight.costEur) > 0) {
+                const expense = linked[0] || { id: Date.now() + Math.floor(Math.random() * 1000), createdAt: Date.now(), method: 'CB', paidBy: 'Moi', day: 'Jour 1' };
+                Object.assign(expense, { sourceFlightId: flight.id, label: currentLabel, amountEur: Number(flight.costEur), category: 'Vols', method: expense.method || 'CB', paidBy: expense.paidBy || 'Moi', day: expense.day || 'Jour 1' });
+                if (!linked.length) trip.expenses.unshift(expense);
+                else linked.slice(1).forEach(duplicate => { trip.expenses = trip.expenses.filter(e => e !== duplicate); });
+            } else if (linked.length) {
+                const linkedSet = new Set(linked);
+                trip.expenses = trip.expenses.filter(e => !linkedSet.has(e));
+            }
+        }
+
         function saveFlight() {
             const trip = getTrip();
             const number = document.getElementById('fl-number').value.trim().toUpperCase() || 'VOL';
@@ -4303,20 +4352,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                 arrDate, arrTime, arrIata, arrCity, terminal, gate, seat, baggage, pnr, costEur, notes, image: pendingFlightDocUrl
             };
 
+            const previousFlight = editingFlightId ? (trip.flights || []).find(f => String(f.id) === String(editingFlightId)) : null;
             if (editingFlightId) {
-                const idx = trip.flights.findIndex(f => f.id === editingFlightId);
+                const idx = trip.flights.findIndex(f => String(f.id) === String(editingFlightId));
                 if (idx !== -1) trip.flights[idx] = flightObj;
                 showToast('Vol mis à jour');
             } else {
                 trip.flights.push(flightObj);
-                if (costEur > 0) {
-                    trip.expenses.unshift({
-                        id: Date.now() + 1, label: `Vol ${number} (${depIata} → ${arrIata})`,
-                        amountEur: costEur, category: 'Vols', day: 'Jour 1', paidBy: 'Moi', method: 'CB', createdAt: Date.now()
-                    });
-                }
                 showToast('Vol enregistré');
             }
+            syncFlightExpense(trip, flightObj, previousFlight);
 
             editingFlightId = null;
             closeModal('flight-modal');
@@ -4326,7 +4371,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
         function deleteFlight(id) {
             const trip = getTrip();
-            trip.flights = trip.flights.filter(f => f.id !== id);
+            const flight = (trip.flights || []).find(f => String(f.id) === String(id));
+            const linkedLabel = flight ? `Vol ${flight.number} (${flight.depIata} → ${flight.arrIata})` : '';
+            trip.flights = trip.flights.filter(f => String(f.id) !== String(id));
+            trip.expenses = (trip.expenses || []).filter(e => String(e.sourceFlightId || '') !== String(id) && !(linkedLabel && !e.sourceFlightId && e.category === 'Vols' && e.label === linkedLabel));
             saveState();
             closeModal('item-detail-modal');
             renderFlights();
@@ -6223,22 +6271,63 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             const method = document.getElementById('exp-payment-method').value;
             const day = document.getElementById('exp-day-select').value;
             const paidBy = document.getElementById('exp-paid-by').value;
-
             if (!label || !Number.isFinite(raw) || raw <= 0) { showToast('Indique un libellé et un montant valide'); return; }
             const rate = Number(trip.rate);
             if (expCurrency !== 'EUR' && (!Number.isFinite(rate) || rate <= 0)) { showToast('Vérifie le taux de change avant d’ajouter cette dépense'); return; }
             const amountEur = expCurrency === 'EUR' ? raw : raw / rate;
-
             const people = getTripPeople(trip);
             const splitWith = people.length > 1 ? [...(selectedExpenseParticipants || people)] : ['Moi'];
             if (!splitWith.length) { showToast('Sélectionne au moins une personne'); return; }
-            trip.expenses.unshift({ id: Date.now(), label, amountEur, category, method, day, paidBy, splitWith, createdAt: Date.now() });
-            selectedExpenseParticipants = [...people];
-            document.getElementById('exp-label').value = '';
-            document.getElementById('exp-amount').value = '';
+            const wasEditing = editingExpenseId !== null;
+            if (wasEditing) {
+                const index = trip.expenses.findIndex(e => String(e.id) === String(editingExpenseId));
+                if (index < 0) { cancelExpenseEdit(); showToast('Cette dépense n’existe plus'); return; }
+                trip.expenses[index] = { ...trip.expenses[index], label, amountEur, category, method, day, paidBy, splitWith };
+            } else {
+                trip.expenses.unshift({ id: Date.now(), label, amountEur, category, method, day, paidBy, splitWith, createdAt: Date.now() });
+            }
+            cancelExpenseEdit();
             saveState();
             renderBudget();
-            showToast('Dépense ajoutée');
+            showToast(wasEditing ? 'Dépense mise à jour' : 'Dépense ajoutée');
+        }
+
+        function editExpense(id) {
+            const trip = getTrip();
+            const expense = (trip.expenses || []).find(e => String(e.id) === String(id));
+            if (!expense) return showToast('Dépense introuvable');
+            editingExpenseId = expense.id;
+            expCurrency = 'EUR';
+            document.getElementById('exp-label').value = expense.label || '';
+            document.getElementById('exp-amount').value = Number(expense.amountEur || 0).toFixed(2);
+            document.getElementById('exp-category').value = expense.category || 'Autre';
+            document.getElementById('exp-payment-method').value = expense.method || 'CB';
+            document.getElementById('exp-day-select').value = expense.day || 'Jour 1';
+            document.getElementById('exp-paid-by').value = expense.paidBy || 'Moi';
+            selectedExpenseParticipants = [...(expense.splitWith || getTripPeople(trip))];
+            document.getElementById('exp-currency-toggle').textContent = 'EUR';
+            document.getElementById('exp-submit-button').textContent = 'Enregistrer les modifications';
+            document.getElementById('exp-cancel-button').classList.remove('hidden');
+            renderExpenseSplitPicker();
+            document.getElementById('exp-label').scrollIntoView({behavior:'smooth',block:'center'});
+            showToast('Modifie les informations puis enregistre');
+        }
+
+        function cancelExpenseEdit() {
+            editingExpenseId = null;
+            const label = document.getElementById('exp-label');
+            const amount = document.getElementById('exp-amount');
+            if (label) label.value = '';
+            if (amount) amount.value = '';
+            const submit = document.getElementById('exp-submit-button');
+            const cancel = document.getElementById('exp-cancel-button');
+            if (submit) submit.textContent = 'Ajouter la dépense';
+            if (cancel) cancel.classList.add('hidden');
+            expCurrency = 'EUR';
+            const toggle = document.getElementById('exp-currency-toggle');
+            if (toggle) toggle.textContent = 'EUR';
+            selectedExpenseParticipants = getTripPeople();
+            renderExpenseSplitPicker();
         }
 
         function deleteExpense(id) {
@@ -6414,18 +6503,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             document.getElementById('expenses-list').innerHTML = list.length ? list.map(exp => {
                 const methodBadge = exp.method === 'Espèces' ? '💵 Espèces' : '💳 CB';
                 return `
-                    <div class="bg-white rounded-2xl p-3 border border-borderSubtle flex items-center justify-between">
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <p class="text-xs font-semibold text-ink">${exp.label}</p>
-                                <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-stoneBg border border-borderSubtle text-ink">${methodBadge}</span>
+                    <div class="bg-white rounded-2xl p-3 border border-borderSubtle flex items-center justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <p class="text-xs font-semibold text-ink truncate">${escapeHtml(exp.label)}</p>
+                                <span class="shrink-0 text-[9px] font-semibold px-1.5 py-0.5 rounded bg-stoneBg border border-borderSubtle text-ink">${methodBadge}</span>
                             </div>
-                            <p class="text-[10px] text-muted mt-0.5">${exp.category} • ${exp.day || 'Jour 1'} • Payé par ${exp.paidBy}</p>
-                            <p class="text-[9px] text-muted">Partagé avec : ${(exp.splitWith || getTripPeople(trip)).join(', ')}</p>
+                            <p class="text-[10px] text-muted mt-0.5">${escapeHtml(exp.category || 'Autre')} • ${escapeHtml(exp.day || 'Jour 1')} • Payé par ${escapeHtml(exp.paidBy || 'Moi')}</p>
+                            <p class="text-[9px] text-muted">Partagé avec : ${escapeHtml((exp.splitWith || getTripPeople(trip)).join(', '))}</p>
                         </div>
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-xs font-bold text-ink">-${(Number(exp.amountEur || 0) * (historyCurrency === 'EUR' ? 1 : Number(trip.rate || 0))).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})} ${historyCurrency === 'EUR' ? '€' : historyCurrency}</span>
-                            <button onclick="deleteExpense(${exp.id})" class="text-muted hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-xs font-bold text-ink whitespace-nowrap">-${(Number(exp.amountEur || 0) * (historyCurrency === 'EUR' ? 1 : Number(trip.rate || 0))).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})} ${historyCurrency === 'EUR' ? '€' : historyCurrency}</span>
+                            <button type="button" aria-label="Modifier la dépense" onclick="editExpense(${JSON.stringify(exp.id)})" class="w-8 h-8 rounded-lg bg-stoneBg text-muted flex items-center justify-center"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button type="button" aria-label="Supprimer la dépense" onclick="deleteExpense(${JSON.stringify(exp.id)})" class="w-8 h-8 rounded-lg bg-stoneBg text-muted hover:text-red-500 flex items-center justify-center"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
                 `;
