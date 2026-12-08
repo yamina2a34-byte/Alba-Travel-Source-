@@ -75,6 +75,61 @@
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
         }
+        /* ALBA 2026 — navigation et interactions plus proches des usages iOS. */
+        #alba-tab-bar {
+            background: rgba(250, 249, 247, .88);
+            border-color: rgba(120, 110, 96, .16);
+            padding-top: 7px;
+            box-shadow: 0 -8px 28px rgba(35, 29, 22, .045);
+        }
+        #alba-tab-bar .nav-btn {
+            position: relative;
+            min-height: 48px;
+            min-width: 0;
+            border: 0;
+            border-radius: 14px;
+            padding: 5px 2px 4px;
+            gap: 4px;
+            color: #85817b;
+            transition: color .2s ease, background .2s ease, transform .2s ease;
+        }
+        #alba-tab-bar .nav-btn.active {
+            color: #9b6048;
+            background: rgba(183, 122, 95, .09);
+        }
+        #alba-tab-bar .nav-btn.active::before {
+            content: "";
+            position: absolute;
+            top: -7px;
+            left: 50%;
+            width: 20px;
+            height: 2px;
+            border-radius: 2px;
+            background: #B77A5F;
+            transform: translateX(-50%);
+        }
+        #alba-tab-bar .nav-btn span:not(#nav-inspo-dot) {
+            font-size: 10.5px;
+            line-height: 1.2;
+            letter-spacing: -.01em;
+        }
+        #alba-tab-bar .nav-btn:active { transform: scale(.96); }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 2px solid rgba(183, 122, 95, .75);
+            outline-offset: 2px;
+        }
+        button, a { min-height: 36px; }
+        @media (max-width: 360px) {
+            #alba-tab-bar .nav-btn span:not(#nav-inspo-dot) { font-size: 9.5px; }
+        }
+        #iphone-frame.theme-dark #alba-tab-bar {
+            background: rgba(36, 35, 33, .9);
+            border-color: rgba(255,255,255,.09);
+        }
+        #iphone-frame.theme-dark #alba-tab-bar .nav-btn.active {
+            background: rgba(183, 122, 95, .16);
+            color: #e1ad92;
+        }
         .safe-top-pad {
             padding-top: max(14px, env(safe-area-inset-top));
         }
@@ -942,26 +997,26 @@
             </main>
 
             <!-- Bottom Tab Bar -->
-            <nav class="absolute bottom-0 inset-x-0 ios-tab-blur border-t border-borderSubtle px-2 pt-2 safe-bottom-pad z-30">
+            <nav id="alba-tab-bar" aria-label="Navigation principale" class="absolute bottom-0 inset-x-0 ios-tab-blur border-t border-borderSubtle px-2 pt-2 safe-bottom-pad z-30">
                 <div class="grid grid-cols-5 items-center">
-                    <button onclick="switchTab('apercu')" data-tab="apercu" class="nav-btn active flex flex-col items-center justify-center gap-1 text-sand transition">
+                    <button type="button" aria-label="Aperçu" aria-current="page" onclick="switchTab('apercu')" data-tab="apercu" class="nav-btn active flex flex-col items-center justify-center gap-1 text-sand transition">
                         <i data-lucide="compass" class="w-5 h-5"></i>
                         <span class="text-[10px] font-medium">Aperçu</span>
                     </button>
-                    <button onclick="switchTab('inspirations')" data-tab="inspirations" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
+                    <button type="button" aria-label="Inspirations" onclick="switchTab('inspirations')" data-tab="inspirations" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
                         <i data-lucide="bookmark" class="w-5 h-5"></i>
                         <span class="text-[10px] font-medium">Inspirations</span>
                         <span id="nav-inspo-dot" class="hidden w-1.5 h-1.5 rounded-full bg-sand absolute top-0 right-5"></span>
                     </button>
-                    <button onclick="switchTab('itineraire')" data-tab="itineraire" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
+                    <button type="button" aria-label="Itinéraire" onclick="switchTab('itineraire')" data-tab="itineraire" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
                         <i data-lucide="calendar-days" class="w-5 h-5"></i>
                         <span class="text-[10px] font-medium">Itinéraire</span>
                     </button>
-                    <button onclick="switchTab('bagage')" data-tab="bagage" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
+                    <button type="button" aria-label="Bagage" onclick="switchTab('bagage')" data-tab="bagage" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
                         <i data-lucide="briefcase" class="w-5 h-5"></i>
                         <span class="text-[10px] font-medium">Bagage</span>
                     </button>
-                    <button onclick="switchTab('budget')" data-tab="budget" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
+                    <button type="button" aria-label="Budget" onclick="switchTab('budget')" data-tab="budget" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
                         <i data-lucide="pie-chart" class="w-5 h-5"></i>
                         <span class="text-[10px] font-medium">Budget</span>
                     </button>
@@ -3567,19 +3622,33 @@
             if (header) header.style.pointerEvents = readOnly ? 'none' : '';
         }
 
+        // Navigation native : chaque onglet conserve sa position pendant la session.
+        const albaTabScrollPositions = Object.create(null);
+        let albaCurrentTab = 'apercu';
+
         function switchTab(tabName) {
+            const viewport = document.getElementById('app-viewport');
+            const nextTab = document.getElementById(`tab-${tabName}`);
+            if (!viewport || !nextTab) return;
+
+            if (albaCurrentTab && albaCurrentTab !== tabName) {
+                albaTabScrollPositions[albaCurrentTab] = viewport.scrollTop;
+            }
+
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            nextTab.classList.remove('hidden');
+
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tabName) {
-                    btn.classList.remove('text-muted');
-                    btn.classList.add('text-sand');
-                } else {
-                    btn.classList.add('text-muted');
-                    btn.classList.remove('text-sand');
-                }
+                const active = btn.dataset.tab === tabName;
+                btn.classList.toggle('text-muted', !active);
+                btn.classList.toggle('text-sand', active);
+                btn.classList.toggle('active', active);
+                if (active) btn.setAttribute('aria-current', 'page');
+                else btn.removeAttribute('aria-current');
             });
-            document.getElementById('app-viewport').scrollTop = 0;
+
+            albaCurrentTab = tabName;
+            viewport.scrollTop = albaTabScrollPositions[tabName] || 0;
             if (tabName === 'apercu') renderTripReadiness();
             window.lucide?.createIcons?.();
         }
