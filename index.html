@@ -4060,6 +4060,7 @@
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sandLight text-sand">${item.category}</span>
+                            ${item.city ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-stoneBg text-muted">📍 ' + escapeHtml(item.city) + '</span>' : ''}
                             ${item.url ? `
                                 <a href="${item.url}" target="_blank" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-ink text-white flex items-center gap-1 active:scale-95 transition">
                                     <i data-lucide="external-link" class="w-2.5 h-2.5"></i> Ouvrir ${item.platform}
