@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Alba">
@@ -778,6 +778,124 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #iphone-frame input:focus,#iphone-frame select:focus,#iphone-frame textarea:focus {border-color:rgba(145,156,170,.78)!important;box-shadow:0 0 0 3px rgba(145,156,170,.16)!important;}
 #iphone-frame #expenses-list button[aria-label="Modifier la dépense"] {touch-action:manipulation;cursor:pointer;}
 </style>
+
+<style id="alba-2027-experience">
+/* ALBA EXPERIENCE — confort, lisibilité et interactions cohérentes sur iPhone. */
+#iphone-frame {
+  --alba-control-height:44px;
+  --alba-card-radius:22px;
+}
+#app-viewport {
+  scroll-padding-top:18px;
+  scroll-padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#app-viewport .tab-content {
+  line-height:1.48;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+#app-viewport .tab-content > header h1 {
+  letter-spacing:-.035em;
+  line-height:1.12;
+}
+#app-viewport .tab-content h2 {
+  letter-spacing:-.018em;
+}
+#app-viewport .tab-content .bg-white.rounded-2xl,
+#app-viewport .tab-content .bg-white.rounded-3xl {
+  border-radius:var(--alba-card-radius);
+  border-color:var(--alba-line,rgba(120,125,140,.16));
+  box-shadow:var(--alba-shadow,0 8px 24px rgba(30,35,50,.05));
+}
+#app-viewport .tab-content button:not(.w-7):not(.w-8):not(.w-9):not(.w-10) {
+  min-height:40px;
+  touch-action:manipulation;
+}
+#app-viewport .tab-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+#app-viewport .tab-content select,
+#app-viewport .tab-content textarea {
+  min-height:44px;
+  font-size:16px !important;
+  line-height:1.35;
+  border-radius:14px;
+}
+#app-viewport .tab-content textarea { min-height:92px; }
+#app-viewport .tab-content input::placeholder,
+#app-viewport .tab-content textarea::placeholder { opacity:.72; }
+#alba-tab-bar {
+  padding-top:8px !important;
+  padding-bottom:max(7px,env(safe-area-inset-bottom)) !important;
+  border-top-width:1px;
+  -webkit-backdrop-filter:blur(20px) saturate(1.18);
+  backdrop-filter:blur(20px) saturate(1.18);
+}
+#alba-tab-bar .nav-btn {
+  min-height:52px;
+  border-radius:16px;
+  gap:5px;
+  font-weight:600;
+}
+#alba-tab-bar .nav-btn span:not(#nav-inspo-dot) {
+  font-size:10px;
+  letter-spacing:.005em;
+}
+#alba-tab-bar .nav-btn:focus-visible,
+#app-viewport button:focus-visible,
+#app-viewport a:focus-visible {
+  outline:2px solid var(--alba-accent,#9B91C6);
+  outline-offset:3px;
+}
+#iphone-frame.theme-light #app-viewport .tab-content .bg-white.rounded-2xl,
+#iphone-frame.theme-light #app-viewport .tab-content .bg-white.rounded-3xl {
+  background:rgba(255,255,255,.86) !important;
+  border-color:rgba(105,108,122,.14) !important;
+  box-shadow:0 8px 24px rgba(36,38,48,.045) !important;
+}
+#iphone-frame.theme-dark #app-viewport .tab-content .bg-white.rounded-2xl,
+#iphone-frame.theme-dark #app-viewport .tab-content .bg-white.rounded-3xl {
+  background:rgba(31,32,39,.94) !important;
+  border-color:rgba(198,198,210,.13) !important;
+  box-shadow:0 10px 28px rgba(0,0,0,.18) !important;
+}
+#iphone-frame.theme-light #app-viewport .tab-content input,
+#iphone-frame.theme-light #app-viewport .tab-content select,
+#iphone-frame.theme-light #app-viewport .tab-content textarea {
+  background:rgba(247,247,250,.9) !important;
+  border-color:rgba(105,108,122,.16) !important;
+  color:#202127 !important;
+}
+#iphone-frame.theme-dark #app-viewport .tab-content input,
+#iphone-frame.theme-dark #app-viewport .tab-content select,
+#iphone-frame.theme-dark #app-viewport .tab-content textarea {
+  background:rgba(20,21,27,.92) !important;
+  border-color:rgba(198,198,210,.16) !important;
+  color:#F2F2F5 !important;
+}
+#iphone-frame.theme-light #app-viewport .tab-content input:focus,
+#iphone-frame.theme-light #app-viewport .tab-content select:focus,
+#iphone-frame.theme-light #app-viewport .tab-content textarea:focus,
+#iphone-frame.theme-dark #app-viewport .tab-content input:focus,
+#iphone-frame.theme-dark #app-viewport .tab-content select:focus,
+#iphone-frame.theme-dark #app-viewport .tab-content textarea:focus {
+  border-color:rgba(155,145,198,.68) !important;
+  box-shadow:0 0 0 3px rgba(155,145,198,.12) !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  #app-viewport .tab-content button,
+  #alba-tab-bar .nav-btn { transition:transform .16s ease,background-color .18s ease,border-color .18s ease; }
+  #app-viewport .tab-content button:hover { transform:translateY(-1px); }
+}
+@media (max-width:380px) {
+  #app-viewport .tab-content { padding-left:16px;padding-right:16px; }
+  #alba-tab-bar { padding-left:5px !important;padding-right:5px !important; }
+  #alba-tab-bar .nav-btn span:not(#nav-inspo-dot) { font-size:9.5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #app-viewport, #alba-tab-bar, #iphone-frame { scroll-behavior:auto !important; }
+}
+</style>
+
 </head>
 <body class="bg-zinc-200/80 text-ink antialiased min-h-screen flex items-center justify-center p-0 sm:p-6 selection:bg-sand/20">
 
@@ -7418,7 +7536,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                 runWhenIdle(() => initCloudSync(), 2200);
                 runWhenIdle(() => {
                     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-                        navigator.serviceWorker.register('./sw.js?v=35')
+                        navigator.serviceWorker.register('./sw.js?v=36')
                             .then(reg => reg.update().catch(() => {}))
                             .catch(err => console.warn('ALBA offline worker:', err));
                     }
