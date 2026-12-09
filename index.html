@@ -1362,6 +1362,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                         <button onclick="setInspoFilter('planned')" data-filter="planned" class="inspo-filter-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-white text-muted border border-borderSubtle transition">Programmé</button>
                     </div>
 
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input id="inspo-search" type="search" inputmode="search" autocomplete="off" oninput="setInspoSearch(this.value)" placeholder="Rechercher un lieu, hôtel, restaurant…" aria-label="Rechercher dans mes inspirations" class="w-full bg-white text-sm text-ink rounded-2xl pl-10 pr-11 py-3 border border-borderSubtle shadow-sm focus:outline-none focus:ring-2 focus:ring-sand/20">
+                        <button id="inspo-search-clear" type="button" onclick="clearInspoSearch()" aria-label="Effacer la recherche" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-stoneBg text-muted items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+
                     <!-- Filtre par ville -->
                     <div class="flex items-center gap-2"><span class="text-[10px] font-semibold text-muted shrink-0">VILLE</span><select id="inspo-city-filter" onchange="setInspoCityFilter(this.value)" class="min-w-0 flex-1 bg-white text-xs text-ink rounded-xl px-3 py-2 border border-borderSubtle"><option value="ALL">Toutes les villes</option></select></div>
                     <div id="inspo-cat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
@@ -2704,6 +2710,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         let inspoSelectionMode = false;
         let selectedItineraryStepIds = new Set();
         let activeInspoCity = 'ALL';
+        let inspoSearchQuery = '';
         let activeAssignInspoId = null;
         let selectedDay = 1;
         let expCurrency = 'EUR';
@@ -5173,6 +5180,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             renderInspirations();
         }
 
+        function setInspoSearch(value) {
+            inspoSearchQuery = String(value || '').slice(0, 120);
+            renderInspirations();
+            const input = document.getElementById('inspo-search');
+            if (input) { input.focus({ preventScroll: true }); try { input.setSelectionRange(inspoSearchQuery.length, inspoSearchQuery.length); } catch (_) {} }
+        }
+        function clearInspoSearch() {
+            inspoSearchQuery = '';
+            renderInspirations();
+            document.getElementById('inspo-search')?.focus({ preventScroll: true });
+        }
+
         function setInspoCityFilter(city) {
             activeInspoCity = city || 'ALL';
             renderInspirations();
@@ -5281,18 +5300,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                 return `<button onclick="setCategoryPill('${c}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-semibold transition ${isAct ? 'bg-sand text-white' : 'bg-white text-muted border border-borderSubtle'}">${c}</button>`;
             }).join('');
 
+            const searchInput = document.getElementById('inspo-search');
+            const clearSearch = document.getElementById('inspo-search-clear');
+            if (searchInput && searchInput.value !== inspoSearchQuery) searchInput.value = inspoSearchQuery;
+            if (clearSearch) clearSearch.classList.toggle('hidden', !inspoSearchQuery.trim());
+            const normalizeSearch = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr').trim();
+            const query = normalizeSearch(inspoSearchQuery);
             const filtered = trip.inspirations.filter(i => {
                 if (activeCategoryPill !== 'ALL' && i.category !== activeCategoryPill) return false;
                 if (activeInspoCity !== 'ALL' && String(i.city || '').trim() !== activeInspoCity) return false;
-                if (inspoFilter === 'unorganized') return i.status === 'unorganized';
-                if (inspoFilter === 'booked') return i.booked || i.image;
-                if (inspoFilter === 'planned') return i.status === 'planned';
+                if (inspoFilter === 'unorganized' && i.status !== 'unorganized') return false;
+                if (inspoFilter === 'booked' && !(i.booked || i.image)) return false;
+                if (inspoFilter === 'planned' && i.status !== 'planned') return false;
+                if (query && !normalizeSearch([i.title,i.city,i.address,i.notes,i.category,i.platform,i.url,i.website,i.price].join(' ')).includes(query)) return false;
                 return true;
             });
-
             const container = document.getElementById('inspirations-list');
             if (!filtered.length) {
-                container.innerHTML = `<div class="text-center py-8 bg-white rounded-2xl border border-borderSubtle text-xs text-muted">Aucun élément dans cette vue</div>`;
+                container.innerHTML = `<div class="text-center py-8 bg-white rounded-2xl border border-borderSubtle text-xs text-muted">${query ? 'Aucun résultat pour « ' + escapeHtml(inspoSearchQuery) + ' »' : 'Aucun élément dans cette vue'}</div>`;
+                updateInspoSelectionUI();
                 return;
             }
 
@@ -5896,6 +5922,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             saveState();
         }
 
+        function getPreviousDayOrigin(trip, dayNumber) {
+            const previousDay = Number(dayNumber) - 1;
+            if (previousDay < 1) return null;
+            const previousSteps = [...(trip.itinerary?.[previousDay] || [])];
+            if (!previousSteps.length) return null;
+            previousSteps.sort((a,b) => {
+                const at = String(a.time || ''), bt = String(b.time || '');
+                if (!at && !bt) return 0;
+                if (!at) return -1;
+                if (!bt) return 1;
+                return toMinutes(at) - toMinutes(bt);
+            });
+            const overnightStops = previousSteps.filter(step => /hôtel|hotel|hébergement|logement|maison|riad|appartement|airbnb|auberge/i.test(String(step.tag || '') + ' ' + String(step.title || '')));
+            return overnightStops.length ? overnightStops[overnightStops.length - 1] : previousSteps[previousSteps.length - 1];
+        }
+
         function renderItinerary() {
             const trip = getTrip();
             renderTripCities();
@@ -5907,6 +5949,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             if (journalInput) journalInput.value = meta.journal || '';
 
             const steps = trip.itinerary[selectedDay] || [];
+            const previousOrigin = getPreviousDayOrigin(trip, selectedDay);
+            const originLabel = previousOrigin ? (/hôtel|hotel|hébergement|logement|maison|riad|appartement|airbnb|auberge/i.test(String(previousOrigin.tag || '') + ' ' + String(previousOrigin.title || '')) ? 'Départ depuis ton hébergement de la veille' : 'Départ depuis le dernier lieu de la veille') : '';
+            const firstStep = steps[0];
+            const originRouteUrl = previousOrigin && firstStep ? 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(previousOrigin.address || previousOrigin.title) + '&destination=' + encodeURIComponent(firstStep.address || firstStep.title) : '';
+            const originHtml = previousOrigin ? `
+                <div class="mb-3 rounded-2xl border border-sand/20 bg-sandLight/50 p-3.5">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 shrink-0 rounded-xl bg-white/80 flex items-center justify-center text-sand"><i data-lucide="moon-star" class="w-4 h-4"></i></div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[9px] uppercase tracking-wider font-bold text-sand">${originLabel}</p>
+                            <p class="text-sm font-semibold text-ink mt-0.5">${escapeHtml(previousOrigin.title || 'Dernier lieu')}</p>
+                            ${previousOrigin.address ? '<p class="text-[11px] text-muted mt-0.5">' + escapeHtml(previousOrigin.address) + '</p>' : ''}
+                            ${originRouteUrl ? '<a href="' + originRouteUrl + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 text-[10px] font-semibold text-sand">Trajet vers la première étape <i data-lucide="arrow-up-right" class="w-3 h-3"></i></a>' : '<p class="text-[10px] text-muted mt-1">Ajoute une adresse à ce lieu pour afficher le trajet.</p>'}
+                        </div>
+                    </div>
+                </div>` : '';
             const alertEl = document.getElementById('itinerary-conflict-alert');
             const timeCounts = {};
             steps.forEach(step => { if (step.time) timeCounts[step.time] = (timeCounts[step.time] || 0) + 1; });
@@ -5938,11 +5996,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             loadDayWeather(false);
 
             if (!steps.length) {
-                container.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-borderSubtle text-center ml-2 text-xs text-muted">Aucune étape prévue pour ce jour.</div>`;
+                container.innerHTML = originHtml + `<div class="bg-white rounded-2xl p-6 border border-borderSubtle text-center ml-2 text-xs text-muted">Aucune étape prévue pour ce jour.</div>`;
+                window.lucide?.createIcons?.();
                 return;
             }
 
-            container.innerHTML = steps.map((step, idx) => {
+            container.innerHTML = originHtml + steps.map((step, idx) => {
                 const linkedReservation = (trip.reservations || []).find(r => String(r.linkedStepId) === String(step.id));
                 let transitHtml = '';
                 if (idx > 0) {
@@ -7536,7 +7595,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                 runWhenIdle(() => initCloudSync(), 2200);
                 runWhenIdle(() => {
                     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-                        navigator.serviceWorker.register('./sw.js?v=36')
+                        navigator.serviceWorker.register('./sw.js?v=37')
                             .then(reg => reg.update().catch(() => {}))
                             .catch(err => console.warn('ALBA offline worker:', err));
                     }
