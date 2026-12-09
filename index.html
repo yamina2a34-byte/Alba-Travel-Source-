@@ -1365,7 +1365,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                         <input id="inspo-search" type="search" inputmode="search" autocomplete="off" oninput="setInspoSearch(this.value)" placeholder="Rechercher un lieu, hôtel, restaurant…" aria-label="Rechercher dans mes inspirations" class="w-full bg-white text-sm text-ink rounded-2xl pl-10 pr-11 py-3 border border-borderSubtle shadow-sm focus:outline-none focus:ring-2 focus:ring-sand/20">
-                        <button id="inspo-search-clear" type="button" onclick="clearInspoSearch()" aria-label="Effacer la recherche" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-stoneBg text-muted items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+                        <button id="inspo-search-clear" type="button" onclick="clearInspoSearch()" aria-label="Effacer la recherche" class="hidden flex absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-stoneBg text-muted items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
                     </div>
 
                     <!-- Filtre par ville -->
@@ -7595,7 +7595,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                 runWhenIdle(() => initCloudSync(), 2200);
                 runWhenIdle(() => {
                     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-                        navigator.serviceWorker.register('./sw.js?v=37')
+                        navigator.serviceWorker.register('./sw.js?v=38')
                             .then(reg => reg.update().catch(() => {}))
                             .catch(err => console.warn('ALBA offline worker:', err));
                     }
