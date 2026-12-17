@@ -554,7 +554,8 @@ function normalizeAlbaTripTitle(value) {
             if (storageMode !== 'hybrid' || !albaUserId || !Array.isArray(state.trips)) return;
             const writableTrips = state.trips.filter(trip => trip._albaRole !== 'viewer' && !isProtectedLocalTrip(trip));
             const currentOwnedIds = new Set(writableTrips.filter(t => !t._albaOwnerId || t._albaOwnerId === albaUserId).map(t => t.id));
-            const removedOwnedIds = [...knownCloudTripIds].filter(id => !currentOwnedIds.has(id));
+            const protectedLocalIds = new Set((state.trips || []).filter(isProtectedLocalTrip).map(t => t.id));
+            const removedOwnedIds = [...knownCloudTripIds].filter(id => !protectedLocalIds.has(id) && !currentOwnedIds.has(id));
             for (const trip of writableTrips) {
                 trip.id = ensureUuid(trip.id);
                 const row = {
