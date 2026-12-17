@@ -4211,3 +4211,12 @@ function normalizeAlbaTripTitle(value) {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(hide,350),{once:true});
   else setTimeout(hide,350);
 })();
+
+
+(function albaConnectionSkeleton(){
+  const status=document.getElementById('cloud-sync-status');
+  if(!status)return;
+  const update=()=>status.classList.toggle('alba-skeleton',/connexion|chargement/i.test(status.textContent||''));
+  update();
+  new MutationObserver(update).observe(status,{childList:true,subtree:true,characterData:true});
+})();
