@@ -3423,7 +3423,7 @@ function normalizeAlbaTripTitle(value) {
   {id:'wallet',icon:'qr-code',label:'Portefeuille QR'},
   {id:'notes',icon:'notebook-pen',label:'Notes & infos'}
  ];
- rows.innerHTML=specs.map(x=>'<button type="button" class="alba-ios-row" data-alba-action="'+x.id+'"><span class="alba-ios-row-icon"><i data-lucide="'+x.icon+'" class="w-4 h-4"></i></span><span class="alba-ios-row-title">'+x.label+'</span><span class="alba-ios-row-count" data-count="'+(x.count||'')+'"></span><span class="alba-ios-row-chevron">›</span></button>').join('');
+ rows.innerHTML=specs.map(x=>'<button type="button" class="alba-ios-row" data-alba-action="'+x.id+'"><span class="alba-ios-row-icon"><i data-lucide="'+x.icon+'" class="w-4 h-4"></i></span><span class="alba-ios-row-title">'+x.label+'</span><span class="alba-ios-row-count" data-count="'+(x.count||'')+'"></span><span class="alba-ios-row-chevron">›</span></button>').join('')+'<button type="button" class="alba-ios-add-row" data-alba-add><span class="alba-ios-add-icon">+</span><span>Ajouter un élément</span></button>';
  const heading=Array.from(overview.querySelectorAll('span')).find(el=>(el.textContent||'').trim()==='Modules logistiques');
  if(heading)heading.parentElement.classList.add('alba-ios-hidden');
  if(modules){
@@ -3435,11 +3435,22 @@ function normalizeAlbaTripTitle(value) {
  const notes=$('overview-practical-notes')?.closest('.bg-white');
  [reservations,wallet,notes].forEach(el=>{if(el)el.classList.add('alba-ios-hidden')});
  function refreshCounts(){
-  specs.forEach(x=>{const el=x.count?$(x.count):null;const out=rows.querySelector('[data-count="'+(x.count||'')+'"]');if(out)out.textContent=el?(el.textContent||'').replace(/[()]/g,'').trim():'';});
-  const resCount=$('reservations-list')?.children.length||0;const out=rows.querySelector('[data-alba-action="reservations"] .alba-ios-row-count');if(out)out.textContent=resCount?String(resCount):'';
+  const trip=typeof getTrip==='function'?getTrip():null;
+  specs.forEach(x=>{
+   const el=x.count?$(x.count):null;
+   const out=rows.querySelector('[data-alba-action="'+x.id+'"] .alba-ios-row-count');
+   let count=el?Number((el.textContent||'').replace(/[^0-9]/g,'')):0;
+   if(x.id==='reservations')count=trip?.reservations?.length||0;
+   if(x.id==='wallet')count=(trip?.flights||[]).filter(v=>v.image).length+(trip?.reservations||[]).filter(v=>v.url||v.reference).length;
+   if(x.id==='notes')count=String($('overview-practical-notes')?.value||'').trim()?1:0;
+   if(out)out.textContent=count?String(count):'';
+   const row=rows.querySelector('[data-alba-action="'+x.id+'"]');
+   if(row)row.dataset.empty=count===0?'true':'false';
+  });
  }
  function closeModules(){modules?.querySelectorAll('.overview-draggable').forEach(el=>{el.classList.add('alba-ios-collapsed');el.classList.remove('alba-ios-expanded')});}
  rows.addEventListener('click',e=>{
+  if(e.target.closest('[data-alba-add]')){rows.classList.toggle('alba-show-empty');return;}
   const b=e.target.closest('[data-alba-action]');if(!b)return;const id=b.dataset.albaAction;closeModules();
   if(['flights','rentals','todos'].includes(id)){
    const card=modules?.querySelector('[data-section-id="'+id+'"]');if(card){card.classList.remove('alba-ios-collapsed');card.classList.add('alba-ios-expanded');const acc=card.querySelector('[id$="-accordion"]');if(acc)acc.classList.remove('hidden');card.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -3473,6 +3484,50 @@ function normalizeAlbaTripTitle(value) {
  if(typeof budgetOriginal==='function'&&!budgetOriginal.__albaIOSv3){
   const wrapped=function(){const out=budgetOriginal.apply(this,arguments);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=Number(trip.totalBudget)||0;const spent=(trip.expenses||[]).reduce((sum,e)=>sum+(Number(e.amountEur)||0),0);const rem=total-spent;const v=$('overview-budget-val');const sub=$('overview-budget-sub');if(v)v.textContent=rem>=0?Math.round(rem).toLocaleString('fr-FR')+' € restants':Math.round(Math.abs(rem)).toLocaleString('fr-FR')+' € dépassés';if(sub)sub.textContent='';}refreshCounts();return out;};
   wrapped.__albaIOSv3=true;window.renderBudget=wrapped;
+ }
+ // Navigation compacte : icônes seules, noms conservés pour VoiceOver.
+ frame.querySelectorAll('nav .nav-btn').forEach((btn,i)=>{const labels=['Aperçu','Inspirations','Itinéraire','Bagage'];btn.setAttribute('aria-label',labels[i]||'Navigation');btn.querySelectorAll(':scope > span:not(#nav-inspo-dot)').forEach(el=>el.setAttribute('aria-hidden','true'));});
+ // Les sections vides restent accessibles via le bouton +.
+ // Transition de la liste vers l'espace voyage.
+ const originalOpen=window.openTrip;
+ if(typeof originalOpen==='function'&&!originalOpen.__albaTransition){
+  const wrappedOpen=function(id){const workspace=$('trip-workspace');originalOpen.call(this,id);if(workspace){workspace.classList.remove('alba-trip-enter');void workspace.offsetWidth;workspace.classList.add('alba-trip-enter');}};
+  wrappedOpen.__albaTransition=true;window.openTrip=wrappedOpen;
+ }
+ const originalExit=window.exitTripToHome;
+ if(typeof originalExit==='function'&&!originalExit.__albaTransition){
+  const wrappedExit=function(){const home=$('home-view');originalExit.call(this);if(home){home.classList.remove('alba-trip-enter');void home.offsetWidth;home.classList.add('alba-trip-enter');}};
+  wrappedExit.__albaTransition=true;window.exitTripToHome=wrappedExit;
+ }
+ // Fermeture par glissement vers le bas depuis la poignée des feuilles.
+ frame.querySelectorAll('[id$="-modal"].flex.items-end').forEach(modal=>{
+  const sheet=modal.firstElementChild;if(!sheet||sheet.dataset.albaSwipeBound)return;sheet.dataset.albaSwipeBound='1';
+  let y=0,armed=false;
+  sheet.addEventListener('pointerdown',ev=>{const r=sheet.getBoundingClientRect();armed=ev.clientY-r.top<64;y=ev.clientY;},{passive:true});
+  sheet.addEventListener('pointerup',ev=>{if(armed&&ev.clientY-y>78&&typeof closeModal==='function')closeModal(modal.id);armed=false;},{passive:true});
+ });
+ // Compteurs animés, désactivés si l'utilisateur préfère moins de mouvement.
+ function animateFirstNumber(el,finalText){
+  if(!el)return;const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const oldText=el.textContent||'',oldMatch=oldText.match(/-?\d[\d\s.,]*/),newMatch=String(finalText).match(/-?\d[\d\s.,]*/);
+  if(reduced||!oldMatch||!newMatch){el.textContent=finalText;return;}
+  const parse=v=>Number(v.replace(/\s/g,'').replace(',','.'));
+  const from=parse(oldMatch[0]),to=parse(newMatch[0]);if(!Number.isFinite(from)||!Number.isFinite(to)){el.textContent=finalText;return;}
+  const start=performance.now(),duration=460,decimals=(newMatch[0].split(/[.,]/)[1]||'').length;
+  const tick=now=>{const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3),n=from+(to-from)*e;
+   const formatted=n.toLocaleString('fr-FR',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+   el.textContent=String(finalText).replace(newMatch[0],formatted);if(p<1)requestAnimationFrame(tick);else el.textContent=finalText;};
+  requestAnimationFrame(tick);
+ }
+ const originalBudget=window.renderBudget;
+ if(typeof originalBudget==='function'&&!originalBudget.__albaCountUp){
+  const budgetWrapped=function(){const before=$('budget-remaining')?.textContent;const result=originalBudget.apply(this,arguments);const remaining=$('budget-remaining');if(remaining&&before!==remaining.textContent)animateFirstNumber(remaining,remaining.textContent);return result;};
+  budgetWrapped.__albaCountUp=true;window.renderBudget=budgetWrapped;
+ }
+ const originalGear=window.renderGear;
+ if(typeof originalGear==='function'&&!originalGear.__albaCountUp){
+  const gearWrapped=function(){const result=originalGear.apply(this,arguments);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=(trip.gearList||[]).reduce((n,x)=>n+(Number(x.weight)||0),0)+(trip.luggages||[]).reduce((n,x)=>n+(Number(x.emptyWeight)||0),0);const max=(trip.luggages||[]).reduce((n,x)=>n+(Number(x.maxWeight)||0),0)||10;const pct=Math.min(1,total/max);['bag-progress-bar','overview-weight-bar'].forEach(id=>{const bar=$(id);if(bar){bar.style.width='100%';bar.style.transformOrigin='left center';bar.style.transform='scaleX('+pct+')';}});}return result;};
+  gearWrapped.__albaCountUp=true;window.renderGear=gearWrapped;
  }
  clean();refreshCounts();window.lucide?.createIcons?.();
  const observer=new MutationObserver(()=>{clean();refreshCounts()});observer.observe(frame,{subtree:true,childList:true,characterData:true});
