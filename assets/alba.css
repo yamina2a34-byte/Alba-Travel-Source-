@@ -239,3 +239,18 @@
 #iphone-frame.theme-dark #alba-expense-sheet .alba-sheet-content>.bg-white{background:transparent!important}
 @media(prefers-reduced-motion:reduce){#iphone-frame *,#alba-expense-sheet *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(max-width:390px){#iphone-frame .alba-budget-ring{width:88px;height:88px;right:14px}#iphone-frame .alba-budget-hero h2{font-size:27px!important}}
+
+/* Final hierarchy and native-sheet polish */
+#iphone-frame .grid.grid-cols-2:has(#overview-weight-val)>div:first-child{display:none!important}
+#iphone-frame .grid.grid-cols-2:has(#overview-weight-val){grid-template-columns:minmax(0,1fr)!important}
+#iphone-frame [id$="-modal"].flex.items-end{background:rgba(25,22,20,.26)!important;backdrop-filter:blur(16px) saturate(140%)!important;-webkit-backdrop-filter:blur(16px) saturate(140%)!important}
+#iphone-frame [id$="-modal"].flex.items-end>div:first-child{background:rgba(250,248,245,.9)!important;border:1px solid rgba(255,255,255,.82)!important;border-bottom:0!important;border-radius:30px 30px 0 0!important;box-shadow:0 -16px 44px rgba(54,39,30,.13)!important;backdrop-filter:blur(28px) saturate(180%)!important;-webkit-backdrop-filter:blur(28px) saturate(180%)!important;padding-bottom:max(28px,env(safe-area-inset-bottom))!important}
+#iphone-frame.theme-dark [id$="-modal"].flex.items-end>div:first-child{background:rgba(35,32,30,.94)!important;border-color:rgba(255,255,255,.12)!important}
+#iphone-frame #tab-budget #budget-chart-container button{border-radius:14px!important;padding:9px 10px!important}
+#iphone-frame #tab-budget #budget-chart-container button>div:last-child{transform-origin:left center;animation:alba-bar-in .72s cubic-bezier(.22,1,.36,1) both}
+@keyframes alba-bar-in{from{transform:scaleX(.03);opacity:.45}to{transform:scaleX(1);opacity:1}}
+#iphone-frame #expenses-list>*{border-radius:17px!important;border:1px solid rgba(255,255,255,.84)!important;background:rgba(255,255,255,.58)!important;backdrop-filter:blur(20px) saturate(160%)!important;-webkit-backdrop-filter:blur(20px) saturate(160%)!important}
+#iphone-frame #trip-title-display{color:var(--alba-ink)!important;text-shadow:none!important}
+#iphone-frame #tab-itineraire .bg-white,#iphone-frame #tab-inspirations .bg-white{background:rgba(255,255,255,.58)!important}
+#iphone-frame #app-viewport{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+@media(prefers-reduced-motion:reduce){#iphone-frame #tab-budget #budget-chart-container button>div:last-child{animation:none!important}}
