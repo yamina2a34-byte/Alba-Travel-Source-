@@ -4648,7 +4648,7 @@ body.alba-dark-outer { background:#090A0C!important; }
         function switchTab(tabName) {
             const viewport = document.getElementById('app-viewport');
             const nextTab = document.getElementById(`tab-${tabName}`);
-            if (!viewport || !nextTab || nextTab.classList.contains('alba-tab-entering')) return;
+            if (!viewport || !nextTab) return;
 
             if (albaCurrentTab && albaCurrentTab !== tabName) {
                 albaTabScrollPositions[albaCurrentTab] = viewport.scrollTop;
@@ -4666,6 +4666,7 @@ body.alba-dark-outer { background:#090A0C!important; }
             nextTab.classList.remove('alba-tab-entering');
             void nextTab.offsetWidth;
             nextTab.classList.add('alba-tab-entering');
+            window.setTimeout(() => nextTab.classList.remove('alba-tab-entering'), 420);
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const active = btn.dataset.tab === tabName;
