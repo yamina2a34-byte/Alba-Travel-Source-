@@ -71,3 +71,14 @@
 #iphone-frame .alba-skeleton { color: transparent !important; border-radius: 8px; background: linear-gradient(90deg,#eee 25%,#f7f7f7 38%,#eee 62%); background-size: 400% 100%; animation: alba-shimmer 1.25s ease infinite; }
 @keyframes alba-shimmer { 0% { background-position: 100% 0 } 100% { background-position: 0 0 } }
 @media (prefers-reduced-motion: reduce) { #iphone-frame *, #iphone-frame *::before, #iphone-frame *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+/* ALBA visual system: one typeface and three deliberate type scales. */
+#iphone-frame, #iphone-frame * { font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important; }
+#iphone-frame [class~="text-[9px]"], #iphone-frame [class~="text-[10px]"], #iphone-frame [class~="text-[11px]"], #iphone-frame [class~="text-xs"] { font-size: 11px !important; line-height: 1.35 !important; }
+#iphone-frame [class~="text-sm"], #iphone-frame [class~="text-base"] { font-size: 14px !important; line-height: 1.4 !important; }
+#iphone-frame [class~="text-lg"], #iphone-frame [class~="text-xl"], #iphone-frame [class~="text-2xl"], #iphone-frame [class~="text-3xl"] { font-size: 18px !important; line-height: 1.25 !important; }
+#alba-launch-screen { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #FAFAFA; color: #18181B; opacity: 1; transition: opacity .35s ease; }
+#alba-launch-screen.is-leaving { opacity: 0; pointer-events: none; }
+#alba-launch-screen .alba-launch-mark { font-size: 28px; font-weight: 600; letter-spacing: .2em; padding-left: .2em; }
+#alba-launch-screen .alba-launch-dot { width: 7px; height: 7px; border-radius: 50%; background: #B77A5F; }
+@media (prefers-color-scheme: dark) { #alba-launch-screen { background: #18181B; color: #FAFAFA; } }
