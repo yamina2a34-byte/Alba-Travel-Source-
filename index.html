@@ -7281,8 +7281,8 @@ body.alba-dark-outer { background:#090A0C!important; }
 #iphone-frame #tab-apercu.alba-show-secondary #trip-readiness-card{display:block!important}
 #iphone-frame #alba-tab-bar{background:color-mix(in srgb,var(--alba-surface) 80%,transparent)!important;backdrop-filter:blur(30px) saturate(1.5)!important;-webkit-backdrop-filter:blur(30px) saturate(1.5)!important;border-top:1px solid var(--alba-line)!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
 #iphone-frame #alba-tab-bar>div{padding-bottom:env(safe-area-inset-bottom)}
-#iphone-frame [id$="-modal"]{backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
-#iphone-frame [id$="-modal"]>div:first-child{border-radius:24px 24px 0 0!important}
+#iphone-frame [id$="-modal"].flex.items-end{backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
+#iphone-frame [id$="-modal"].flex.items-end>div:first-child{border-radius:24px 24px 0 0!important}
 #iphone-frame [id$="-modal"]>div:first-child:before{content:"";display:block;width:36px;height:4px;border-radius:9px;background:#a1a1aa;opacity:.55;margin:0 auto 14px}
 #iphone-frame #alba-quick-menu{position:absolute;z-index:80;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:220px;padding:7px;border-radius:18px;background:var(--alba-surface-solid);border:1px solid var(--alba-line);box-shadow:0 14px 42px rgba(0,0,0,.18);backdrop-filter:blur(24px)}
 #iphone-frame #alba-quick-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:11px;border-radius:12px;text-align:left;font-size:12px;color:var(--alba-ink)}
@@ -7360,7 +7360,7 @@ body.alba-dark-outer { background:#090A0C!important; }
   ].map(([ic,label,fn])=>'<button type="button" data-call="'+fn+'"><i data-lucide="'+ic+'" class="w-4 h-4"></i><span>'+label+'</span></button>').join('');
   frame.appendChild(menu);
   btn.addEventListener('click',()=>{menu.hidden=!menu.hidden;window.lucide?.createIcons?.();});
-  menu.addEventListener('click',e=>{const b=e.target.closest('[data-call]');if(!b)return;menu.hidden=true;try{Function(b.dataset.call)()}catch(err){console.warn('ALBA menu:',err)}});
+  menu.addEventListener('click',e=>{const b=e.target.closest('[data-call]');if(!b)return;menu.hidden=true;const action=b.dataset.call;try{if(action==='openAiPlannerModal()')openAiPlannerModal();else if(action==='toggleReadiness()')window.toggleReadiness();else if(action==='openDocModal()')openDocModal();else if(action==='openAlbumModal()')openAlbumModal();else if(action==='openReminderModal()')openReminderModal();else if(action==='openAccountModal()')openAccountModal();else if(action==='openTrashModal()')openTrashModal();}catch(err){console.warn('ALBA menu:',err)}});
   document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))menu.hidden=true;});
  }
  window.toggleReadiness=function(){overview.classList.toggle('alba-show-secondary');const card=$('trip-readiness-card');if(card&&overview.classList.contains('alba-show-secondary'))card.scrollIntoView({behavior:'smooth',block:'center'});};
