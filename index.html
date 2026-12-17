@@ -8592,8 +8592,15 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!im
  const root=document.getElementById('tab-budget');if(!root)return;
  let enterTimer=0;
  const animateEntry=()=>{if(root.classList.contains('hidden'))return;root.classList.remove('budget-is-entering');void root.offsetWidth;root.classList.add('budget-is-entering');window.clearTimeout(enterTimer);enterTimer=window.setTimeout(()=>root.classList.remove('budget-is-entering'),1050);};
- const visibilityObserver=new MutationObserver(records=>{if(records.some(r=>r.attributeName==='class')&&!root.classList.contains('hidden'))animateEntry();});
- visibilityObserver.observe(root,{attributes:true,attributeFilter:['class']});
+ const visibilityObserver=new MutationObserver(records=>{
+  const becameVisible=records.some(record=>{
+   if(record.attributeName!=='class')return false;
+   const wasHidden=String(record.oldValue||'').split(/\\s+/).includes('hidden');
+   return wasHidden&&!root.classList.contains('hidden');
+  });
+  if(becameVisible)animateEntry();
+ });
+ visibilityObserver.observe(root,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
  const valueIds=['budget-remaining','budget-spent','budget-gauge-pct','budget-pace-value','budget-forecast-value'];
  const valueNodes=valueIds.map(id=>document.getElementById(id)).filter(Boolean);
  const valueObserver=new MutationObserver(records=>records.forEach(record=>{const node=record.target.nodeType===3?record.target.parentElement:record.target;if(!node||!valueNodes.includes(node))return;node.classList.remove('budget-value-pop');void node.offsetWidth;node.classList.add('budget-value-pop');}));
