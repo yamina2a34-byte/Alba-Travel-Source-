@@ -2194,7 +2194,8 @@ function normalizeAlbaTripTitle(value) {
 
             const container = document.getElementById('inspirations-list');
             if (!filtered.length) {
-                container.innerHTML = `<div class="text-center py-8 bg-white rounded-2xl border border-borderSubtle text-xs text-muted">Aucun élément dans cette vue</div>`;
+                container.innerHTML = `<div class="text-center py-9 px-5 bg-white rounded-2xl border border-borderSubtle"><div class="mx-auto mb-3 grid place-items-center w-12 h-12 rounded-2xl bg-brandBg text-sand"><i data-lucide="sparkles" class="w-6 h-6"></i></div><p class="text-sm font-semibold text-ink">Ton carnet est encore libre</p><p class="text-xs text-muted mt-1">Ajoute une adresse, une activité ou une envie pour commencer.</p></div>`;
+                window.lucide?.createIcons?.();
                 return;
             }
 
@@ -2218,7 +2219,7 @@ function normalizeAlbaTripTitle(value) {
                     <div>
                         <h3 class="text-xs font-semibold text-ink">${item.title}</h3>
                         ${item.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(item.address)}" target="_blank" rel="noopener" class="text-[11px] text-sand flex items-center gap-1 mt-0.5"><i data-lucide="map-pin" class="w-3 h-3"></i> ${item.address}</a>` : ''}
-                        ${(item.price || item.hours || item.duration) ? `<div class="flex flex-wrap gap-2 mt-2">${item.price ? `<span class="text-[10px] text-muted">💶 ${item.price}</span>` : ''}${item.hours ? `<span class="text-[10px] text-muted">🕒 ${item.hours}</span>` : ''}${item.duration ? `<span class="text-[10px] text-muted">⏱ ${item.duration}</span>` : ''}</div>` : ''}
+                        ${(item.price || item.hours || item.duration) ? `<div class="flex flex-wrap gap-2 mt-2">${item.price ? `<span class="text-[10px] text-muted flex items-center gap-1"><i data-lucide="wallet" class="w-3 h-3"></i>${item.price}</span>` : ''}${item.hours ? `<span class="text-[10px] text-muted flex items-center gap-1"><i data-lucide="clock-3" class="w-3 h-3"></i>${item.hours}</span>` : ''}${item.duration ? `<span class="text-[10px] text-muted flex items-center gap-1"><i data-lucide="timer" class="w-3 h-3"></i>${item.duration}</span>` : ''}</div>` : ''}
                         ${item.notes ? `<p class="text-[11px] text-muted mt-2 whitespace-pre-line">${item.notes}</p>` : ''}
                     </div>
                     ${trip._albaGroupMode ? `
