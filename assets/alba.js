@@ -3201,6 +3201,21 @@ function normalizeAlbaTripTitle(value) {
             showToast('Dépense ajoutée');
         }
 
+        function editExpense(id) {
+            const trip = getTrip();
+            const expense = (trip.expenses || []).find(e => String(e.id) === String(id));
+            if (!expense) return;
+            const nextLabel = window.prompt('Modifier le libellé', expense.label || '');
+            if (nextLabel === null) return;
+            const nextAmount = window.prompt('Modifier le montant en euros', String(Number(expense.amountEur || 0).toFixed(2)));
+            if (nextAmount === null) return;
+            const amount = Number(String(nextAmount).replace(',', '.'));
+            if (!nextLabel.trim() || !Number.isFinite(amount) || amount <= 0) { showToast('Vérifie le libellé et le montant'); return; }
+            expense.label = nextLabel.trim();
+            expense.amountEur = amount;
+            saveState(); renderBudget(); showToast('Dépense modifiée');
+        }
+
         function deleteExpense(id) {
             const trip = getTrip();
             trip.expenses = trip.expenses.filter(e => e.id !== id);
@@ -3222,6 +3237,14 @@ function normalizeAlbaTripTitle(value) {
             document.getElementById('budget-per-day').textContent = `~${Math.max(0, Math.round(rem / (trip.duration || 1)))} € / jour`;
             document.getElementById('overview-budget-val').textContent = rem >= 0 ? `${Math.round(rem).toLocaleString('fr-FR')} € restants` : `${Math.round(Math.abs(rem)).toLocaleString('fr-FR')} € dépassés`;
             document.getElementById('overview-budget-sub').textContent = '';
+            const spentKpi = document.getElementById('budget-kpi-spent');
+            const plannedKpi = document.getElementById('budget-kpi-planned');
+            const averageKpi = document.getElementById('budget-kpi-average');
+            if (spentKpi) spentKpi.textContent = spent.toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' €';
+            if (plannedKpi) plannedKpi.textContent = Math.max(0,rem).toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' €';
+            if (averageKpi) averageKpi.textContent = (spent / Math.max(1, Number(trip.duration)||1)).toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' €';
+            const overviewSpent = document.getElementById('overview-spent-val');
+            if (overviewSpent) overviewSpent.textContent = spent.toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' € dépensés';
 
             const daySel = document.getElementById('exp-day-select');
             daySel.innerHTML = Object.keys(trip.daysMeta).map(d => `<option value="Jour ${d}">Jour ${d}</option>`).join('');
@@ -3331,8 +3354,9 @@ function normalizeAlbaTripTitle(value) {
                             <p class="text-[9px] text-muted">Partagé avec : ${(exp.splitWith || getTripPeople(trip)).join(', ')}</p>
                         </div>
                         <div class="flex items-center gap-2.5">
-                            <span class="text-xs font-bold text-ink">-${exp.amountEur.toFixed(2)} €</span>
-                            <button onclick="deleteExpense(${exp.id})" class="text-muted hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            <span class="text-xs font-bold text-ink">-${Number(exp.amountEur||0).toFixed(2)} €</span>
+                            <button onclick="editExpense(${JSON.stringify(exp.id)})" class="text-muted hover:text-blue-500" aria-label="Modifier la dépense"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteExpense(${JSON.stringify(exp.id)})" class="text-muted hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
                 `;
