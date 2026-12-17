@@ -14,7 +14,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -55,7 +55,7 @@
         <div id="departure-mode" class="hidden fixed inset-0 z-[80] bg-stoneBg flex flex-col">
             <header class="safe-top-pad bg-ink text-white px-5 pb-4 pt-3 flex items-center justify-between shrink-0">
                 <button onclick="closeDepartureMode()" class="flex items-center gap-1 text-xs text-white/80"><i data-lucide="chevron-left" class="w-4 h-4"></i> Retour</button>
-                <span class="font-alba text-xs tracking-widest">ALBA <span class="text-sand">TRAVEL</span></span>
+                <span class="font-alba text-xs tracking-widest">ALBA</span>
                 <button onclick="openDocModal()" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center" aria-label="Ouvrir le coffre-fort"><i data-lucide="shield-check" class="w-4 h-4 text-sand"></i></button>
             </header>
             <main class="flex-1 overflow-y-auto no-scrollbar px-5 py-5 space-y-4 pb-10">
@@ -104,7 +104,7 @@
                     <!-- Texte ALBA TRAVEL à droite du logo -->
                     <div class="flex flex-col justify-center leading-none">
                         <span class="font-alba text-ink text-[22px] font-normal tracking-[0.05em] inline-block" style="transform: scaleY(1.24);">ALBA</span>
-                        <span class="font-litterature text-sand text-[10px] font-semibold tracking-[0.2em] mt-1">TRAVEL</span>
+                        
                     </div>
                 </div>
 
@@ -179,7 +179,7 @@
                 </button>
                 <div class="flex items-center gap-1.5 select-none">
                     <span class="font-alba text-xs tracking-wider text-ink" style="transform: scaleY(1.18);">ALBA</span>
-                    <span class="font-litterature text-[9px] tracking-widest text-sand font-semibold">TRAVEL</span>
+                    
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="openPreferencesModal()" aria-label="Préférences d’affichage" class="w-7 h-7 rounded-full bg-white border border-borderSubtle flex items-center justify-center text-ink"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i></button>
