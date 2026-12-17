@@ -4150,9 +4150,11 @@ function normalizeAlbaTripTitle(value) {
    if(x.id==='reservations')count=trip?.reservations?.length||0;
    if(x.id==='wallet')count=(trip?.flights||[]).filter(v=>v.image).length+(trip?.reservations||[]).filter(v=>v.url||v.reference).length;
    if(x.id==='notes')count=String($('overview-practical-notes')?.value||'').trim()?1:0;
-   if(out)out.textContent=count?String(count):'';
+   const displayCount=count?String(count):'';
+   if(out&&out.textContent!==displayCount)out.textContent=displayCount;
    const row=rows.querySelector('[data-alba-action="'+x.id+'"]');
-   if(row)row.dataset.empty=count===0?'true':'false';
+   const emptyValue=count===0?'true':'false';
+   if(row&&row.dataset.empty!==emptyValue)row.dataset.empty=emptyValue;
   });
  }
  function closeModules(){modules?.querySelectorAll('.overview-draggable').forEach(el=>{el.classList.add('alba-ios-collapsed');el.classList.remove('alba-ios-expanded')});}
