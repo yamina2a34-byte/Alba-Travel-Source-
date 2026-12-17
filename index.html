@@ -7306,6 +7306,9 @@ body.alba-dark-outer { background:#090A0C!important; }
    if(el.children.length===0){
     const t=(el.textContent||'').trim();
     if(hideCopy.some(x=>t.includes(x)))el.style.display='none';
+    if(t==='ALBA · Préparation')el.textContent='Préparation';
+    if(t==='ALBA MAP')el.textContent='Carte';
+    if(t==='ALBA · FINANCE')el.textContent='Budget';
    }
   });
   document.querySelectorAll('#tab-itineraire p').forEach(el=>{
@@ -7319,6 +7322,13 @@ body.alba-dark-outer { background:#090A0C!important; }
  const sectionHeading=Array.from(overview.querySelectorAll('span')).find(el=>(el.textContent||'').trim()==='Modules logistiques');
  if(sectionHeading){const wrap=sectionHeading.parentElement;wrap.style.display='none';}
  const moduleContainer=$('overview-sortable-sections');
+ const practicalNote=$('overview-practical-notes')?.closest('.bg-white');
+ if(practicalNote)practicalNote.style.display='none';
+ const qrOriginal=Array.from(overview.querySelectorAll('button')).find(b=>(b.getAttribute('onclick')||'').includes('openDocModal'));
+ if(qrOriginal)qrOriginal.style.display='none';
+ const reservationHeading=Array.from(overview.querySelectorAll('h2')).find(el=>(el.textContent||'').toLowerCase().includes('autres réservations'));
+ const reservationCard=reservationHeading?.closest('.bg-white');
+ if(reservationCard)reservationCard.style.display='none';
  const rows=document.createElement('div');rows.className='alba-overview-list';
  rows.innerHTML=[
   ['plane','Vols','flights-count-badge','flights'],
@@ -7339,9 +7349,9 @@ body.alba-dark-outer { background:#090A0C!important; }
   const row=e.target.closest('[data-action]');if(!row)return;
   const a=row.dataset.action;
   if(['flights','rentals','todos'].includes(a))openModule(a);
-  else if(a==='reservations'){const target=Array.from(overview.querySelectorAll('h2')).find(x=>(x.textContent||'').toLowerCase().includes('réserv'));if(target)target.scrollIntoView({behavior:'smooth',block:'center'});else if(typeof switchTab==='function')switchTab('inspirations');}
+  else if(a==='reservations'){if(reservationCard){reservationCard.style.display='block';reservationCard.scrollIntoView({behavior:'smooth',block:'center'});}else if(typeof switchTab==='function')switchTab('inspirations');}
   else if(a==='wallet'&&typeof openDocModal==='function')openDocModal();
-  else if(a==='notes'){const note=$('overview-practical-notes');if(note){note.closest('.bg-white')?.scrollIntoView({behavior:'smooth',block:'center'});note.focus();}}
+  else if(a==='notes'){const note=$('overview-practical-notes');if(note){if(practicalNote)practicalNote.style.display='block';practicalNote?.scrollIntoView({behavior:'smooth',block:'center'});note.focus();}}
  });
  // Une icône discrète regroupe les outils secondaires déjà présents.
  const header=$('trip-header-editable');
