@@ -4230,12 +4230,17 @@ function normalizeAlbaTripTitle(value) {
  }
  const originalBudget=window.renderBudget;
  if(typeof originalBudget==='function'&&!originalBudget.__albaCountUp){
-  const budgetWrapped=function(){const before=$('budget-remaining')?.textContent;const result=originalBudget.apply(this,arguments);const remaining=$('budget-remaining');if(remaining&&before!==remaining.textContent)animateFirstNumber(remaining,remaining.textContent);return result;};
+  const budgetWrapped=function(){const before=$('budget-remaining')?.textContent;const result=originalBudget.apply(this,arguments);const remaining=$('budget-remaining');if(remaining&&before!==remaining.textContent)animateFirstNumber(remaining,remaining.textContent);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=Number(trip.totalBudget)||0;const spent=(trip.expenses||[]).reduce((n,x)=>n+(Number(x.amountEur)||0),0);const pct=total>0?Math.max(0,Math.min(1,spent/total)):0;const bar=$('budget-bar');if(bar){bar.style.width='100%';bar.style.transformOrigin='left center';bar.style.transform='scaleX('+pct+')';}}return result;};
   budgetWrapped.__albaCountUp=true;window.renderBudget=budgetWrapped;
+ }
+ const originalReadiness=window.renderTripReadiness;
+ if(typeof originalReadiness==='function'&&!originalReadiness.__albaCountUp){
+  const readinessWrapped=async function(){const before=$('trip-readiness-score')?.textContent;const result=await originalReadiness.apply(this,arguments);const score=$('trip-readiness-score');if(score&&before!==score.textContent)animateFirstNumber(score,score.textContent);const progress=$('trip-readiness-progress');if(progress){const value=Math.max(0,Math.min(100,Number(score?.textContent)||0));progress.style.width='100%';progress.style.transformOrigin='left center';progress.style.transform='scaleX('+(value/100)+')';}return result;};
+  readinessWrapped.__albaCountUp=true;window.renderTripReadiness=readinessWrapped;
  }
  const originalGear=window.renderGear;
  if(typeof originalGear==='function'&&!originalGear.__albaCountUp){
-  const gearWrapped=function(){const result=originalGear.apply(this,arguments);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=(trip.gearList||[]).reduce((n,x)=>n+(Number(x.weight)||0),0)+(trip.luggages||[]).reduce((n,x)=>n+(Number(x.emptyWeight)||0),0);const max=(trip.luggages||[]).reduce((n,x)=>n+(Number(x.maxWeight)||0),0)||10;const pct=Math.min(1,total/max);['bag-progress-bar','overview-weight-bar'].forEach(id=>{const bar=$(id);if(bar){bar.style.width='100%';bar.style.transformOrigin='left center';bar.style.transform='scaleX('+pct+')';}});}return result;};
+  const gearWrapped=function(){const result=originalGear.apply(this,arguments);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=(trip.gearList||[]).reduce((n,x)=>n+(x.checked?(Number(x.weight)||0):0),0)+(trip.luggages||[]).reduce((n,x)=>n+(Number(x.emptyWeight)||0),0);const max=(trip.luggages||[]).reduce((n,x)=>n+(Number(x.maxWeight)||10),0)||10;const pct=Math.min(1,total/max);['bag-progress-bar','overview-weight-bar'].forEach(id=>{const bar=$(id);if(bar){bar.style.width='100%';bar.style.transformOrigin='left center';bar.style.transform='scaleX('+pct+')';}});}return result;};
   gearWrapped.__albaCountUp=true;window.renderGear=gearWrapped;
  }
  clean();refreshCounts();window.lucide?.createIcons?.();
