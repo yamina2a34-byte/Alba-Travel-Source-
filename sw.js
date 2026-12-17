@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alba-travel-shell-v18';
+const CACHE_NAME = 'alba-travel-shell-v19';
 const APP_SHELL = ['./index.html', './assets/alba.css', './assets/alba.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -37,7 +37,7 @@ self.addEventListener('fetch', event => {
   }
 });
 
-// Deploy trigger: 2026-11-14T14:24Z
+// Deploy trigger: 2026-12-17T17:48Z
 
 
 self.addEventListener('push', event => {
