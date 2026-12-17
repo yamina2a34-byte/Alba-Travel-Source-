@@ -3358,181 +3358,7 @@ function normalizeAlbaTripTitle(value) {
             const w = window.open('', '_blank');
             if (!w) return showToast('Autorise les fenêtres surgissantes pour exporter le PDF');
             w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${escapePrintHtml(trip.title)} — ALBA</title><style>body{font:12px/1.5 Arial,sans-serif;color:#242321;margin:32px;padding-top:58px}.pdf-nav{position:fixed;top:0;left:0;right:0;z-index:10;padding:12px 16px;background:rgba(250,250,250,.97);border-bottom:1px solid #e4e4e7;display:flex;align-items:center;gap:12px}.pdf-nav button{border:1px solid #ddd;background:white;border-radius:999px;padding:9px 14px;font-weight:600;color:#242321}.pdf-nav span{font-size:12px;color:#777}h1{font:28px Georgia;margin:0}h2{font:18px Georgia;border-bottom:1px solid #ddd;padding-bottom:6px;margin-top:28px}h3{font-size:14px;margin-bottom:4px}.muted{color:#777}section{break-inside:avoid}li{margin:5px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;border-bottom:1px solid #ddd}.cover{padding:18px;background:#f4eee5;border-radius:12px}@media print{body{margin:15mm}.no-print{display:none}}</style></head><body><nav class="pdf-nav no-print"><button type="button" onclick="window.close();if(!window.closed)history.back()">‹ Retour à ALBA</button><span>Balaye aussi vers la droite pour revenir</span></nav><div class="cover"><p style="letter-spacing:4px;color:#a66f57">ALBA</p><h1>${escapePrintHtml(trip.title)}</h1><p>${escapePrintHtml(trip.destination || '')} · ${escapePrintHtml(trip.duration || '')} jours</p><p class="muted">Carnet de voyage exporté le ${new Date().toLocaleDateString('fr-FR')}</p></div><h2>Réservations — vols</h2><ul>${flights || '<li>Aucun vol renseigné</li>'}</ul><h2>Locations de véhicule</h2><ul>${rentals || '<li>Aucune location renseignée</li>'}</ul><h2>Autres réservations</h2><ul>${reservations || '<li>Aucune autre réservation</li>'}</ul><h2>Itinéraire</h2>${itineraryHtml || '<p>Aucun itinéraire renseigné.</p>'}<h2>Budget</h2><p>Budget prévu : ${Number(trip.totalBudget||0).toFixed(2)} € · Dépenses enregistrées : ${totalSpent.toFixed(2)} € · Restant : ${(Number(trip.totalBudget||0)-totalSpent).toFixed(2)} €</p><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Payé par</th><th>Montant</th></tr></thead><tbody>${expenses || '<tr><td colspan="4">Aucune dépense</td></tr>'}</tbody></table><p class="muted">Document privé généré localement par ALBA.</p><script>let sx=0,sy=0;document.addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});document.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(sx<55&&t.clientX-sx>70&&Math.abs(t.clientY-sy)<65){window.close();if(!window.closed)history.back()}},{passive:true});window.onload=()=>setTimeout(()=>window.print(),500)<\/script>
-<style id="alba-production-ios-v3">
-:root{--alba-ios-bg:#fafafa;--alba-ios-line:rgba(120,120,128,.14)}
-#iphone-frame{background:var(--alba-ios-bg)!important}
-#iphone-frame #app-viewport{background:var(--alba-ios-bg)!important}
-#iphone-frame #tab-apercu{padding:18px 18px 30px!important;gap:15px!important}
-#iphone-frame #trip-header-editable{align-items:center!important;padding:2px 1px 3px}
-#iphone-frame #trip-header-editable .text-\[9px\].text-muted{display:none!important}
-#iphone-frame #tab-apercu>.alba-ios-hidden{display:none!important}
-#iphone-frame .alba-ios-converter{padding:10px 12px!important;border:1px solid var(--alba-ios-line)!important;border-radius:17px!important;box-shadow:none!important}
-#iphone-frame .alba-ios-converter>div:first-child{margin-bottom:7px!important}
-#iphone-frame .alba-ios-converter .grid{gap:7px!important}
-#iphone-frame .alba-ios-converter .grid>div{display:flex;align-items:center;gap:6px;padding:6px 9px!important;border:0!important;border-radius:11px!important}
-#iphone-frame .alba-ios-converter label{white-space:nowrap;font-size:9px!important}
-#iphone-frame .alba-ios-converter input{font-size:14px!important;margin:0!important;min-width:0}
-#iphone-frame .alba-ios-kpis{gap:9px!important}
-#iphone-frame .alba-ios-kpis>div{min-height:100px;padding:13px!important;border:1px solid var(--alba-ios-line)!important;border-radius:18px!important;box-shadow:none!important}
-#iphone-frame #overview-budget-val{font-size:17px!important;line-height:1.25!important}
-#iphone-frame #overview-budget-sub{display:none!important}
-#iphone-frame .alba-ios-list{overflow:hidden;border:1px solid var(--alba-ios-line);border-radius:18px;background:white}
-#iphone-frame .alba-ios-row{display:flex;align-items:center;gap:12px;width:100%;min-height:55px;padding:0 14px;border:0;border-bottom:1px solid var(--alba-ios-line);background:white;text-align:left;color:#222}
-#iphone-frame .alba-ios-row:last-child{border-bottom:0}
-#iphone-frame .alba-ios-row-icon{display:grid;place-items:center;width:31px;height:31px;flex:none;border-radius:10px;background:#f4f1eb;color:#8b725b}
-#iphone-frame .alba-ios-row-title{flex:1;font-size:12px;font-weight:600}
-#iphone-frame .alba-ios-row-count{font-size:10px;color:#8a8a90}
-#iphone-frame .alba-ios-row-chevron{font-size:20px;color:#a1a1aa;line-height:1}
-#iphone-frame .overview-draggable.alba-ios-collapsed{display:none!important}
-#iphone-frame .overview-draggable.alba-ios-expanded{display:block!important;margin-top:8px}
-#iphone-frame #alba-ios-tools{position:absolute;z-index:60;top:calc(env(safe-area-inset-top) + 58px);right:13px;width:224px;padding:7px;border:1px solid var(--alba-ios-line);border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 14px 38px rgba(0,0,0,.16);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-#iphone-frame #alba-ios-tools[hidden]{display:none!important}
-#iphone-frame #alba-ios-tools button{display:flex;align-items:center;gap:11px;width:100%;padding:11px;border-radius:12px;text-align:left;font-size:12px;color:#242424}
-#iphone-frame #alba-ios-tools button:active{background:#f3f0eb}
-#iphone-frame nav.ios-tab-blur{background:rgba(250,250,250,.82)!important;backdrop-filter:blur(28px) saturate(1.6)!important;-webkit-backdrop-filter:blur(28px) saturate(1.6)!important;border-top:1px solid rgba(120,120,128,.18)!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
-#iphone-frame nav.ios-tab-blur>div{padding-bottom:env(safe-area-inset-bottom)}
-#iphone-frame [id$="-modal"].flex.items-end{backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
-#iphone-frame [id$="-modal"].flex.items-end>div:first-child{border-radius:24px 24px 0 0!important;max-height:92dvh!important;padding-bottom:max(26px,env(safe-area-inset-bottom))!important;animation:albaIOSSheet .28s cubic-bezier(.2,.8,.2,1) both}
-#iphone-frame [id$="-modal"].flex.items-end>div:first-child>div:first-child.w-10.h-1{width:36px!important;height:4px!important;background:#a1a1aa!important;opacity:.55;margin:0 auto 14px!important}
-@keyframes albaIOSSheet{from{transform:translateY(28px);opacity:.8}to{transform:translateY(0);opacity:1}}
-#iphone-frame .alba-ios-silent-copy{display:none!important}
-#iphone-frame .alba-ios-secondary{display:none!important}
-</style>
-<script id="alba-production-ios-v3-js">
-(function(){
- if(window.__albaProductionIOSv3)return;window.__albaProductionIOSv3=true;
- const $=id=>document.getElementById(id), frame=$('iphone-frame'), overview=$('tab-apercu');
- if(!frame||!overview)return;
- const converter=$('curr-input-1')?.closest('.bg-white');
- if(converter)converter.classList.add('alba-ios-converter');
- const kpis=$('overview-weight-val')?.closest('.grid.grid-cols-2');
- if(kpis)kpis.classList.add('alba-ios-kpis');
- const readiness=$('trip-readiness-card');
- const departure=overview.querySelector('button[onclick="openDepartureMode()"]');
- const tripUtility=readiness?.nextElementSibling;
- if(readiness)readiness.classList.add('alba-ios-secondary');
- if(departure)departure.classList.add('alba-ios-secondary');
- if(tripUtility&&tripUtility.querySelector('button[onclick*="openAiPlannerModal"]'))tripUtility.classList.add('alba-ios-secondary');
- const modules=$('overview-sortable-sections');
- const rows=document.createElement('div');rows.className='alba-ios-list';rows.id='alba-ios-overview-list';
- const specs=[
-  {id:'flights',icon:'plane',label:'Vols',count:'flights-count-badge'},
-  {id:'rentals',icon:'car-front',label:'Location véhicule',count:'rentals-count-badge'},
-  {id:'reservations',icon:'bed-double',label:'Hébergements & résas'},
-  {id:'todos',icon:'list-checks',label:'Things to do / buy',count:'todos-count-badge'},
-  {id:'wallet',icon:'qr-code',label:'Portefeuille QR'},
-  {id:'notes',icon:'notebook-pen',label:'Notes & infos'}
- ];
- rows.innerHTML=specs.map(x=>'<button type="button" class="alba-ios-row" data-alba-action="'+x.id+'"><span class="alba-ios-row-icon"><i data-lucide="'+x.icon+'" class="w-4 h-4"></i></span><span class="alba-ios-row-title">'+x.label+'</span><span class="alba-ios-row-count" data-count="'+(x.count||'')+'"></span><span class="alba-ios-row-chevron">›</span></button>').join('')+'<button type="button" class="alba-ios-add-row" data-alba-add><span class="alba-ios-add-icon">+</span><span>Ajouter un élément</span></button>';
- const heading=Array.from(overview.querySelectorAll('span')).find(el=>(el.textContent||'').trim()==='Modules logistiques');
- if(heading)heading.parentElement.classList.add('alba-ios-hidden');
- if(modules){
-  modules.querySelectorAll('.overview-draggable').forEach(el=>el.classList.add('alba-ios-collapsed'));
-  if(!overview.querySelector('#alba-ios-overview-list'))modules.parentNode.insertBefore(rows,modules);
- }
- const reservations=Array.from(overview.children).find(el=>el.querySelector('#reservations-list'));
- const wallet=Array.from(overview.children).find(el=>(el.textContent||'').includes('Portefeuille QR & Justificatifs'));
- const notes=$('overview-practical-notes')?.closest('.bg-white');
- [reservations,wallet,notes].forEach(el=>{if(el)el.classList.add('alba-ios-hidden')});
- function refreshCounts(){
-  const trip=typeof getTrip==='function'?getTrip():null;
-  specs.forEach(x=>{
-   const el=x.count?$(x.count):null;
-   const out=rows.querySelector('[data-alba-action="'+x.id+'"] .alba-ios-row-count');
-   let count=el?Number((el.textContent||'').replace(/[^0-9]/g,'')):0;
-   if(x.id==='reservations')count=trip?.reservations?.length||0;
-   if(x.id==='wallet')count=(trip?.flights||[]).filter(v=>v.image).length+(trip?.reservations||[]).filter(v=>v.url||v.reference).length;
-   if(x.id==='notes')count=String($('overview-practical-notes')?.value||'').trim()?1:0;
-   if(out)out.textContent=count?String(count):'';
-   const row=rows.querySelector('[data-alba-action="'+x.id+'"]');
-   if(row)row.dataset.empty=count===0?'true':'false';
-  });
- }
- function closeModules(){modules?.querySelectorAll('.overview-draggable').forEach(el=>{el.classList.add('alba-ios-collapsed');el.classList.remove('alba-ios-expanded')});}
- rows.addEventListener('click',e=>{
-  if(e.target.closest('[data-alba-add]')){rows.classList.toggle('alba-show-empty');return;}
-  const b=e.target.closest('[data-alba-action]');if(!b)return;const id=b.dataset.albaAction;closeModules();
-  if(['flights','rentals','todos'].includes(id)){
-   const card=modules?.querySelector('[data-section-id="'+id+'"]');if(card){card.classList.remove('alba-ios-collapsed');card.classList.add('alba-ios-expanded');const acc=card.querySelector('[id$="-accordion"]');if(acc)acc.classList.remove('hidden');card.scrollIntoView({behavior:'smooth',block:'start'});}
-  }else if(id==='reservations'&&reservations){reservations.classList.remove('alba-ios-hidden');reservations.scrollIntoView({behavior:'smooth',block:'center'});}
-  else if(id==='wallet'&&typeof openDocModal==='function')openDocModal();
-  else if(id==='notes'&&notes){notes.classList.remove('alba-ios-hidden');notes.scrollIntoView({behavior:'smooth',block:'center'});$('overview-practical-notes')?.focus();}
- });
- const header=$('trip-header-editable');
- if(header&&!$('alba-ios-tools-button')){
-  const btn=document.createElement('button');btn.id='alba-ios-tools-button';btn.type='button';btn.setAttribute('aria-label','Plus');btn.className='w-9 h-9 rounded-full bg-white/80 border border-stone-200 flex items-center justify-center';btn.innerHTML='<i data-lucide="ellipsis" class="w-5 h-5"></i>';header.querySelector(':scope > div:last-child')?.appendChild(btn);
-  const menu=document.createElement('div');menu.id='alba-ios-tools';menu.hidden=true;
-  menu.innerHTML=[
-   ['sparkles','Assistant ALBA','assistant'],['gauge','Score de préparation','readiness'],['shield-check','Coffre-fort','vault'],['images','Album','album'],['bell','Rappels','reminders'],['user-round','Compte','account'],['trash-2','Corbeille','trash'],['settings','Préférences','preferences'],['navigation','Mode départ','departure']
-  ].map(x=>'<button type="button" data-tool="'+x[2]+'"><i data-lucide="'+x[0]+'" class="w-4 h-4"></i><span>'+x[1]+'</span></button>').join('');
-  frame.appendChild(menu);btn.addEventListener('click',()=>{menu.hidden=!menu.hidden;window.lucide?.createIcons?.()});
-  menu.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;menu.hidden=true;const a=b.dataset.tool;
-   if(a==='assistant')openAiPlannerModal();else if(a==='readiness'){if(readiness){readiness.classList.remove('alba-ios-secondary');readiness.classList.remove('alba-ios-hidden');readiness.scrollIntoView({behavior:'smooth',block:'center'});}}
-   else if(a==='vault')openDocModal();else if(a==='album')openAlbumModal();else if(a==='reminders')openReminderModal();else if(a==='account')openAccountModal();else if(a==='trash')openTrashModal();else if(a==='preferences')openPreferencesModal();else if(a==='departure')openDepartureMode();
-  });
-  document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!btn.contains(e.target))menu.hidden=true;});
- }
- const cleanTerms=['Appui long ou ••• pour gérer','Appui long : éditer','Appui long pour déplacer','Maintenir ⋮⋮ pour déplacer · Corbeille pour retirer','Touche une barre pour filtrer l’historique','OpenStreetMap / OSRM','sans IA externe ni frais d’API','nécessitent une configuration serveur supplémentaire','disponibilité selon l’horizon météo'];
- function clean(){
-  document.querySelectorAll('#iphone-frame p,#iphone-frame span,#iphone-frame small').forEach(el=>{
-   if(el.children.length)return;const t=(el.textContent||'').trim();
-   if(cleanTerms.some(x=>t.includes(x)))el.classList.add('alba-ios-silent-copy');
-   if(t==='ALBA · Préparation'||t==='ALBA · FINANCE'||t==='ALBA MAP'){el.textContent=t==='ALBA MAP'?'Carte':t.includes('FINANCE')?'Budget':'Préparation';}
-  });
- }
- const budgetOriginal=window.renderBudget;
- if(typeof budgetOriginal==='function'&&!budgetOriginal.__albaIOSv3){
-  const wrapped=function(){const out=budgetOriginal.apply(this,arguments);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=Number(trip.totalBudget)||0;const spent=(trip.expenses||[]).reduce((sum,e)=>sum+(Number(e.amountEur)||0),0);const rem=total-spent;const v=$('overview-budget-val');const sub=$('overview-budget-sub');if(v)v.textContent=rem>=0?Math.round(rem).toLocaleString('fr-FR')+' € restants':Math.round(Math.abs(rem)).toLocaleString('fr-FR')+' € dépassés';if(sub)sub.textContent='';}refreshCounts();return out;};
-  wrapped.__albaIOSv3=true;window.renderBudget=wrapped;
- }
- // Navigation compacte : icônes seules, noms conservés pour VoiceOver.
- frame.querySelectorAll('nav .nav-btn').forEach((btn,i)=>{const labels=['Aperçu','Inspirations','Itinéraire','Bagage'];btn.setAttribute('aria-label',labels[i]||'Navigation');btn.querySelectorAll(':scope > span:not(#nav-inspo-dot)').forEach(el=>el.setAttribute('aria-hidden','true'));});
- // Les sections vides restent accessibles via le bouton +.
- // Transition de la liste vers l'espace voyage.
- const originalOpen=window.openTrip;
- if(typeof originalOpen==='function'&&!originalOpen.__albaTransition){
-  const wrappedOpen=function(id){const workspace=$('trip-workspace');originalOpen.call(this,id);if(workspace){workspace.classList.remove('alba-trip-enter');void workspace.offsetWidth;workspace.classList.add('alba-trip-enter');}};
-  wrappedOpen.__albaTransition=true;window.openTrip=wrappedOpen;
- }
- const originalExit=window.exitTripToHome;
- if(typeof originalExit==='function'&&!originalExit.__albaTransition){
-  const wrappedExit=function(){const home=$('home-view');originalExit.call(this);if(home){home.classList.remove('alba-trip-enter');void home.offsetWidth;home.classList.add('alba-trip-enter');}};
-  wrappedExit.__albaTransition=true;window.exitTripToHome=wrappedExit;
- }
- // Fermeture par glissement vers le bas depuis la poignée des feuilles.
- frame.querySelectorAll('[id$="-modal"].flex.items-end').forEach(modal=>{
-  const sheet=modal.firstElementChild;if(!sheet||sheet.dataset.albaSwipeBound)return;sheet.dataset.albaSwipeBound='1';
-  let y=0,armed=false;
-  sheet.addEventListener('pointerdown',ev=>{const r=sheet.getBoundingClientRect();armed=ev.clientY-r.top<64;y=ev.clientY;},{passive:true});
-  sheet.addEventListener('pointerup',ev=>{if(armed&&ev.clientY-y>78&&typeof closeModal==='function')closeModal(modal.id);armed=false;},{passive:true});
- });
- // Compteurs animés, désactivés si l'utilisateur préfère moins de mouvement.
- function animateFirstNumber(el,finalText){
-  if(!el)return;const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const oldText=el.textContent||'',oldMatch=oldText.match(/-?\d[\d\s.,]*/),newMatch=String(finalText).match(/-?\d[\d\s.,]*/);
-  if(reduced||!oldMatch||!newMatch){el.textContent=finalText;return;}
-  const parse=v=>Number(v.replace(/\s/g,'').replace(',','.'));
-  const from=parse(oldMatch[0]),to=parse(newMatch[0]);if(!Number.isFinite(from)||!Number.isFinite(to)){el.textContent=finalText;return;}
-  const start=performance.now(),duration=460,decimals=(newMatch[0].split(/[.,]/)[1]||'').length;
-  const tick=now=>{const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3),n=from+(to-from)*e;
-   const formatted=n.toLocaleString('fr-FR',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
-   el.textContent=String(finalText).replace(newMatch[0],formatted);if(p<1)requestAnimationFrame(tick);else el.textContent=finalText;};
-  requestAnimationFrame(tick);
- }
- const originalBudget=window.renderBudget;
- if(typeof originalBudget==='function'&&!originalBudget.__albaCountUp){
-  const budgetWrapped=function(){const before=$('budget-remaining')?.textContent;const result=originalBudget.apply(this,arguments);const remaining=$('budget-remaining');if(remaining&&before!==remaining.textContent)animateFirstNumber(remaining,remaining.textContent);return result;};
-  budgetWrapped.__albaCountUp=true;window.renderBudget=budgetWrapped;
- }
- const originalGear=window.renderGear;
- if(typeof originalGear==='function'&&!originalGear.__albaCountUp){
-  const gearWrapped=function(){const result=originalGear.apply(this,arguments);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=(trip.gearList||[]).reduce((n,x)=>n+(Number(x.weight)||0),0)+(trip.luggages||[]).reduce((n,x)=>n+(Number(x.emptyWeight)||0),0);const max=(trip.luggages||[]).reduce((n,x)=>n+(Number(x.maxWeight)||0),0)||10;const pct=Math.min(1,total/max);['bag-progress-bar','overview-weight-bar'].forEach(id=>{const bar=$(id);if(bar){bar.style.width='100%';bar.style.transformOrigin='left center';bar.style.transform='scaleX('+pct+')';}});}return result;};
-  gearWrapped.__albaCountUp=true;window.renderGear=gearWrapped;
- }
- clean();refreshCounts();window.lucide?.createIcons?.();
- const observer=new MutationObserver(()=>{clean();refreshCounts()});observer.observe(frame,{subtree:true,childList:true,characterData:true});
-})();
-</script>
+
 
 </body></html>`);
             w.document.close();
@@ -4276,3 +4102,141 @@ function normalizeAlbaTripTitle(value) {
   update();
   new MutationObserver(update).observe(status,{childList:true,subtree:true,characterData:true});
 })();
+
+
+/* ALBA production iOS interface enhancements */
+
+(function(){
+ if(window.__albaProductionIOSv3)return;window.__albaProductionIOSv3=true;
+ const $=id=>document.getElementById(id), frame=$('iphone-frame'), overview=$('tab-apercu');
+ if(!frame||!overview)return;
+ const converter=$('curr-input-1')?.closest('.bg-white');
+ if(converter)converter.classList.add('alba-ios-converter');
+ const kpis=$('overview-weight-val')?.closest('.grid.grid-cols-2');
+ if(kpis)kpis.classList.add('alba-ios-kpis');
+ const readiness=$('trip-readiness-card');
+ const departure=overview.querySelector('button[onclick="openDepartureMode()"]');
+ const tripUtility=readiness?.nextElementSibling;
+ if(readiness)readiness.classList.add('alba-ios-secondary');
+ if(departure)departure.classList.add('alba-ios-secondary');
+ if(tripUtility&&tripUtility.querySelector('button[onclick*="openAiPlannerModal"]'))tripUtility.classList.add('alba-ios-secondary');
+ const modules=$('overview-sortable-sections');
+ const rows=document.createElement('div');rows.className='alba-ios-list';rows.id='alba-ios-overview-list';
+ const specs=[
+  {id:'flights',icon:'plane',label:'Vols',count:'flights-count-badge'},
+  {id:'rentals',icon:'car-front',label:'Location véhicule',count:'rentals-count-badge'},
+  {id:'reservations',icon:'bed-double',label:'Hébergements & résas'},
+  {id:'todos',icon:'list-checks',label:'Things to do / buy',count:'todos-count-badge'},
+  {id:'wallet',icon:'qr-code',label:'Portefeuille QR'},
+  {id:'notes',icon:'notebook-pen',label:'Notes & infos'}
+ ];
+ rows.innerHTML=specs.map(x=>'<button type="button" class="alba-ios-row" data-alba-action="'+x.id+'"><span class="alba-ios-row-icon"><i data-lucide="'+x.icon+'" class="w-4 h-4"></i></span><span class="alba-ios-row-title">'+x.label+'</span><span class="alba-ios-row-count" data-count="'+(x.count||'')+'"></span><span class="alba-ios-row-chevron">›</span></button>').join('')+'<button type="button" class="alba-ios-add-row" data-alba-add><span class="alba-ios-add-icon">+</span><span>Ajouter un élément</span></button>';
+ const heading=Array.from(overview.querySelectorAll('span')).find(el=>(el.textContent||'').trim()==='Modules logistiques');
+ if(heading)heading.parentElement.classList.add('alba-ios-hidden');
+ if(modules){
+  modules.querySelectorAll('.overview-draggable').forEach(el=>el.classList.add('alba-ios-collapsed'));
+  if(!overview.querySelector('#alba-ios-overview-list'))modules.parentNode.insertBefore(rows,modules);
+ }
+ const reservations=Array.from(overview.children).find(el=>el.querySelector('#reservations-list'));
+ const wallet=Array.from(overview.children).find(el=>(el.textContent||'').includes('Portefeuille QR & Justificatifs'));
+ const notes=$('overview-practical-notes')?.closest('.bg-white');
+ [reservations,wallet,notes].forEach(el=>{if(el)el.classList.add('alba-ios-hidden')});
+ function refreshCounts(){
+  const trip=typeof getTrip==='function'?getTrip():null;
+  specs.forEach(x=>{
+   const el=x.count?$(x.count):null;
+   const out=rows.querySelector('[data-alba-action="'+x.id+'"] .alba-ios-row-count');
+   let count=el?Number((el.textContent||'').replace(/[^0-9]/g,'')):0;
+   if(x.id==='reservations')count=trip?.reservations?.length||0;
+   if(x.id==='wallet')count=(trip?.flights||[]).filter(v=>v.image).length+(trip?.reservations||[]).filter(v=>v.url||v.reference).length;
+   if(x.id==='notes')count=String($('overview-practical-notes')?.value||'').trim()?1:0;
+   if(out)out.textContent=count?String(count):'';
+   const row=rows.querySelector('[data-alba-action="'+x.id+'"]');
+   if(row)row.dataset.empty=count===0?'true':'false';
+  });
+ }
+ function closeModules(){modules?.querySelectorAll('.overview-draggable').forEach(el=>{el.classList.add('alba-ios-collapsed');el.classList.remove('alba-ios-expanded')});}
+ rows.addEventListener('click',e=>{
+  if(e.target.closest('[data-alba-add]')){rows.classList.toggle('alba-show-empty');return;}
+  const b=e.target.closest('[data-alba-action]');if(!b)return;const id=b.dataset.albaAction;closeModules();
+  if(['flights','rentals','todos'].includes(id)){
+   const card=modules?.querySelector('[data-section-id="'+id+'"]');if(card){card.classList.remove('alba-ios-collapsed');card.classList.add('alba-ios-expanded');const acc=card.querySelector('[id$="-accordion"]');if(acc)acc.classList.remove('hidden');card.scrollIntoView({behavior:'smooth',block:'start'});}
+  }else if(id==='reservations'&&reservations){reservations.classList.remove('alba-ios-hidden');reservations.scrollIntoView({behavior:'smooth',block:'center'});}
+  else if(id==='wallet'&&typeof openDocModal==='function')openDocModal();
+  else if(id==='notes'&&notes){notes.classList.remove('alba-ios-hidden');notes.scrollIntoView({behavior:'smooth',block:'center'});$('overview-practical-notes')?.focus();}
+ });
+ const header=$('trip-header-editable');
+ if(header&&!$('alba-ios-tools-button')){
+  const btn=document.createElement('button');btn.id='alba-ios-tools-button';btn.type='button';btn.setAttribute('aria-label','Plus');btn.className='w-9 h-9 rounded-full bg-white/80 border border-stone-200 flex items-center justify-center';btn.innerHTML='<i data-lucide="ellipsis" class="w-5 h-5"></i>';header.querySelector(':scope > div:last-child')?.appendChild(btn);
+  const menu=document.createElement('div');menu.id='alba-ios-tools';menu.hidden=true;
+  menu.innerHTML=[
+   ['sparkles','Assistant ALBA','assistant'],['gauge','Score de préparation','readiness'],['shield-check','Coffre-fort','vault'],['images','Album','album'],['bell','Rappels','reminders'],['user-round','Compte','account'],['trash-2','Corbeille','trash'],['settings','Préférences','preferences'],['navigation','Mode départ','departure']
+  ].map(x=>'<button type="button" data-tool="'+x[2]+'"><i data-lucide="'+x[0]+'" class="w-4 h-4"></i><span>'+x[1]+'</span></button>').join('');
+  frame.appendChild(menu);btn.addEventListener('click',()=>{menu.hidden=!menu.hidden;window.lucide?.createIcons?.()});
+  menu.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;menu.hidden=true;const a=b.dataset.tool;
+   if(a==='assistant')openAiPlannerModal();else if(a==='readiness'){if(readiness){readiness.classList.remove('alba-ios-secondary');readiness.classList.remove('alba-ios-hidden');readiness.scrollIntoView({behavior:'smooth',block:'center'});}}
+   else if(a==='vault')openDocModal();else if(a==='album')openAlbumModal();else if(a==='reminders')openReminderModal();else if(a==='account')openAccountModal();else if(a==='trash')openTrashModal();else if(a==='preferences')openPreferencesModal();else if(a==='departure')openDepartureMode();
+  });
+  document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!btn.contains(e.target))menu.hidden=true;});
+ }
+ const cleanTerms=['Appui long ou ••• pour gérer','Appui long : éditer','Appui long pour déplacer','Maintenir ⋮⋮ pour déplacer · Corbeille pour retirer','Touche une barre pour filtrer l’historique','OpenStreetMap / OSRM','sans IA externe ni frais d’API','nécessitent une configuration serveur supplémentaire','disponibilité selon l’horizon météo'];
+ function clean(){
+  document.querySelectorAll('#iphone-frame p,#iphone-frame span,#iphone-frame small').forEach(el=>{
+   if(el.children.length)return;const t=(el.textContent||'').trim();
+   if(cleanTerms.some(x=>t.includes(x)))el.classList.add('alba-ios-silent-copy');
+   if(t==='ALBA · Préparation'||t==='ALBA · FINANCE'||t==='ALBA MAP'){el.textContent=t==='ALBA MAP'?'Carte':t.includes('FINANCE')?'Budget':'Préparation';}
+  });
+ }
+ const budgetOriginal=window.renderBudget;
+ if(typeof budgetOriginal==='function'&&!budgetOriginal.__albaIOSv3){
+  const wrapped=function(){const out=budgetOriginal.apply(this,arguments);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=Number(trip.totalBudget)||0;const spent=(trip.expenses||[]).reduce((sum,e)=>sum+(Number(e.amountEur)||0),0);const rem=total-spent;const v=$('overview-budget-val');const sub=$('overview-budget-sub');if(v)v.textContent=rem>=0?Math.round(rem).toLocaleString('fr-FR')+' € restants':Math.round(Math.abs(rem)).toLocaleString('fr-FR')+' € dépassés';if(sub)sub.textContent='';}refreshCounts();return out;};
+  wrapped.__albaIOSv3=true;window.renderBudget=wrapped;
+ }
+ // Navigation compacte : icônes seules, noms conservés pour VoiceOver.
+ frame.querySelectorAll('nav .nav-btn').forEach((btn,i)=>{const labels=['Aperçu','Inspirations','Itinéraire','Bagage'];btn.setAttribute('aria-label',labels[i]||'Navigation');btn.querySelectorAll(':scope > span:not(#nav-inspo-dot)').forEach(el=>el.setAttribute('aria-hidden','true'));});
+ // Les sections vides restent accessibles via le bouton +.
+ // Transition de la liste vers l'espace voyage.
+ const originalOpen=window.openTrip;
+ if(typeof originalOpen==='function'&&!originalOpen.__albaTransition){
+  const wrappedOpen=function(id){const workspace=$('trip-workspace');originalOpen.call(this,id);if(workspace){workspace.classList.remove('alba-trip-enter');void workspace.offsetWidth;workspace.classList.add('alba-trip-enter');}};
+  wrappedOpen.__albaTransition=true;window.openTrip=wrappedOpen;
+ }
+ const originalExit=window.exitTripToHome;
+ if(typeof originalExit==='function'&&!originalExit.__albaTransition){
+  const wrappedExit=function(){const home=$('home-view');originalExit.call(this);if(home){home.classList.remove('alba-trip-enter');void home.offsetWidth;home.classList.add('alba-trip-enter');}};
+  wrappedExit.__albaTransition=true;window.exitTripToHome=wrappedExit;
+ }
+ // Fermeture par glissement vers le bas depuis la poignée des feuilles.
+ frame.querySelectorAll('[id$="-modal"].flex.items-end').forEach(modal=>{
+  const sheet=modal.firstElementChild;if(!sheet||sheet.dataset.albaSwipeBound)return;sheet.dataset.albaSwipeBound='1';
+  let y=0,armed=false;
+  sheet.addEventListener('pointerdown',ev=>{const r=sheet.getBoundingClientRect();armed=ev.clientY-r.top<64;y=ev.clientY;},{passive:true});
+  sheet.addEventListener('pointerup',ev=>{if(armed&&ev.clientY-y>78&&typeof closeModal==='function')closeModal(modal.id);armed=false;},{passive:true});
+ });
+ // Compteurs animés, désactivés si l'utilisateur préfère moins de mouvement.
+ function animateFirstNumber(el,finalText){
+  if(!el)return;const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const oldText=el.textContent||'',oldMatch=oldText.match(/-?\d[\d\s.,]*/),newMatch=String(finalText).match(/-?\d[\d\s.,]*/);
+  if(reduced||!oldMatch||!newMatch){el.textContent=finalText;return;}
+  const parse=v=>Number(v.replace(/\s/g,'').replace(',','.'));
+  const from=parse(oldMatch[0]),to=parse(newMatch[0]);if(!Number.isFinite(from)||!Number.isFinite(to)){el.textContent=finalText;return;}
+  const start=performance.now(),duration=460,decimals=(newMatch[0].split(/[.,]/)[1]||'').length;
+  const tick=now=>{const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3),n=from+(to-from)*e;
+   const formatted=n.toLocaleString('fr-FR',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+   el.textContent=String(finalText).replace(newMatch[0],formatted);if(p<1)requestAnimationFrame(tick);else el.textContent=finalText;};
+  requestAnimationFrame(tick);
+ }
+ const originalBudget=window.renderBudget;
+ if(typeof originalBudget==='function'&&!originalBudget.__albaCountUp){
+  const budgetWrapped=function(){const before=$('budget-remaining')?.textContent;const result=originalBudget.apply(this,arguments);const remaining=$('budget-remaining');if(remaining&&before!==remaining.textContent)animateFirstNumber(remaining,remaining.textContent);return result;};
+  budgetWrapped.__albaCountUp=true;window.renderBudget=budgetWrapped;
+ }
+ const originalGear=window.renderGear;
+ if(typeof originalGear==='function'&&!originalGear.__albaCountUp){
+  const gearWrapped=function(){const result=originalGear.apply(this,arguments);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=(trip.gearList||[]).reduce((n,x)=>n+(Number(x.weight)||0),0)+(trip.luggages||[]).reduce((n,x)=>n+(Number(x.emptyWeight)||0),0);const max=(trip.luggages||[]).reduce((n,x)=>n+(Number(x.maxWeight)||0),0)||10;const pct=Math.min(1,total/max);['bag-progress-bar','overview-weight-bar'].forEach(id=>{const bar=$(id);if(bar){bar.style.width='100%';bar.style.transformOrigin='left center';bar.style.transform='scaleX('+pct+')';}});}return result;};
+  gearWrapped.__albaCountUp=true;window.renderGear=gearWrapped;
+ }
+ clean();refreshCounts();window.lucide?.createIcons?.();
+ const observer=new MutationObserver(()=>{clean();refreshCounts()});observer.observe(frame,{subtree:true,childList:true,characterData:true});
+})();
+
