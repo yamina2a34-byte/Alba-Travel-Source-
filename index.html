@@ -4903,15 +4903,16 @@
 #iphone-frame [id$="-modal"].flex.items-end>div:first-child>div:first-child.w-10.h-1{width:36px!important;height:4px!important;background:#a1a1aa!important;opacity:.55;margin:0 auto 14px!important}
 @keyframes albaIOSSheet{from{transform:translateY(28px);opacity:.8}to{transform:translateY(0);opacity:1}}
 #iphone-frame .alba-ios-silent-copy{display:none!important}
+#iphone-frame .alba-ios-secondary{display:none!important}
 </style>
 <script id="alba-production-ios-v3-js">
 (function(){
  if(window.__albaProductionIOSv3)return;window.__albaProductionIOSv3=true;
  const $=id=>document.getElementById(id), frame=$('iphone-frame'), overview=$('tab-apercu');
  if(!frame||!overview)return;
- const converter=overview.querySelector('.bg-white.rounded-2xl.p-4');
+ const converter=$('curr-input-1')?.closest('.bg-white');
  if(converter)converter.classList.add('alba-ios-converter');
- const kpis=overview.querySelector('.grid.grid-cols-2.gap-2\\.5');
+ const kpis=$('overview-weight-val')?.closest('.grid.grid-cols-2');
  if(kpis)kpis.classList.add('alba-ios-kpis');
  const readiness=$('trip-readiness-card');
  const departure=overview.querySelector('button[onclick="openDepartureMode()"]');
@@ -4937,7 +4938,7 @@
   if(!overview.querySelector('#alba-ios-overview-list'))modules.parentNode.insertBefore(rows,modules);
  }
  const reservations=Array.from(overview.children).find(el=>el.querySelector('#reservations-list'));
- const wallet=Array.from(overview.children).find(el=>el.querySelector('button[onclick="openDocModal()"]'));
+ const wallet=Array.from(overview.children).find(el=>(el.textContent||'').includes('Portefeuille QR & Justificatifs'));
  const notes=$('overview-practical-notes')?.closest('.bg-white');
  [reservations,wallet,notes].forEach(el=>{if(el)el.classList.add('alba-ios-hidden')});
  function refreshCounts(){
@@ -4962,7 +4963,7 @@
   ].map(x=>'<button type="button" data-tool="'+x[2]+'"><i data-lucide="'+x[0]+'" class="w-4 h-4"></i><span>'+x[1]+'</span></button>').join('');
   frame.appendChild(menu);btn.addEventListener('click',()=>{menu.hidden=!menu.hidden;window.lucide?.createIcons?.()});
   menu.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;menu.hidden=true;const a=b.dataset.tool;
-   if(a==='assistant')openAiPlannerModal();else if(a==='readiness'){if(readiness){readiness.classList.toggle('alba-ios-hidden');readiness.scrollIntoView({behavior:'smooth',block:'center'});}}
+   if(a==='assistant')openAiPlannerModal();else if(a==='readiness'){if(readiness){readiness.classList.remove('alba-ios-secondary');readiness.classList.remove('alba-ios-hidden');readiness.scrollIntoView({behavior:'smooth',block:'center'});}}
    else if(a==='vault')openDocModal();else if(a==='album')openAlbumModal();else if(a==='reminders')openReminderModal();else if(a==='account')openAccountModal();else if(a==='trash')openTrashModal();else if(a==='preferences')openPreferencesModal();else if(a==='departure')openDepartureMode();
   });
   document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!btn.contains(e.target))menu.hidden=true;});
@@ -4972,9 +4973,7 @@
   document.querySelectorAll('#iphone-frame p,#iphone-frame span,#iphone-frame small').forEach(el=>{
    if(el.children.length)return;const t=(el.textContent||'').trim();
    if(cleanTerms.some(x=>t.includes(x)))el.classList.add('alba-ios-silent-copy');
-   if(t==='ALBA · Préparation')el.textContent='Préparation';
-   if(t==='ALBA · FINANCE')el.textContent='Budget';
-   if(t==='ALBA MAP')el.textContent='Carte';
+   if(t==='ALBA · Préparation'||t==='ALBA · FINANCE'||t==='ALBA MAP'){el.textContent=t==='ALBA MAP'?'Carte':t.includes('FINANCE')?'Budget':'Préparation';}
   });
  }
  const budgetOriginal=window.renderBudget;
