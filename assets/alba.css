@@ -187,13 +187,13 @@
 #iphone-frame .bg-ink{background:#111827!important;color:#fff!important}
 #iphone-frame .bg-white{background-color:var(--alba-panel-solid)!important}
 #iphone-frame input,#iphone-frame select,#iphone-frame textarea{border-color:var(--alba-line)!important}
-#iphone-frame .font-alba{font-family:"Bodoni Moda",Didot,"Playfair Display",Georgia,serif!important;letter-spacing:.08em!important}
+
 #iphone-frame #home-view>header:first-child{
  background:rgba(248,250,253,.78)!important;border:0!important;border-bottom:1px solid var(--alba-line)!important;
  -webkit-backdrop-filter:blur(28px) saturate(1.8)!important;backdrop-filter:blur(28px) saturate(1.8)!important;
 }
-#iphone-frame #home-view>header:first-child svg{stroke:#7186a4!important}
-#iphone-frame #home-view>header:first-child svg polygon{fill:#f7f9fc!important}
+
+
 #iphone-frame #home-view>header:first-child button{border-color:var(--alba-line)!important}
 #iphone-frame #home-view>header:first-child button:first-of-type{background:rgba(255,255,255,.7)!important}
 #iphone-frame #trip-workspace>.alba-trip-topbar{
@@ -249,8 +249,8 @@
 #iphone-frame.theme-dark .border-brandBorder,#iphone-frame.theme-dark .border-brandBorder\/60{border-color:var(--alba-line)!important}
 #iphone-frame.theme-dark #home-view>header:first-child,
 #iphone-frame.theme-dark #trip-workspace>.alba-trip-topbar{background:rgba(12,17,27,.72)!important;border-color:var(--alba-line)!important}
-#iphone-frame.theme-dark #home-view>header:first-child svg{stroke:#a9caff!important}
-#iphone-frame.theme-dark #home-view>header:first-child svg polygon{fill:#080b12!important}
+
+
 #iphone-frame.theme-dark nav.ios-tab-blur{background:rgba(19,25,37,.76)!important;border-color:rgba(180,200,230,.16)!important;box-shadow:0 8px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08)!important}
 #iphone-frame.theme-dark nav .nav-btn{color:#8997ac!important}
 #iphone-frame.theme-dark nav .nav-btn.active{color:#a9caff!important}
