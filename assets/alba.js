@@ -542,9 +542,17 @@
             }, 450);
         }
 
-        async function syncTripsToCloud() {
+function normalizeAlbaTripTitle(value) {
+            return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().trim();
+        }
+        function isProtectedLocalTrip(trip) {
+            const title = normalizeAlbaTripTitle(trip?.title);
+            return title.includes('omani dreams') || title.includes('roadtrip algerie');
+        }
+
+                async function syncTripsToCloud() {
             if (storageMode !== 'hybrid' || !albaUserId || !Array.isArray(state.trips)) return;
-            const writableTrips = state.trips.filter(trip => trip._albaRole !== 'viewer');
+            const writableTrips = state.trips.filter(trip => trip._albaRole !== 'viewer' && !isProtectedLocalTrip(trip));
             const currentOwnedIds = new Set(writableTrips.filter(t => !t._albaOwnerId || t._albaOwnerId === albaUserId).map(t => t.id));
             const removedOwnedIds = [...knownCloudTripIds].filter(id => !currentOwnedIds.has(id));
             for (const trip of writableTrips) {
@@ -697,7 +705,9 @@
 
                 isHydrating = true;
                 const localById = new Map((state.trips || []).map(t => [t.id, t]));
-                const cloudTrips = (rows || []).map(row => {
+                const protectedLocalTrips = (state.trips || []).filter(isProtectedLocalTrip);
+                const protectedLocalTitles = new Set(protectedLocalTrips.map(t => normalizeAlbaTripTitle(t.title)));
+                const cloudTrips = (rows || []).filter(row => !protectedLocalTitles.has(normalizeAlbaTripTitle(row.title || row.data?.title))).map(row => {
                     const role = row.owner_id === albaUserId ? 'owner' : (roleByTrip.get(row.id) || 'viewer');
                     const local = localById.get(row.id);
                     const localIsNewer = role !== 'viewer' && local?.updated_at && row.updated_at && new Date(local.updated_at).getTime() > new Date(row.updated_at).getTime();
@@ -707,7 +717,7 @@
                 knownCloudTripIds = new Set(cloudTrips.filter(t => t._albaRole === 'owner').map(t => t.id));
                 const cloudIds = new Set(cloudTrips.map(t => t.id));
                 const cloudTitles = new Set(cloudTrips.map(t => (t.title || '').trim().toLocaleLowerCase()));
-                const localTrips = (state.trips || []).filter(t => !cloudIds.has(t.id) && !cloudTitles.has((t.title || '').trim().toLocaleLowerCase()));
+                const localTrips = (state.trips || []).filter(t => isProtectedLocalTrip(t) || (!cloudIds.has(t.id) && !cloudTitles.has((t.title || '').trim().toLocaleLowerCase())));
                 // Cloud wins for existing IDs/titles; genuinely local trips are migrated once.
                 state.trips = [...cloudTrips, ...localTrips];
                 state.trips.forEach(t => { t.id = ensureUuid(t.id); });
@@ -719,7 +729,9 @@
                     const { data: refreshedRows } = await supabaseClient.from('trips').select('id,owner_id,title,data,updated_at').order('updated_at', { ascending: false });
                     const { data: refreshedMemberships } = await supabaseClient.from('trip_members').select('trip_id,role').eq('user_id', albaUserId);
                     const refreshedRoles = new Map((refreshedMemberships || []).map(m => [m.trip_id, m.role]));
-                    const refreshedTrips = (refreshedRows || []).map(row => {
+                    const protectedLocalTrips = (state.trips || []).filter(isProtectedLocalTrip);
+                    const protectedLocalTitles = new Set(protectedLocalTrips.map(t => normalizeAlbaTripTitle(t.title)));
+                    const refreshedTrips = (refreshedRows || []).filter(row => !protectedLocalTitles.has(normalizeAlbaTripTitle(row.title || row.data?.title))).map(row => {
                         const role = row.owner_id === albaUserId ? 'owner' : (refreshedRoles.get(row.id) || 'viewer');
                         const local = state.trips.find(t => t.id === row.id);
                         const localIsNewer = role !== 'viewer' && local?.updated_at && row.updated_at && new Date(local.updated_at).getTime() > new Date(row.updated_at).getTime();
@@ -728,7 +740,7 @@
                     });
                     if (refreshedTrips.length) {
                         const refreshedIds = new Set(refreshedTrips.map(t => t.id));
-                        const localOnly = state.trips.filter(t => !refreshedIds.has(t.id));
+                        const localOnly = state.trips.filter(t => isProtectedLocalTrip(t) || !refreshedIds.has(t.id));
                         state.trips = [...refreshedTrips, ...localOnly];
                         await syncTripsToCloud();
                     }
