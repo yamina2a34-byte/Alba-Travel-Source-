@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alba-travel-shell-v48';
+const CACHE_NAME = 'alba-travel-shell-v49';
 const APP_SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
