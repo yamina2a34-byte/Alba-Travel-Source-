@@ -122,3 +122,46 @@
 @media (prefers-reduced-motion:reduce) {
  #iphone-frame .alba-trip-enter, #iphone-frame .alba-ios-row, #iphone-frame .alba-ios-add-row { animation:none !important; transition:none !important; }
 }
+
+
+/* ALBA production iOS overview */
+
+:root{--alba-ios-bg:#fafafa;--alba-ios-line:rgba(120,120,128,.14)}
+#iphone-frame{background:var(--alba-ios-bg)!important}
+#iphone-frame #app-viewport{background:var(--alba-ios-bg)!important}
+#iphone-frame #tab-apercu{padding:18px 18px 30px!important;gap:15px!important}
+#iphone-frame #trip-header-editable{align-items:center!important;padding:2px 1px 3px}
+#iphone-frame #trip-header-editable .text-\[9px\].text-muted{display:none!important}
+#iphone-frame #tab-apercu>.alba-ios-hidden{display:none!important}
+#iphone-frame .alba-ios-converter{padding:10px 12px!important;border:1px solid var(--alba-ios-line)!important;border-radius:17px!important;box-shadow:none!important}
+#iphone-frame .alba-ios-converter>div:first-child{margin-bottom:7px!important}
+#iphone-frame .alba-ios-converter .grid{gap:7px!important}
+#iphone-frame .alba-ios-converter .grid>div{display:flex;align-items:center;gap:6px;padding:6px 9px!important;border:0!important;border-radius:11px!important}
+#iphone-frame .alba-ios-converter label{white-space:nowrap;font-size:9px!important}
+#iphone-frame .alba-ios-converter input{font-size:14px!important;margin:0!important;min-width:0}
+#iphone-frame .alba-ios-kpis{gap:9px!important}
+#iphone-frame .alba-ios-kpis>div{min-height:100px;padding:13px!important;border:1px solid var(--alba-ios-line)!important;border-radius:18px!important;box-shadow:none!important}
+#iphone-frame #overview-budget-val{font-size:17px!important;line-height:1.25!important}
+#iphone-frame #overview-budget-sub{display:none!important}
+#iphone-frame .alba-ios-list{overflow:hidden;border:1px solid var(--alba-ios-line);border-radius:18px;background:white}
+#iphone-frame .alba-ios-row{display:flex;align-items:center;gap:12px;width:100%;min-height:55px;padding:0 14px;border:0;border-bottom:1px solid var(--alba-ios-line);background:white;text-align:left;color:#222}
+#iphone-frame .alba-ios-row:last-child{border-bottom:0}
+#iphone-frame .alba-ios-row-icon{display:grid;place-items:center;width:31px;height:31px;flex:none;border-radius:10px;background:#f4f1eb;color:#8b725b}
+#iphone-frame .alba-ios-row-title{flex:1;font-size:12px;font-weight:600}
+#iphone-frame .alba-ios-row-count{font-size:10px;color:#8a8a90}
+#iphone-frame .alba-ios-row-chevron{font-size:20px;color:#a1a1aa;line-height:1}
+#iphone-frame .overview-draggable.alba-ios-collapsed{display:none!important}
+#iphone-frame .overview-draggable.alba-ios-expanded{display:block!important;margin-top:8px}
+#iphone-frame #alba-ios-tools{position:absolute;z-index:60;top:calc(env(safe-area-inset-top) + 58px);right:13px;width:224px;padding:7px;border:1px solid var(--alba-ios-line);border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 14px 38px rgba(0,0,0,.16);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+#iphone-frame #alba-ios-tools[hidden]{display:none!important}
+#iphone-frame #alba-ios-tools button{display:flex;align-items:center;gap:11px;width:100%;padding:11px;border-radius:12px;text-align:left;font-size:12px;color:#242424}
+#iphone-frame #alba-ios-tools button:active{background:#f3f0eb}
+#iphone-frame nav.ios-tab-blur{background:rgba(250,250,250,.82)!important;backdrop-filter:blur(28px) saturate(1.6)!important;-webkit-backdrop-filter:blur(28px) saturate(1.6)!important;border-top:1px solid rgba(120,120,128,.18)!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+#iphone-frame nav.ios-tab-blur>div{padding-bottom:env(safe-area-inset-bottom)}
+#iphone-frame [id$="-modal"].flex.items-end{backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
+#iphone-frame [id$="-modal"].flex.items-end>div:first-child{border-radius:24px 24px 0 0!important;max-height:92dvh!important;padding-bottom:max(26px,env(safe-area-inset-bottom))!important;animation:albaIOSSheet .28s cubic-bezier(.2,.8,.2,1) both}
+#iphone-frame [id$="-modal"].flex.items-end>div:first-child>div:first-child.w-10.h-1{width:36px!important;height:4px!important;background:#a1a1aa!important;opacity:.55;margin:0 auto 14px!important}
+@keyframes albaIOSSheet{from{transform:translateY(28px);opacity:.8}to{transform:translateY(0);opacity:1}}
+#iphone-frame .alba-ios-silent-copy{display:none!important}
+#iphone-frame .alba-ios-secondary{display:none!important}
+
