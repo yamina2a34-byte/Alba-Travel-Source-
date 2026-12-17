@@ -4204,3 +4204,10 @@ function normalizeAlbaTripTitle(value) {
     handle.addEventListener('pointerup',event=>{if(event.clientY-startY>72&&typeof closeModal==='function')closeModal(modal.id)});
   });
 })();
+
+
+(function albaLaunchScreen(){
+  const hide=()=>{const screen=document.getElementById('alba-launch-screen');if(!screen)return;screen.classList.add('is-leaving');setTimeout(()=>screen.remove(),380);};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(hide,350),{once:true});
+  else setTimeout(hide,350);
+})();
