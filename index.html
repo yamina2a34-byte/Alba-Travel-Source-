@@ -8024,7 +8024,7 @@ body.alba-dark-outer { background:#090A0C!important; }
                 runWhenIdle(() => initCloudSync(), 2200);
                 runWhenIdle(() => {
                     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-                        navigator.serviceWorker.register('./sw.js?v=45')
+                        navigator.serviceWorker.register('./sw.js?v=46')
                             .then(reg => reg.update().catch(() => {}))
                             .catch(err => console.warn('ALBA offline worker:', err));
                     }
