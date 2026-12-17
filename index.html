@@ -1849,26 +1849,18 @@ body.alba-dark-outer { background:#090A0C!important; }
                 <!-- ====================================== -->
                 <!-- TAB 5: BUDGET (AVEC CB / ESPÈCES)      -->
                 <!-- ====================================== -->
-                <section id="tab-budget" class="tab-content hidden px-5 pt-4 space-y-5">
-                    <header class="flex items-center justify-between">
-                        <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-ink">Budget</h1>
-                            <p class="text-xs text-muted mt-0.5">Suivi CB / Espèces & partage des frais</p>
-                        </div>
-                        <button onclick="openCurrencyEditModal()" class="text-[11px] font-semibold text-ink bg-white px-3 py-1.5 rounded-full border border-borderSubtle flex items-center gap-1 active:scale-95 transition">
-                            <i data-lucide="coins" class="w-3 h-3 text-sand"></i> Modifier devise
-                        </button>
+                <section id="tab-budget" class="tab-content budget-page-v48 hidden px-5 pt-4 space-y-5">
+                    <header class="budget-heading flex items-center justify-between gap-3">
+                        <div class="min-w-0"><p class="budget-eyebrow">TON VOYAGE · FINANCES</p><h1 class="text-2xl font-bold tracking-tight text-ink">Budget<span class="budget-title-dot">.</span></h1><p class="text-xs text-muted mt-1">Garde le cap, dépense sereinement.</p></div>
+                        <button onclick="openCurrencyEditModal()" class="budget-currency-button shrink-0" aria-label="Modifier la devise"><i data-lucide="coins" class="w-4 h-4"></i><span>Devise</span></button>
                     </header>
 
-                    <div class="budget-core relative overflow-hidden rounded-[28px] p-5 text-white">
-                        <div class="budget-orbit budget-orbit-one"></div><div class="budget-orbit budget-orbit-two"></div>
-                        <div class="relative z-10 flex items-center justify-between mb-5"><div><p class="text-[9px] uppercase tracking-[.28em] text-white/55">ALBA · FINANCE CORE</p><p class="text-xs text-white/80 mt-1">Ton enveloppe de voyage</p></div><span class="budget-live-pill"><span></span> LIVE</span></div>
-                        <div class="relative z-10 flex items-center gap-4">
-                            <div class="budget-gauge shrink-0" id="budget-gauge"><div class="budget-gauge-inner"><span class="text-[8px] uppercase tracking-widest text-white/45">Utilisé</span><strong id="budget-gauge-pct" class="text-xl font-semibold tabular-nums">0%</strong></div></div>
-                            <div class="min-w-0 flex-1"><p class="text-[10px] text-white/55 mb-1">RESTE DISPONIBLE</p><h2 id="budget-remaining" class="text-[clamp(25px,7vw,34px)] leading-none font-semibold tracking-tight tabular-nums">1 800,00 €</h2><p id="budget-remaining-local" class="text-[10px] text-white/55 mt-2">≈ 738 OMR</p><p id="budget-total-label" class="text-[10px] text-white/65 mt-1">Budget prévu : 1 800 €</p></div>
-                        </div>
-                        <div class="relative z-10 mt-5"><div class="flex items-center justify-between text-[10px] text-white/55 mb-2"><span>Consommation du budget</span><strong id="budget-spent" class="text-white">0,00 €</strong></div><div class="budget-track"><div id="budget-bar" class="budget-track-fill" style="width:0%"></div></div><div class="flex items-center justify-between text-[10px] text-white/55 mt-2"><span id="budget-per-day">~180 € / jour</span><span id="budget-status-label">Tout est sous contrôle</span></div></div>
-                        <div class="relative z-10 mt-5 pt-4 border-t border-white/10"><div class="flex items-center justify-between gap-3"><div><p class="text-[10px] font-semibold text-white">Ajuster mon enveloppe</p><p class="text-[9px] text-white/45">Fais glisser pour simuler, puis confirme.</p></div><strong id="budget-target-preview" class="text-sm tabular-nums">1 800 €</strong></div><input id="budget-target-slider" aria-label="Ajuster le budget total" type="range" min="0" max="10000" step="50" value="1800" oninput="previewBudgetTarget(this.value)" class="budget-slider w-full mt-3"><div class="flex items-center justify-between mt-2"><span class="text-[9px] text-white/40">0 €</span><button type="button" onclick="applyBudgetTarget()" class="budget-apply-btn">Appliquer le budget <i data-lucide="arrow-up-right" class="w-3 h-3"></i></button><span class="text-[9px] text-white/40">10 000 €</span></div></div>
+                    <div class="budget-core budget-hero-v48 relative overflow-hidden rounded-[28px] p-5 text-white">
+                        <div class="budget-orbit budget-orbit-one"></div><div class="budget-orbit budget-orbit-two"></div><div class="budget-hero-glow"></div>
+                        <div class="relative z-10 flex items-center justify-between mb-6"><div class="flex items-center gap-2.5"><span class="budget-brand-mark"><i data-lucide="wallet" class="w-4 h-4"></i></span><div><p class="text-[9px] uppercase tracking-[.24em] text-white/55">ALBA FINANCE</p><p class="text-xs text-white/85 mt-0.5">Enveloppe du voyage</p></div></div><span class="budget-live-pill"><span></span> EN DIRECT</span></div>
+                        <div class="relative z-10 flex items-center gap-4"><div class="budget-gauge shrink-0" id="budget-gauge"><div class="budget-gauge-inner"><span class="text-[8px] uppercase tracking-widest text-white/45">Utilisé</span><strong id="budget-gauge-pct" class="text-xl font-semibold tabular-nums">0%</strong></div></div><div class="min-w-0 flex-1"><p class="budget-overline mb-1">RESTE DISPONIBLE</p><h2 id="budget-remaining" class="budget-remaining-value text-[clamp(25px,7vw,34px)] leading-none font-semibold tracking-tight tabular-nums">1 800,00 €</h2><p id="budget-remaining-local" class="text-[10px] text-white/55 mt-2">≈ 738 OMR</p><p id="budget-total-label" class="text-[10px] text-white/65 mt-1">Budget prévu : 1 800 €</p></div></div>
+                        <div class="relative z-10 mt-6"><div class="flex items-center justify-between text-[10px] text-white/60 mb-2"><span>Budget consommé</span><strong id="budget-spent" class="text-white tabular-nums">0,00 €</strong></div><div class="budget-track"><div id="budget-bar" class="budget-track-fill" style="width:0%"></div></div><div class="flex items-center justify-between text-[10px] text-white/55 mt-2"><span id="budget-per-day">~180 € / jour</span><span id="budget-status-label">Tout est sous contrôle</span></div></div>
+                        <div class="budget-adjust-panel relative z-10 mt-5 pt-4"><div class="flex items-center justify-between gap-3"><div><p class="text-[10px] font-semibold text-white">Ajuster l'enveloppe</p><p class="text-[9px] text-white/45 mt-0.5">Simule un nouveau plafond.</p></div><strong id="budget-target-preview" class="text-sm tabular-nums">1 800 €</strong></div><input id="budget-target-slider" aria-label="Ajuster le budget total" type="range" min="0" max="10000" step="50" value="1800" oninput="previewBudgetTarget(this.value)" class="budget-slider w-full mt-3"><div class="flex items-center justify-between mt-2"><span class="text-[9px] text-white/40">0 €</span><button type="button" onclick="applyBudgetTarget()" class="budget-apply-btn">Appliquer <i data-lucide="arrow-up-right" class="w-3 h-3"></i></button><span class="text-[9px] text-white/40">10 000 €</span></div></div>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <div class="budget-mini-card"><span class="budget-mini-icon"><i data-lucide="activity" class="w-4 h-4"></i></span><p class="budget-mini-label">RYTHME MOYEN</p><strong id="budget-pace-value">—</strong><p id="budget-pace-sub" class="budget-mini-sub">par jour dépensé</p></div>
@@ -7895,7 +7887,7 @@ body.alba-dark-outer { background:#090A0C!important; }
                 runWhenIdle(() => initCloudSync(), 2200);
                 runWhenIdle(() => {
                     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-                        navigator.serviceWorker.register('./sw.js?v=47')
+                        navigator.serviceWorker.register('./sw.js?v=48')
                             .then(reg => reg.update().catch(() => {}))
                             .catch(err => console.warn('ALBA offline worker:', err));
                     }
@@ -8523,6 +8515,91 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!im
 #iphone-frame.theme-dark .text-emerald-700{color:#A6C7B0!important}#iphone-frame.theme-dark .bg-emerald-50{background:#26332B!important}
 @media(prefers-reduced-motion:reduce){#iphone-frame *,#iphone-frame *:before,#iphone-frame *:after{transition:none!important;animation:none!important}}
 </style>
+
+<style id="alba-budget-experience-v48">
+#iphone-frame #tab-budget.budget-page-v48{gap:22px!important;padding-top:22px!important}
+#iphone-frame #tab-budget .budget-heading{margin:0 0 1px!important}
+#iphone-frame #tab-budget .budget-eyebrow{font-size:9px;font-weight:750;letter-spacing:.2em;color:var(--alba-muted);margin-bottom:5px}
+#iphone-frame #tab-budget .budget-title-dot{color:var(--alba-accent)}
+#iphone-frame #tab-budget .budget-currency-button{height:42px;padding:0 13px;border-radius:15px;display:flex;align-items:center;gap:7px;background:var(--alba-surface);border:1px solid var(--alba-line);color:var(--alba-ink);font-size:11px;font-weight:650;box-shadow:0 5px 16px rgba(30,25,18,.045);transition:transform .28s,box-shadow .28s}
+#iphone-frame #tab-budget .budget-currency-button i{color:var(--alba-accent)}
+#iphone-frame #tab-budget .budget-hero-v48{isolation:isolate;min-height:300px;padding:22px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:29px!important;background:radial-gradient(ellipse at 88% 0%,rgba(196,169,137,.22),transparent 42%),radial-gradient(ellipse at 0% 100%,rgba(255,255,255,.055),transparent 45%),linear-gradient(145deg,#302D28 0%,#211F1C 58%,#171715 100%)!important;box-shadow:0 22px 48px rgba(35,29,21,.17),inset 0 1px rgba(255,255,255,.1)!important;overflow:hidden}
+#iphone-frame.theme-dark #tab-budget .budget-hero-v48{background:radial-gradient(ellipse at 88% 0%,rgba(196,169,137,.19),transparent 42%),linear-gradient(145deg,#292723 0%,#191918 72%,#141414 100%)!important;box-shadow:0 24px 55px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.08)!important}
+#iphone-frame #tab-budget .budget-hero-glow{position:absolute;z-index:0;width:210px;height:210px;right:-95px;top:95px;border-radius:50%;border:1px solid rgba(220,196,164,.11);box-shadow:0 0 0 22px rgba(220,196,164,.025),0 0 0 46px rgba(220,196,164,.018);pointer-events:none;animation:budget-orbit-breathe 8s ease-in-out infinite}
+#iphone-frame #tab-budget .budget-brand-mark{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:rgba(213,190,160,.13);border:1px solid rgba(213,190,160,.19);color:#D8C1A4}
+#iphone-frame #tab-budget .budget-live-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid rgba(255,255,255,.13);border-radius:99px;background:rgba(255,255,255,.055);font-size:8px;letter-spacing:.12em;font-weight:750;color:#E9D8C2}
+#iphone-frame #tab-budget .budget-live-pill span{width:5px;height:5px;border-radius:50%;background:#A9C4A7;box-shadow:0 0 0 4px rgba(169,196,167,.12);animation:budget-live-pulse 2.4s ease-out infinite}
+#iphone-frame #tab-budget .budget-overline{font-size:9px;letter-spacing:.17em;font-weight:700;color:rgba(255,255,255,.54)}
+#iphone-frame #tab-budget .budget-remaining-value{letter-spacing:-.055em!important;font-variant-numeric:tabular-nums}
+#iphone-frame #tab-budget .budget-gauge{width:88px;height:88px;padding:6px;border-radius:50%;background:conic-gradient(#D7BFA1 0%,#D7BFA1 var(--budget-progress,0%),rgba(255,255,255,.13) var(--budget-progress,0%),rgba(255,255,255,.13) 100%)!important;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.16)!important;transition:background 1s cubic-bezier(.2,.8,.2,1),transform .7s}
+#iphone-frame #tab-budget .budget-gauge-inner{width:100%;height:100%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#292621!important;color:#fff!important;box-shadow:inset 0 1px 8px rgba(0,0,0,.18)!important}
+#iphone-frame #tab-budget .budget-gauge-inner strong{font-size:21px;letter-spacing:-.05em}
+#iphone-frame #tab-budget .budget-track{height:7px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden}
+#iphone-frame #tab-budget .budget-track-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#C3A889,#E8D8C3)!important;box-shadow:0 0 14px rgba(220,192,158,.28);transition:width 1s cubic-bezier(.22,1,.36,1)!important}
+#iphone-frame #tab-budget .budget-adjust-panel{border-top:1px solid rgba(255,255,255,.12)!important}
+#iphone-frame #tab-budget .budget-slider{height:5px;border-radius:99px;appearance:none;-webkit-appearance:none;background:linear-gradient(90deg,#B99C7B,#E4D2B9)!important;outline:none}
+#iphone-frame #tab-budget .budget-slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#F5E9D8;border:3px solid #A58B70;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#iphone-frame #tab-budget .budget-slider::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#F5E9D8;border:3px solid #A58B70;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#iphone-frame #tab-budget .budget-apply-btn{height:32px;padding:0 11px;display:inline-flex;align-items:center;gap:6px;border-radius:10px;background:rgba(213,190,160,.16)!important;border:1px solid rgba(213,190,160,.28)!important;color:#F4E7D6!important;font-size:10px;font-weight:700;transition:transform .25s,background .25s}
+#iphone-frame #tab-budget .budget-apply-btn:active{transform:scale(.95);background:rgba(213,190,160,.27)!important}
+#iphone-frame #tab-budget>.grid.grid-cols-2.gap-2\.5{gap:11px!important}
+#iphone-frame #tab-budget .budget-mini-card{position:relative;min-height:116px;padding:15px!important;border-radius:21px!important;background:var(--alba-surface)!important;border:1px solid var(--alba-line)!important;box-shadow:0 8px 24px rgba(36,29,19,.045)!important;overflow:hidden;transition:transform .35s,box-shadow .35s}
+#iphone-frame #tab-budget .budget-mini-card:after{content:"";position:absolute;width:100px;height:100px;right:-52px;top:-55px;border-radius:50%;background:var(--alba-accent-soft);pointer-events:none}
+#iphone-frame #tab-budget .budget-mini-card .budget-mini-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:11px;background:var(--alba-accent-soft)!important;color:var(--alba-accent)!important;margin-bottom:10px}
+#iphone-frame #tab-budget .budget-mini-label{font-size:8px!important;letter-spacing:.15em;font-weight:750!important;color:var(--alba-muted)!important}
+#iphone-frame #tab-budget .budget-mini-card strong{display:block;margin-top:4px;font-size:20px;line-height:1.15;letter-spacing:-.045em;color:var(--alba-ink)!important;font-variant-numeric:tabular-nums}
+#iphone-frame #tab-budget .budget-mini-sub{font-size:9px!important;margin-top:5px;color:var(--alba-muted)!important}
+#iphone-frame #tab-budget #split-balance-card,#iphone-frame #tab-budget #settlement-panel,#iphone-frame #tab-budget #budget-breakdown-card,#iphone-frame #tab-budget>.bg-white.rounded-2xl{border-radius:23px!important;border:1px solid var(--alba-line)!important;background:var(--alba-surface)!important;box-shadow:0 8px 24px rgba(36,29,19,.045)!important;padding:17px!important}
+#iphone-frame.theme-dark #tab-budget #split-balance-card,#iphone-frame.theme-dark #tab-budget #settlement-panel,#iphone-frame.theme-dark #tab-budget #budget-breakdown-card,#iphone-frame.theme-dark #tab-budget>.bg-white.rounded-2xl{background:#1D1F22!important;box-shadow:0 12px 30px rgba(0,0,0,.17)!important}
+#iphone-frame #tab-budget #budget-breakdown-card{gap:17px!important}
+#iphone-frame #tab-budget #budget-chart-container{gap:9px!important}
+#iphone-frame #tab-budget #budget-chart-container button{padding:11px 12px!important;border:1px solid var(--alba-line)!important;border-radius:15px!important;background:color-mix(in srgb,var(--alba-canvas) 55%,var(--alba-surface))!important;transition:transform .28s,border-color .28s,background .28s!important}
+#iphone-frame #tab-budget #budget-chart-container button:active{transform:scale(.985)}
+#iphone-frame #tab-budget #budget-chart-container button>div:last-child{height:6px!important;border-radius:99px!important;background:rgba(130,120,105,.12)!important}
+#iphone-frame #tab-budget #budget-chart-container button>div:last-child>div{border-radius:99px!important;background:linear-gradient(90deg,#A58B70,#D9C4A9)!important;transition:width .9s cubic-bezier(.22,1,.36,1)!important}
+#iphone-frame #tab-budget #budget-donut{width:174px!important;height:174px!important;box-shadow:0 8px 26px rgba(30,25,20,.08);animation:budget-donut-in .9s cubic-bezier(.2,.8,.2,1) both}
+#iphone-frame #tab-budget #budget-donut>div{inset:18px!important;background:var(--alba-surface)!important;border:1px solid var(--alba-line);box-shadow:0 4px 16px rgba(30,25,20,.06)!important}
+#iphone-frame #tab-budget #budget-donut-legend>div{padding:8px 9px;border-radius:12px;background:color-mix(in srgb,var(--alba-canvas) 65%,var(--alba-surface));border:1px solid var(--alba-line)}
+#iphone-frame #tab-budget #exp-label,#iphone-frame #tab-budget #exp-amount,#iphone-frame #tab-budget #exp-category,#iphone-frame #tab-budget #exp-payment-method,#iphone-frame #tab-budget #exp-day-select,#iphone-frame #tab-budget #exp-paid-by,#iphone-frame #tab-budget #exp-history-currency,#iphone-frame #tab-budget #exp-sort-select,#iphone-frame #tab-budget #budget-extra-notes,#iphone-frame #tab-budget #new-budget-check-input{border-radius:13px!important;border:1px solid var(--alba-line)!important;background:var(--alba-canvas)!important;color:var(--alba-ink)!important}
+#iphone-frame #tab-budget #exp-label,#iphone-frame #tab-budget #exp-amount{min-height:49px!important;font-size:14px!important;padding-left:14px!important}
+#iphone-frame #tab-budget #exp-category,#iphone-frame #tab-budget #exp-payment-method,#iphone-frame #tab-budget #exp-day-select,#iphone-frame #tab-budget #exp-paid-by{min-height:45px!important;font-size:12px!important}
+#iphone-frame #tab-budget #exp-currency-toggle{border-radius:9px!important;background:var(--alba-accent-soft)!important;color:var(--alba-accent)!important;padding:6px 8px!important}
+#iphone-frame #tab-budget #exp-submit-button{min-height:48px!important;border-radius:14px!important;background:#292824!important;color:#fff!important;box-shadow:0 7px 18px rgba(25,22,17,.15);font-size:12px!important;transition:transform .25s,box-shadow .25s}
+#iphone-frame.theme-dark #tab-budget #exp-submit-button{background:#E9E3DA!important;color:#242320!important}
+#iphone-frame #tab-budget #exp-submit-button:active{transform:scale(.975)}
+#iphone-frame #tab-budget #expenses-list>div{border-radius:16px!important;border:1px solid var(--alba-line)!important;background:var(--alba-surface)!important;box-shadow:0 5px 16px rgba(35,28,18,.035);transition:transform .28s,box-shadow .28s}
+#iphone-frame #tab-budget #expenses-list>div:active{transform:scale(.99)}
+#iphone-frame #tab-budget #budget-extra-notes{min-height:92px!important;padding:12px!important}
+#iphone-frame #tab-budget.budget-is-entering>.budget-heading{animation:budget-fade-up .55s cubic-bezier(.2,.8,.2,1) both}
+#iphone-frame #tab-budget.budget-is-entering>.budget-hero-v48{animation:budget-hero-in .75s cubic-bezier(.2,.8,.2,1) .05s both}
+#iphone-frame #tab-budget.budget-is-entering>.grid.grid-cols-2.gap-2\.5{animation:budget-fade-up .6s cubic-bezier(.2,.8,.2,1) .13s both}
+#iphone-frame #tab-budget.budget-is-entering>#split-balance-card,#iphone-frame #tab-budget.budget-is-entering>#settlement-panel,#iphone-frame #tab-budget.budget-is-entering>#budget-breakdown-card,#iphone-frame #tab-budget.budget-is-entering>.bg-white.rounded-2xl{animation:budget-fade-up .6s cubic-bezier(.2,.8,.2,1) .2s both}
+#iphone-frame #tab-budget #budget-chart-container button{animation:budget-fade-up .42s cubic-bezier(.2,.8,.2,1) both}
+#iphone-frame #tab-budget #budget-chart-container button:nth-child(2){animation-delay:.04s}#iphone-frame #tab-budget #budget-chart-container button:nth-child(3){animation-delay:.08s}#iphone-frame #tab-budget #budget-chart-container button:nth-child(4){animation-delay:.12s}
+#iphone-frame #tab-budget .budget-value-pop{animation:budget-value-pop .48s cubic-bezier(.2,.8,.2,1)}
+@keyframes budget-fade-up{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes budget-hero-in{from{opacity:0;transform:translateY(17px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes budget-value-pop{0%{transform:translateY(4px);opacity:.65}55%{transform:translateY(-2px);opacity:1}100%{transform:translateY(0)}}
+@keyframes budget-donut-in{from{transform:scale(.88) rotate(-18deg);opacity:.5}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes budget-live-pulse{0%{box-shadow:0 0 0 0 rgba(169,196,167,.32)}70%{box-shadow:0 0 0 6px rgba(169,196,167,0)}100%{box-shadow:0 0 0 0 rgba(169,196,167,0)}}
+@keyframes budget-orbit-breathe{0%,100%{transform:scale(.96);opacity:.6}50%{transform:scale(1.06);opacity:1}}
+@media(hover:hover){#iphone-frame #tab-budget .budget-mini-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(36,29,19,.08)!important}#iphone-frame #tab-budget .budget-currency-button:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(30,25,18,.08)}}
+@media(prefers-reduced-motion:reduce){#iphone-frame #tab-budget *,#iphone-frame #tab-budget *:before,#iphone-frame #tab-budget *:after{animation:none!important;transition:none!important}}
+</style>
+<script id="alba-budget-motion-v48">
+(function(){
+ if(window.__albaBudgetMotionV48)return;window.__albaBudgetMotionV48=true;
+ const root=document.getElementById('tab-budget');if(!root)return;
+ let enterTimer=0;
+ const animateEntry=()=>{if(root.classList.contains('hidden'))return;root.classList.remove('budget-is-entering');void root.offsetWidth;root.classList.add('budget-is-entering');window.clearTimeout(enterTimer);enterTimer=window.setTimeout(()=>root.classList.remove('budget-is-entering'),1050);};
+ const visibilityObserver=new MutationObserver(records=>{if(records.some(r=>r.attributeName==='class')&&!root.classList.contains('hidden'))animateEntry();});
+ visibilityObserver.observe(root,{attributes:true,attributeFilter:['class']});
+ const valueIds=['budget-remaining','budget-spent','budget-gauge-pct','budget-pace-value','budget-forecast-value'];
+ const valueNodes=valueIds.map(id=>document.getElementById(id)).filter(Boolean);
+ const valueObserver=new MutationObserver(records=>records.forEach(record=>{const node=record.target.nodeType===3?record.target.parentElement:record.target;if(!node||!valueNodes.includes(node))return;node.classList.remove('budget-value-pop');void node.offsetWidth;node.classList.add('budget-value-pop');}));
+ valueNodes.forEach(node=>valueObserver.observe(node,{childList:true,characterData:true,subtree:true}));
+})();
+</script>
 
 </body>
 </html>
