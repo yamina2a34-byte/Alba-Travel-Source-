@@ -7252,7 +7252,137 @@ body.alba-dark-outer { background:#090A0C!important; }
           #iphone-frame.theme-future, #iphone-frame.theme-future * { animation-duration:.01ms!important; }
         }
 
-</style></head><body><nav class="pdf-nav no-print"><button type="button" onclick="window.close();if(!window.closed)history.back()">‹ Retour à ALBA</button><span>Balaye aussi vers la droite pour revenir</span></nav><div class="cover"><p style="letter-spacing:4px;color:#a66f57">ALBA TRAVEL</p><h1>${escapePrintHtml(trip.title)}</h1><p>${escapePrintHtml(trip.destination || '')} · ${escapePrintHtml(trip.duration || '')} jours</p><p class="muted">Carnet de voyage exporté le ${new Date().toLocaleDateString('fr-FR')}</p></div><h2>Réservations — vols</h2><ul>${flights || '<li>Aucun vol renseigné</li>'}</ul><h2>Locations de véhicule</h2><ul>${rentals || '<li>Aucune location renseignée</li>'}</ul><h2>Autres réservations</h2><ul>${reservations || '<li>Aucune autre réservation</li>'}</ul><h2>Itinéraire</h2>${itineraryHtml || '<p>Aucun itinéraire renseigné.</p>'}<h2>Budget</h2><p>Budget prévu : ${Number(trip.totalBudget||0).toFixed(2)} € · Dépenses enregistrées : ${totalSpent.toFixed(2)} € · Restant : ${(Number(trip.totalBudget||0)-totalSpent).toFixed(2)} €</p><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Payé par</th><th>Montant</th></tr></thead><tbody>${expenses || '<tr><td colspan="4">Aucune dépense</td></tr>'}</tbody></table><p class="muted">Document privé généré localement par ALBA TRAVEL.</p><script>let sx=0,sy=0;document.addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});document.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(sx<55&&t.clientX-sx>70&&Math.abs(t.clientY-sy)<65){window.close();if(!window.closed)history.back()}},{passive:true});window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`;
+</style></head><body><nav class="pdf-nav no-print"><button type="button" onclick="window.close();if(!window.closed)history.back()">‹ Retour à ALBA</button><span>Balaye aussi vers la droite pour revenir</span></nav><div class="cover"><p style="letter-spacing:4px;color:#a66f57">ALBA TRAVEL</p><h1>${escapePrintHtml(trip.title)}</h1><p>${escapePrintHtml(trip.destination || '')} · ${escapePrintHtml(trip.duration || '')} jours</p><p class="muted">Carnet de voyage exporté le ${new Date().toLocaleDateString('fr-FR')}</p></div><h2>Réservations — vols</h2><ul>${flights || '<li>Aucun vol renseigné</li>'}</ul><h2>Locations de véhicule</h2><ul>${rentals || '<li>Aucune location renseignée</li>'}</ul><h2>Autres réservations</h2><ul>${reservations || '<li>Aucune autre réservation</li>'}</ul><h2>Itinéraire</h2>${itineraryHtml || '<p>Aucun itinéraire renseigné.</p>'}<h2>Budget</h2><p>Budget prévu : ${Number(trip.totalBudget||0).toFixed(2)} € · Dépenses enregistrées : ${totalSpent.toFixed(2)} € · Restant : ${(Number(trip.totalBudget||0)-totalSpent).toFixed(2)} €</p><table><thead><tr><th>Dépense</th><th>Catégorie</th><th>Payé par</th><th>Montant</th></tr></thead><tbody>${expenses || '<tr><td colspan="4">Aucune dépense</td></tr>'}</tbody></table><p class="muted">Document privé généré localement par ALBA TRAVEL.</p><script>let sx=0,sy=0;document.addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});document.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(sx<55&&t.clientX-sx>70&&Math.abs(t.clientY-sy)<65){window.close();if(!window.closed)history.back()}},{passive:true});window.onload=()=>setTimeout(()=>window.print(),500)<\/script>
+<style id="alba-ios-targeted-v2">
+/* Aperçu : surface compacte, liste iOS, sans toucher aux modules ni aux données. */
+#iphone-frame #tab-apercu{gap:17px!important;padding:16px 18px 30px!important;background:var(--alba-canvas)!important}
+#iphone-frame #tab-apercu #trip-header-editable{padding:2px 1px 4px!important}
+#iphone-frame #tab-apercu #trip-header-editable [data-alba-edit-hint]{display:none!important}
+#iphone-frame #tab-apercu #trip-header-editable .text-\[9px\].text-muted{display:none!important}
+#iphone-frame #tab-apercu .alba-converter-compact{padding:11px 13px!important;border-radius:17px!important;box-shadow:none!important}
+#iphone-frame #tab-apercu .alba-converter-compact>div:first-child{margin-bottom:7px!important}
+#iphone-frame #tab-apercu .alba-converter-compact .grid{gap:7px!important}
+#iphone-frame #tab-apercu .alba-converter-compact .grid>div{display:flex;align-items:center;gap:7px;padding:6px 9px!important;border:0!important;border-radius:11px!important}
+#iphone-frame #tab-apercu .alba-converter-compact label{font-size:9px!important;white-space:nowrap}
+#iphone-frame #tab-apercu .alba-converter-compact input{font-size:14px!important;min-height:28px!important;margin:0!important}
+#iphone-frame #tab-apercu .alba-kpi-grid{gap:9px!important}
+#iphone-frame #tab-apercu .alba-kpi-grid>div{min-height:106px;padding:13px!important;border-radius:18px!important;box-shadow:none!important}
+#iphone-frame #tab-apercu #overview-budget-val{font-size:21px!important}
+#iphone-frame #tab-apercu .alba-overview-list{overflow:hidden;border-radius:18px;background:var(--alba-surface);border:1px solid var(--alba-line)}
+#iphone-frame #tab-apercu .alba-overview-row{width:100%;min-height:54px;display:flex;align-items:center;gap:12px;padding:0 14px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--alba-line);color:var(--alba-ink)}
+#iphone-frame #tab-apercu .alba-overview-row:last-child{border-bottom:0}
+#iphone-frame #tab-apercu .alba-overview-row .alba-row-icon{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--alba-accent-soft);color:var(--alba-accent);flex:none}
+#iphone-frame #tab-apercu .alba-overview-row .alba-row-title{font-size:12px;font-weight:600;flex:1}
+#iphone-frame #tab-apercu .alba-overview-row .alba-row-count{font-size:10px;color:var(--alba-muted)}
+#iphone-frame #tab-apercu .alba-overview-row .alba-row-chevron{color:var(--alba-muted);font-size:18px;line-height:1}
+#iphone-frame #tab-apercu .overview-draggable{display:none!important}
+#iphone-frame #tab-apercu .overview-draggable.alba-module-open{display:block!important}
+#iphone-frame #tab-apercu #trip-readiness-card,#iphone-frame #tab-apercu .alba-secondary-overview{display:none!important}
+#iphone-frame #tab-apercu.alba-show-secondary #trip-readiness-card{display:block!important}
+#iphone-frame #alba-tab-bar{background:color-mix(in srgb,var(--alba-surface) 80%,transparent)!important;backdrop-filter:blur(30px) saturate(1.5)!important;-webkit-backdrop-filter:blur(30px) saturate(1.5)!important;border-top:1px solid var(--alba-line)!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+#iphone-frame #alba-tab-bar>div{padding-bottom:env(safe-area-inset-bottom)}
+#iphone-frame [id$="-modal"]{backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
+#iphone-frame [id$="-modal"]>div:first-child{border-radius:24px 24px 0 0!important}
+#iphone-frame [id$="-modal"]>div:first-child:before{content:"";display:block;width:36px;height:4px;border-radius:9px;background:#a1a1aa;opacity:.55;margin:0 auto 14px}
+#iphone-frame #alba-quick-menu{position:absolute;z-index:80;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:220px;padding:7px;border-radius:18px;background:var(--alba-surface-solid);border:1px solid var(--alba-line);box-shadow:0 14px 42px rgba(0,0,0,.18);backdrop-filter:blur(24px)}
+#iphone-frame #alba-quick-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:11px;border-radius:12px;text-align:left;font-size:12px;color:var(--alba-ink)}
+#iphone-frame #alba-quick-menu button:active{background:var(--alba-accent-soft)}
+#iphone-frame.theme-dark #alba-quick-menu{background:#202329}
+</style>
+<script id="alba-ios-targeted-v2-js">
+(function(){
+ if(window.__albaTargetedV2)return;window.__albaTargetedV2=true;
+ const $=(id)=>document.getElementById(id);
+ const frame=$('iphone-frame'), overview=$('tab-apercu');
+ if(!frame||!overview)return;
+ const hideCopy=[
+  'Appui long ou ••• pour gérer','Appui long : éditer','Appui long pour déplacer',
+  'Maintenir ⋮⋮ pour déplacer · Corbeille pour retirer','Touche une barre pour filtrer l’historique',
+  'OpenStreetMap / OSRM','sans IA externe ni frais d’API',
+  'nécessitent une configuration serveur supplémentaire','disponibilité selon l’horizon météo'
+ ];
+ const cleanText=()=>{
+  document.querySelectorAll('body *').forEach(el=>{
+   if(el.children.length===0){
+    const t=(el.textContent||'').trim();
+    if(hideCopy.some(x=>t.includes(x)))el.style.display='none';
+   }
+  });
+  document.querySelectorAll('#tab-itineraire p').forEach(el=>{
+   if((el.textContent||'').includes('Maintenir ⋮⋮'))el.style.display='none';
+  });
+ };
+ const converter=overview.querySelector('.bg-white.rounded-2xl.p-4');
+ if(converter)converter.classList.add('alba-converter-compact');
+ const kpi=overview.querySelector('.grid.grid-cols-2.gap-2\\.5');
+ if(kpi)kpi.classList.add('alba-kpi-grid');
+ const sectionHeading=Array.from(overview.querySelectorAll('span')).find(el=>(el.textContent||'').trim()==='Modules logistiques');
+ if(sectionHeading){const wrap=sectionHeading.parentElement;wrap.style.display='none';}
+ const moduleContainer=$('overview-sortable-sections');
+ const rows=document.createElement('div');rows.className='alba-overview-list';
+ rows.innerHTML=[
+  ['plane','Vols','flights-count-badge','flights'],
+  ['car-front','Location véhicule','rentals-count-badge','rentals'],
+  ['bed-double','Hébergements & résas',null,'reservations'],
+  ['list-checks','Things to do / buy','todos-count-badge','todos'],
+  ['qr-code','Portefeuille QR',null,'wallet'],
+  ['notebook-pen','Notes & infos',null,'notes']
+ ].map(([icon,label,count,action])=>'<button type="button" class="alba-overview-row" data-action="'+action+'"><span class="alba-row-icon"><i data-lucide="'+icon+'" class="w-4 h-4"></i></span><span class="alba-row-title">'+label+'</span><span class="alba-row-count">'+(count&&$(count)?$(count).textContent.replace(/[()]/g,''):'')+'</span><span class="alba-row-chevron">›</span></button>').join('');
+ if(moduleContainer&&!overview.querySelector('.alba-overview-list'))moduleContainer.parentNode.insertBefore(rows,moduleContainer);
+ const openModule=(id)=>{
+  if(!moduleContainer)return;
+  moduleContainer.querySelectorAll('.overview-draggable').forEach(el=>el.classList.remove('alba-module-open'));
+  const card=moduleContainer.querySelector('[data-section-id="'+id+'"]');
+  if(card){card.classList.add('alba-module-open');const acc=card.querySelector('[id$="-accordion"]');if(acc&&acc.classList.contains('hidden'))acc.classList.remove('hidden');card.scrollIntoView({behavior:'smooth',block:'start'});}
+ };
+ rows.addEventListener('click',e=>{
+  const row=e.target.closest('[data-action]');if(!row)return;
+  const a=row.dataset.action;
+  if(['flights','rentals','todos'].includes(a))openModule(a);
+  else if(a==='reservations'){const target=Array.from(overview.querySelectorAll('h2')).find(x=>(x.textContent||'').toLowerCase().includes('réserv'));if(target)target.scrollIntoView({behavior:'smooth',block:'center'});else if(typeof switchTab==='function')switchTab('inspirations');}
+  else if(a==='wallet'&&typeof openDocModal==='function')openDocModal();
+  else if(a==='notes'){const note=$('overview-practical-notes');if(note){note.closest('.bg-white')?.scrollIntoView({behavior:'smooth',block:'center'});note.focus();}}
+ });
+ // Une icône discrète regroupe les outils secondaires déjà présents.
+ const header=$('trip-header-editable');
+ if(header&&!$('alba-quick-menu-button')){
+  const btn=document.createElement('button');btn.id='alba-quick-menu-button';btn.type='button';btn.setAttribute('aria-label','Plus d’outils');btn.className='w-9 h-9 rounded-full flex items-center justify-center';btn.innerHTML='<i data-lucide="ellipsis" class="w-5 h-5"></i>';
+  header.querySelector(':scope > div:last-child')?.appendChild(btn);
+  const menu=document.createElement('div');menu.id='alba-quick-menu';menu.hidden=true;
+  menu.innerHTML=[
+   ['sparkles','Assistant ALBA',"openAiPlannerModal()"],
+   ['gauge','Préparation',"toggleReadiness()"],
+   ['shield-check','Coffre-fort',"openDocModal()"],
+   ['images','Album',"openAlbumModal()"],
+   ['bell','Rappels',"openReminderModal()"],
+   ['user-round','Compte',"openAccountModal()"],
+   ['trash-2','Corbeille',"openTrashModal()"]
+  ].map(([ic,label,fn])=>'<button type="button" data-call="'+fn+'"><i data-lucide="'+ic+'" class="w-4 h-4"></i><span>'+label+'</span></button>').join('');
+  frame.appendChild(menu);
+  btn.addEventListener('click',()=>{menu.hidden=!menu.hidden;window.lucide?.createIcons?.();});
+  menu.addEventListener('click',e=>{const b=e.target.closest('[data-call]');if(!b)return;menu.hidden=true;try{Function(b.dataset.call)()}catch(err){console.warn('ALBA menu:',err)}});
+  document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))menu.hidden=true;});
+ }
+ window.toggleReadiness=function(){overview.classList.toggle('alba-show-secondary');const card=$('trip-readiness-card');if(card&&overview.classList.contains('alba-show-secondary'))card.scrollIntoView({behavior:'smooth',block:'center'});};
+ // Correction d’affichage uniquement : les calculs et les montants enregistrés restent intacts.
+ const syncBudgetLabel=()=>{
+  const trip=typeof getTrip==='function'?getTrip():null;if(!trip)return;
+  const total=Math.max(0,Number(trip.totalBudget)||0);
+  const spent=(trip.expenses||[]).reduce((sum,x)=>sum+(Number(x.amountEur)||0),0);
+  const remaining=total-spent;
+  const val=$('overview-budget-val'),sub=$('overview-budget-sub');
+  if(val)val.textContent=Math.max(0,Math.round(remaining)).toLocaleString('fr-FR')+' €';
+  if(sub)sub.textContent=total>0?(remaining>=0?'restants':'dépassé de '+Math.abs(Math.round(remaining)).toLocaleString('fr-FR')+' €'):'Aucun budget défini';
+ };
+ if(typeof window.renderBudget==='function'&&!window.renderBudget.__albaV2){
+  const original=window.renderBudget;const wrapped=function(){const result=original.apply(this,arguments);syncBudgetLabel();return result;};wrapped.__albaV2=true;window.renderBudget=wrapped;
+ }
+ const obs=new MutationObserver(()=>{cleanText();syncBudgetLabel();});
+ obs.observe(document.body,{subtree:true,childList:true,characterData:true});
+ cleanText();syncBudgetLabel();window.lucide?.createIcons?.();
+})();
+</script>
+</body></html>`;
             const w = window.open('', '_blank');
             if (w) {
                 w.document.write(printDocument);
