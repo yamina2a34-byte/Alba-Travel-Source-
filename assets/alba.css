@@ -68,8 +68,9 @@
 #iphone-frame [id$="-modal"].flex.items-end > div:last-child { border-radius: 26px 26px 0 0; transform: translateY(0); opacity: 1; transition: transform .32s cubic-bezier(.22,1,.36,1), opacity .22s ease; will-change: transform, opacity; }
 #iphone-frame [id$="-modal"]:not(.hidden) { animation: alba-sheet-backdrop .22s ease both; }
 @keyframes alba-sheet-backdrop { from { opacity: 0 } to { opacity: 1 } }
-#iphone-frame .alba-skeleton { color: transparent !important; border-radius: 8px; background: linear-gradient(90deg,#eee 25%,#f7f7f7 38%,#eee 62%); background-size: 400% 100%; animation: alba-shimmer 1.25s ease infinite; }
-@keyframes alba-shimmer { 0% { background-position: 100% 0 } 100% { background-position: 0 0 } }
+#iphone-frame .alba-skeleton { position:relative; overflow:hidden; color:transparent !important; border-radius:8px; background:#eee; }
+#iphone-frame .alba-skeleton::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent); transform:translateX(-100%); animation:alba-shimmer-transform 1.25s ease infinite; }
+@keyframes alba-shimmer-transform { to { transform:translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { #iphone-frame *, #iphone-frame *::before, #iphone-frame *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 
 /* ALBA visual system: one typeface and three deliberate type scales. */
