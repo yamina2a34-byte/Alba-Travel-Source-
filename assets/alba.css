@@ -82,3 +82,8 @@
 #alba-launch-screen .alba-launch-mark { font-size: 28px; font-weight: 600; letter-spacing: .2em; padding-left: .2em; }
 #alba-launch-screen .alba-launch-dot { width: 7px; height: 7px; border-radius: 50%; background: #B77A5F; }
 @media (prefers-color-scheme: dark) { #alba-launch-screen { background: #18181B; color: #FAFAFA; } }
+
+/* Sheet rises from the bottom; only transform and opacity are animated. */
+#iphone-frame [id$="-modal"]:not(.hidden) > div:last-child { animation: alba-sheet-rise .32s cubic-bezier(.22,1,.36,1) both; }
+@keyframes alba-sheet-rise { from { transform: translateY(32px); opacity: .72; } to { transform: translateY(0); opacity: 1; } }
+#iphone-frame .overview-draggable.dragging, #iphone-frame .overview-draggable.is-dragging { transform: translateY(-3px) scale(1.015); opacity: .94; box-shadow: 0 16px 32px rgba(24,24,27,.14); z-index: 10; }
