@@ -763,8 +763,8 @@
                                 <option value="Autre">Autre</option>
                             </select>
                             <select id="exp-payment-method" class="bg-stoneBg text-xs font-medium text-ink rounded-xl px-2.5 py-2 border border-borderSubtle focus:outline-none">
-                                <option value="CB">Carte bancaire</option>
-                                <option value="Espèces">Espèces</option>
+                                <option value="CB">💳 Carte Bleue</option>
+                                <option value="Espèces">💵 Espèces</option>
                             </select>
                         </div>
                         <div id="expense-split-picker" class="hidden rounded-xl border border-borderSubtle bg-stoneBg p-3 space-y-2">
@@ -819,21 +819,24 @@
             </main>
 
             <!-- Bottom Tab Bar -->
-            <nav id="alba-floating-nav" class="absolute bottom-0 inset-x-0 ios-tab-blur z-30" aria-label="Navigation principale">
-                <span id="alba-nav-indicator" aria-hidden="true"></span>
+            <nav class="absolute bottom-0 inset-x-0 ios-tab-blur border-t border-borderSubtle px-2 pt-2 safe-bottom-pad z-30">
                 <div class="grid grid-cols-4 items-center">
-                    <button onclick="switchTab('apercu')" data-tab="apercu" aria-label="Aperçu" class="nav-btn active flex flex-col items-center justify-center gap-1 text-sand transition">
-                        <i data-lucide="compass" class="w-5 h-5"></i><span class="text-[10px] font-medium">Aperçu</span>
+                    <button onclick="switchTab('apercu')" data-tab="apercu" class="nav-btn active flex flex-col items-center justify-center gap-1 text-sand transition">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-medium">Aperçu</span>
                     </button>
-                    <button onclick="switchTab('inspirations')" data-tab="inspirations" aria-label="Inspirations" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-muted transition">
-                        <i data-lucide="bookmark" class="w-5 h-5"></i><span class="text-[10px] font-medium">Inspirations</span>
+                    <button onclick="switchTab('inspirations')" data-tab="inspirations" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
+                        <i data-lucide="bookmark" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-medium">Inspirations</span>
                         <span id="nav-inspo-dot" class="hidden w-1.5 h-1.5 rounded-full bg-sand absolute top-0 right-5"></span>
                     </button>
-                    <button onclick="switchTab('itineraire')" data-tab="itineraire" aria-label="Itinéraire" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
-                        <i data-lucide="calendar-days" class="w-5 h-5"></i><span class="text-[10px] font-medium">Itinéraire</span>
+                    <button onclick="switchTab('itineraire')" data-tab="itineraire" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
+                        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-medium">Itinéraire</span>
                     </button>
-                    <button onclick="switchTab('budget')" data-tab="budget" aria-label="Budget" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
-                        <i data-lucide="wallet" class="w-5 h-5"></i><span class="text-[10px] font-medium">Budget</span>
+                    <button onclick="switchTab('bagage')" data-tab="bagage" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
+                        <i data-lucide="briefcase" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-medium">Bagage</span>
                     </button>
                 </div>
             </nav>
@@ -1450,45 +1453,5 @@
         </div>
     </div>
     <script src="./assets/alba.js"></script>
-<script>
-(()=>{'use strict';
-const frame=document.getElementById('iphone-frame');if(!frame)return;
-const nav=document.getElementById('alba-floating-nav'),indicator=document.getElementById('alba-nav-indicator');
-function moveIndicator(){if(!nav||!indicator)return;const active=nav.querySelector('.nav-btn.text-sand')||nav.querySelector('.nav-btn.active');if(!active)return;const nr=nav.getBoundingClientRect(),r=active.getBoundingClientRect();indicator.style.width=Math.max(42,r.width-18)+'px';indicator.style.transform='translate3d('+(r.left-nr.left+(r.width-Math.max(42,r.width-18))/2)+'px,0,0)';}
-const baseSwitch=window.switchTab;
-if(typeof baseSwitch==='function'&&!baseSwitch.__albaGlass){const wrapped=function(name){const out=baseSwitch.apply(this,arguments);requestAnimationFrame(moveIndicator);if(name==='budget')window.__albaBudgetMotion?.();return out;};wrapped.__albaGlass=true;window.switchTab=wrapped;}
-window.addEventListener('resize',moveIndicator,{passive:true});setTimeout(moveIndicator,120);
-const budget=document.getElementById('tab-budget');
-if(budget){
- const hero=budget.querySelector('.bg-zinc-900');
- if(hero){hero.classList.add('alba-budget-hero');if(!hero.querySelector('.alba-budget-ring')){const ring=document.createElement('div');ring.className='alba-budget-ring';ring.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-track" cx="50" cy="50" r="42"></circle><circle class="ring-value" cx="50" cy="50" r="42"></circle></svg><span class="ring-caption">DÉPENSÉ</span>';hero.appendChild(ring);}}
- const stats=document.createElement('div');stats.className='alba-budget-stat-pills';stats.innerHTML='<div><span>Dépensé</span><strong id="alba-pill-spent">—</strong></div><div><span>Prévu</span><strong id="alba-pill-total">—</strong></div><div><span>Par jour</span><strong id="alba-pill-day">—</strong></div>';
- const chart=budget.querySelector('#budget-chart-container')?.closest('.bg-white');if(chart&&!budget.querySelector('.alba-budget-stat-pills'))chart.insertAdjacentElement('beforebegin',stats);
-}
-const exp=document.getElementById('exp-label')?.closest('.bg-white.rounded-2xl');
-if(exp&&!document.getElementById('alba-expense-sheet')){
- const placeholder=document.createComment('ALBA expense form position');exp.parentNode.insertBefore(placeholder,exp);
- const overlay=document.createElement('div');overlay.id='alba-expense-sheet';overlay.innerHTML='<div class="alba-sheet-backdrop"></div><section class="alba-sheet-panel" role="dialog" aria-modal="true" aria-label="Ajouter une dépense"><div class="alba-sheet-handle"></div><header><div><h2>Nouvelle dépense</h2><p>Ajoute une dépense à ton voyage</p></div><button type="button" class="alba-sheet-close" aria-label="Fermer">×</button></header><div class="alba-sheet-content"></div></section>';
- frame.appendChild(overlay);overlay.querySelector('.alba-sheet-content').appendChild(exp);
- const open=document.createElement('button');open.id='alba-expense-fab';open.type='button';open.setAttribute('aria-label','Ajouter une dépense');open.innerHTML='<i data-lucide="plus"></i>';budget.appendChild(open);
- const close=()=>{overlay.classList.remove('is-open');setTimeout(()=>{if(placeholder.parentNode)placeholder.parentNode.insertBefore(exp,placeholder.nextSibling);},260);};
- const show=()=>{overlay.querySelector('.alba-sheet-content').appendChild(exp);overlay.classList.add('is-open');window.lucide?.createIcons?.();setTimeout(()=>document.getElementById('exp-label')?.focus({preventScroll:true}),340);};
- open.addEventListener('click',show);overlay.querySelector('.alba-sheet-close').addEventListener('click',close);overlay.querySelector('.alba-sheet-backdrop').addEventListener('click',close);
- let sy=0;overlay.querySelector('.alba-sheet-panel').addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});overlay.querySelector('.alba-sheet-panel').addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-sy>90)close()},{passive:true});
- const add=exp.querySelector('button[onclick="addExpense()"]');add?.addEventListener('click',()=>setTimeout(()=>{if(!document.getElementById('exp-label')?.value.trim()&&!document.getElementById('exp-amount')?.value)close();else close();},80));
-}
-window.__albaBudgetMotion=()=>{
- const trip=typeof window.getTrip==='function'?window.getTrip():null;if(!trip)return;
- const expenses=Array.isArray(trip.expenses)?trip.expenses:[],spent=expenses.reduce((n,e)=>n+(Number(e.amountEur)||0),0),total=Number(trip.totalBudget)||0,days=Math.max(1,Number(trip.duration)||1);
- const fmt=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
- const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
- set('alba-pill-spent',fmt(spent));set('alba-pill-total',fmt(total));set('alba-pill-day',fmt(spent/days));
- const ring=budget?.querySelector('.ring-value');if(ring){const pct=total>0?Math.min(100,spent/total*100):0;ring.style.strokeDasharray='264';ring.style.strokeDashoffset=String(264*(1-pct/100));}
-};
-if(typeof window.renderBudget==='function'&&!window.renderBudget.__albaGlass){const old=window.renderBudget;const wrap=function(){const result=old.apply(this,arguments);requestAnimationFrame(()=>window.__albaBudgetMotion?.());return result;};wrap.__albaGlass=true;window.renderBudget=wrap;}
-const oldDoc=window.openDocModal;if(typeof oldDoc==='function'&&!oldDoc.__albaSafe){const safe=function(){return oldDoc.apply(this,arguments);};safe.__albaSafe=true;window.openDocModal=safe;}
-setTimeout(()=>{window.__albaBudgetMotion?.();window.lucide?.createIcons?.();},300);
-})();
-</script>
 </body>
 </html>
