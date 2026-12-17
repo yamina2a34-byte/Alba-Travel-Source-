@@ -1,5 +1,5 @@
-const CACHE_NAME = 'alba-travel-shell-v9';
-const APP_SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'alba-travel-shell-v10';
+const APP_SHELL = ['./index.html', './assets/alba.css', './assets/alba.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
