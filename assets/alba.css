@@ -1,0 +1,73 @@
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .tab-content { animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-back-anim {
+            animation: slideBack 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes slideBack {
+            from { opacity: 0.7; transform: translateX(-18px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .ios-tab-blur {
+            background-color: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+        .safe-top-pad {
+            padding-top: max(14px, env(safe-area-inset-top));
+        }
+        .safe-bottom-pad {
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+        }
+        .dragging-section {
+            opacity: 0.65;
+            transform: scale(0.98);
+            box-shadow: 0 12px 24px -6px rgba(24, 24, 27, 0.18);
+            border-color: #B77A5F !important;
+        }
+        .long-press-hint {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Thème sombre ALBA : palette douce, contraste confortable le soir. */
+        #iphone-frame.theme-dark { background:#171615; color:#f2eee8; color-scheme:dark; }
+        #iphone-frame.theme-dark .bg-white { background-color:#242321 !important; }
+        #iphone-frame.theme-dark .bg-stoneBg, #iphone-frame.theme-dark .bg-zinc-50, #iphone-frame.theme-dark .bg-zinc-100 { background-color:#302e2b !important; }
+        #iphone-frame.theme-dark .bg-brandBg, #iphone-frame.theme-dark .bg-brandBg\/60 { background-color:#30291f !important; }
+        #iphone-frame.theme-dark .text-ink { color:#f2eee8 !important; }
+        #iphone-frame.theme-dark .text-muted { color:#b8b1a7 !important; }
+        #iphone-frame.theme-dark .border-borderSubtle, #iphone-frame.theme-dark .border-zinc-200 { border-color:#49453f !important; }
+        #iphone-frame.theme-dark .border-brandBorder, #iphone-frame.theme-dark .border-brandBorder\/60 { border-color:#5b4937 !important; }
+        #iphone-frame.theme-dark .bg-sandLight { background-color:#392d27 !important; }
+        #iphone-frame.theme-dark input, #iphone-frame.theme-dark select, #iphone-frame.theme-dark textarea { background-color:#302e2b !important; color:#f2eee8 !important; border-color:#514c45 !important; }
+        #iphone-frame.theme-dark input::placeholder, #iphone-frame.theme-dark textarea::placeholder { color:#aaa197 !important; }
+        #iphone-frame.theme-dark .ios-tab-blur { background-color:rgba(35,34,32,.96) !important; }
+        #iphone-frame.theme-dark .hover\:bg-stoneBg:hover { background-color:#393632 !important; }
+        #iphone-frame.theme-dark .text-zinc-400 { color:#b8b1a7 !important; }
+        #iphone-frame.theme-dark .bg-zinc-200 { background-color:#49453f !important; }
+        #iphone-frame.theme-dark .bg-zinc-900 { background-color:#111110 !important; }
+        #iphone-frame.theme-dark .text-zinc-900 { color:#f2eee8 !important; }
+        #iphone-frame.theme-dark .bg-ink { background-color:#e8dfd2 !important; color:#242321 !important; }
+        #iphone-frame.theme-dark .bg-ink .text-white, #iphone-frame.theme-dark .bg-ink.text-white { color:#242321 !important; }
+        #iphone-frame.theme-dark .bg-emerald-50 { background-color:#20342c !important; }
+        #iphone-frame.theme-dark .text-emerald-700 { color:#9ed7b8 !important; }
+        #iphone-frame.theme-dark .bg-red-50 { background-color:#3b2624 !important; }
+        #iphone-frame.theme-dark .text-red-500 { color:#ff9a91 !important; }
+        #iphone-frame.theme-dark .bg-sandLight.text-sand { color:#e5b79e !important; }
+    
+/* ALBA iOS interaction layer */
+#iphone-frame button, #iphone-frame .nav-btn, #iphone-frame [role="button"] { -webkit-tap-highlight-color: transparent; transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s ease; }
+#iphone-frame button:active, #iphone-frame .nav-btn:active, #iphone-frame [role="button"]:active { transform: scale(.97); }
+#iphone-frame .ios-tab-blur { -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); background: rgba(255,255,255,.78); padding-bottom: max(env(safe-area-inset-bottom), 8px); }
+#iphone-frame [id$="-modal"].flex.items-end > div:last-child { border-radius: 26px 26px 0 0; transform: translateY(0); opacity: 1; transition: transform .32s cubic-bezier(.22,1,.36,1), opacity .22s ease; will-change: transform, opacity; }
+#iphone-frame [id$="-modal"]:not(.hidden) { animation: alba-sheet-backdrop .22s ease both; }
+@keyframes alba-sheet-backdrop { from { opacity: 0 } to { opacity: 1 } }
+#iphone-frame .alba-skeleton { color: transparent !important; border-radius: 8px; background: linear-gradient(90deg,#eee 25%,#f7f7f7 38%,#eee 62%); background-size: 400% 100%; animation: alba-shimmer 1.25s ease infinite; }
+@keyframes alba-shimmer { 0% { background-position: 100% 0 } 100% { background-position: 0 0 } }
+@media (prefers-reduced-motion: reduce) { #iphone-frame *, #iphone-frame *::before, #iphone-frame *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
