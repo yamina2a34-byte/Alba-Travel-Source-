@@ -1179,6 +1179,42 @@ body.alba-dark-outer { background:#090A0C!important; }
 }
 </style>
 
+
+<style id="alba-ios-refonte-shell-v1">
+/* ALBA iOS refonte — première couche visuelle, sans migration ni écriture des voyages. */
+#iphone-frame{background:var(--alba-canvas,#F6F5F2)}
+#iphone-frame #trip-workspace>div:first-child{min-height:58px;padding-left:20px;padding-right:20px;background:color-mix(in srgb,var(--alba-canvas,#F6F5F2) 86%,transparent)!important;border-bottom:1px solid var(--alba-line,rgba(30,30,30,.07))!important;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5)}
+#iphone-frame #tab-apercu{padding:22px 20px 34px!important;gap:22px!important}
+#iphone-frame #tab-apercu #trip-header-editable{align-items:center!important;margin-bottom:2px}
+#iphone-frame #tab-apercu #trip-header-editable h1{font-size:29px!important;line-height:1.08!important;letter-spacing:-.055em!important;font-weight:650!important}
+#iphone-frame #tab-apercu #trip-header-editable p{font-size:12px!important;margin-top:6px!important;color:var(--alba-muted)!important}
+#iphone-frame #tab-apercu #trip-header-editable #trip-countdown-badge{padding:6px 10px!important;border-radius:99px!important;font-size:10px!important;box-shadow:none!important;background:var(--alba-accent-soft)!important;color:var(--alba-accent)!important}
+#iphone-frame #tab-apercu #trip-header-editable #trip-countdown-badge i{color:var(--alba-accent)!important}
+#iphone-frame #tab-apercu #trip-header-editable #trip-duration-label{font-size:11px!important}
+#iphone-frame #tab-apercu #trip-header-editable [title*="Appui long"],#iphone-frame #tab-apercu #trip-header-editable .text-\\[9px\\]{display:none!important}
+#iphone-frame #tab-apercu>div.bg-white.rounded-2xl{border:1px solid var(--alba-line)!important;border-radius:22px!important;padding:17px!important;box-shadow:0 8px 26px rgba(28,35,45,.045)!important;background:var(--alba-surface)!important}
+#iphone-frame #tab-apercu #curr-input-1,#iphone-frame #tab-apercu #curr-input-2{font-size:20px!important;font-weight:650!important;letter-spacing:-.04em!important;min-height:32px!important}
+#iphone-frame #tab-apercu .grid.grid-cols-2.gap-2\\.5>div{border:1px solid var(--alba-line)!important;border-radius:21px!important;padding:16px!important;background:var(--alba-surface)!important;box-shadow:0 8px 24px rgba(28,35,45,.04)!important}
+#iphone-frame #tab-apercu #overview-weight-val,#iphone-frame #tab-apercu #overview-budget-val{font-size:23px!important;letter-spacing:-.045em!important;font-weight:700!important}
+#iphone-frame #tab-apercu #overview-sortable-sections{display:flex!important;flex-direction:column!important;gap:8px!important}
+#iphone-frame #tab-apercu .overview-draggable{border:1px solid var(--alba-line)!important;border-radius:17px!important;background:var(--alba-surface)!important;box-shadow:0 4px 16px rgba(28,35,45,.025)!important}
+#iphone-frame #tab-apercu .overview-draggable>div:first-child{padding:13px 15px!important;min-height:58px}
+#iphone-frame #tab-apercu .overview-draggable [class*=rounded-lg]{border-radius:11px!important}
+#iphone-frame #tab-apercu .overview-drag-handle,#iphone-frame #tab-apercu .overview-draggable button[title="Monter"],#iphone-frame #tab-apercu .overview-draggable button[title="Descendre"]{display:none!important}
+#iphone-frame #tab-apercu .overview-draggable [id$="-count-badge"]{font-size:10px!important;color:var(--alba-muted)!important}
+#iphone-frame #tab-apercu .overview-draggable [id$="-accordion"]{border-top:1px solid var(--alba-line)!important;padding:14px!important}
+#iphone-frame #alba-tab-bar{position:relative!important;border-top:1px solid var(--alba-line)!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+#iphone-frame #alba-tab-bar .nav-btn{min-height:51px!important;border-radius:16px!important}
+#iphone-frame #home-view>header{min-height:70px;padding-left:20px!important;padding-right:20px!important;border-bottom:1px solid var(--alba-line)!important}
+#iphone-frame #home-view>header button[aria-label*="Préférences"]{width:40px!important;height:40px!important;border-radius:14px!important}
+#iphone-frame #home-view>header button[onclick*="openCreateTripModal"]{height:40px!important;padding:0 15px!important;border-radius:14px!important}
+#iphone-frame #home-view>.px-5.pt-5{padding:22px 20px 34px!important;gap:24px!important}
+#iphone-frame #home-view .text-xl.font-bold{font-size:26px!important;letter-spacing:-.05em!important}
+#iphone-frame #home-view #cloud-sync-status{font-size:11px!important}
+#iphone-frame #home-view .text-\\[10px\\].text-muted{letter-spacing:0!important}
+@media(max-width:390px){#iphone-frame #tab-apercu{padding-left:16px!important;padding-right:16px!important}#iphone-frame #tab-apercu #trip-header-editable h1{font-size:26px!important}}
+@media(prefers-reduced-motion:reduce){#iphone-frame #tab-apercu *{scroll-behavior:auto!important}}
+</style>
 </head>
 <body class="bg-zinc-200/80 text-ink antialiased min-h-screen flex items-center justify-center p-0 sm:p-6 selection:bg-sand/20">
 
