@@ -1489,6 +1489,7 @@ function normalizeAlbaTripTitle(value) {
             });
             document.getElementById('app-viewport').scrollTop = 0;
             if (tabName === 'apercu') renderTripReadiness();
+            if (tabName === 'budget') renderBudget();
             lucide.createIcons();
         }
 
@@ -3355,8 +3356,8 @@ function normalizeAlbaTripTitle(value) {
                         </div>
                         <div class="flex items-center gap-2.5">
                             <span class="text-xs font-bold text-ink">-${Number(exp.amountEur||0).toFixed(2)} €</span>
-                            <button onclick="editExpense(${JSON.stringify(exp.id)})" class="text-muted hover:text-blue-500" aria-label="Modifier la dépense"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                            <button onclick="deleteExpense(${JSON.stringify(exp.id)})" class="text-muted hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            <button onclick='editExpense(${JSON.stringify(exp.id)})' class="text-muted hover:text-blue-500" aria-label="Modifier la dépense"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick='deleteExpense(${JSON.stringify(exp.id)})' class="text-muted hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
                 `;
