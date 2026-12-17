@@ -962,6 +962,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <style id="alba-native-product-system">
 /* ALBA · Native product system — presentation only; storage and trip logic untouched. */
 :root { color-scheme: light; }
+@media screen {
 body {
   margin:0 !important;
   padding:0 !important;
@@ -969,6 +970,7 @@ body {
   font-size:15px;
   line-height:1.45;
   color:#1d1d1f;
+}
 }
 #iphone-frame {
   --alba-bg:#F5F5F7;
@@ -1174,9 +1176,6 @@ body.alba-dark-outer { background:#090A0C!important; }
     transition-duration:.01ms!important;
     scroll-behavior:auto!important;
   }
-}
-@media print {
-  body { margin:0!important;padding:0!important;font:12px/1.5 Arial,sans-serif!important; }
 }
 </style>
 
