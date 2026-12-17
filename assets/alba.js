@@ -4248,3 +4248,31 @@ function normalizeAlbaTripTitle(value) {
  const observer=new MutationObserver(()=>{clean();refreshCounts()});observer.observe(frame,{subtree:true,childList:true,characterData:true});
 })();
 
+
+
+/* ALBA scroll chrome: Instagram-like hide-on-down / reveal-on-up */
+(function albaScrollChrome(){
+ if(window.__albaScrollChromeV1)return;window.__albaScrollChromeV1=true;
+ const frame=document.getElementById('iphone-frame');if(!frame)return;
+ const workspace=document.getElementById('trip-workspace');
+ const topbar=workspace?.firstElementChild;
+ const home=document.getElementById('home-view');
+ const homeHeader=home?.querySelector(':scope > header:first-child');
+ topbar?.classList.add('alba-trip-topbar');
+ function bind(scroller,header){
+  if(!scroller||!header||scroller.dataset.albaChromeBound)return;
+  scroller.dataset.albaChromeBound='1';let last=scroller.scrollTop,raf=false;
+  scroller.addEventListener('scroll',()=>{
+   if(raf)return;raf=true;
+   requestAnimationFrame(()=>{
+    const now=scroller.scrollTop,delta=now-last;
+    if(now<24)header.classList.remove('alba-scroll-hidden');
+    else if(delta>5)header.classList.add('alba-scroll-hidden');
+    else if(delta< -4)header.classList.remove('alba-scroll-hidden');
+    last=now;raf=false;
+   });
+  },{passive:true});
+ }
+ bind(document.getElementById('app-viewport'),topbar);
+ bind(home,homeHeader);
+})();
