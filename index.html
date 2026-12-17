@@ -272,15 +272,13 @@
 
                     <!-- Summary Stats Row -->
                     <div class="grid grid-cols-2 gap-2.5">
-                        <div onclick="switchTab('bagage')" class="bg-white rounded-2xl p-3.5 border border-borderSubtle cursor-pointer active:scale-[0.98] transition">
+                        <div onclick="switchTab('budget')" class="bg-white rounded-2xl p-3.5 border border-borderSubtle cursor-pointer active:scale-[0.98] transition">
                             <div class="flex items-center justify-between text-muted mb-1.5">
-                                <span class="text-[11px] font-medium">Bagage Total</span>
-                                <i data-lucide="luggage" class="w-3.5 h-3.5"></i>
+                                <span class="text-[11px] font-medium">Dépenses enregistrées</span>
+                                <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
                             </div>
-                            <p id="overview-weight-val" class="text-base font-bold text-ink">0 / 10 kg</p>
-                            <div class="w-full h-1.5 bg-stoneBg rounded-full mt-2 overflow-hidden">
-                                <div id="overview-weight-bar" class="h-full bg-ink rounded-full transition-all duration-300" style="width: 0%"></div>
-                            </div>
+                            <p id="overview-spent-val" class="text-base font-bold text-ink">0 € dépensés</p>
+                            <p class="text-[10px] text-muted mt-1.5">Voir le détail du budget →</p>
                         </div>
 
                         <div onclick="switchTab('budget')" class="bg-white rounded-2xl p-3.5 border border-borderSubtle cursor-pointer active:scale-[0.98] transition">
@@ -601,73 +599,8 @@
                 <!-- ====================================== -->
                 <!-- TAB 4: BAGAGE (SECTION PAR BAGAGE)     -->
                 <!-- ====================================== -->
-                <section id="tab-bagage" class="tab-content hidden px-5 pt-4 space-y-5">
-                    <header class="flex items-center justify-between">
-                        <div>
-                            <h1 class="text-2xl font-bold tracking-tight text-ink">Bagage</h1>
-                            <p class="text-xs text-muted mt-0.5">Contenu détaillé par valise/sac & poids à vide</p>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="openAddLuggageModal()" class="text-[11px] font-semibold text-white bg-ink px-2.5 py-1.5 rounded-xl active:scale-95 transition">+ Bagage</button>
-                            <button onclick="saveCurrentBagAsTemplate()" class="text-[11px] font-semibold text-sand bg-sandLight px-2.5 py-1.5 rounded-xl border border-sand/20 active:scale-95 transition">Modèle</button>
-                        </div>
-                    </header>
+                <section id="tab-bagage" class="tab-content hidden" aria-hidden="true"></section>
 
-                    <!-- Global Weight Card -->
-                    <div class="bg-white rounded-2xl p-4 border border-borderSubtle shadow-2xs space-y-3">
-                        <div class="flex items-end justify-between">
-                            <div>
-                                <span class="text-[11px] font-medium text-muted uppercase tracking-wider">Poids Total (Contenants + Articles)</span>
-                                <div class="flex items-baseline gap-1.5 mt-0.5">
-                                    <span id="bag-total-weight" class="text-2xl font-bold text-ink">0,00</span>
-                                    <span id="bag-max-label" class="text-xs text-muted">/ 10,0 kg max</span>
-                                </div>
-                            </div>
-                            <span id="bag-status-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">10,0 kg restants</span>
-                        </div>
-                        <div class="w-full h-2 bg-stoneBg rounded-full overflow-hidden">
-                            <div id="bag-progress-bar" class="h-full bg-ink rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </div>
-
-                    <!-- Add Gear Item -->
-                    <div class="bg-white rounded-2xl p-3.5 border border-borderSubtle space-y-2.5">
-                        <span class="text-xs font-semibold text-ink block">Ajouter un article dans un bagage</span>
-                        <div class="flex items-center gap-2">
-                            <input id="gear-name-input" type="text" placeholder="Article (ex: Drone, Tenues...)" class="flex-1 bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
-                            <input id="gear-weight-input" type="number" step="0.05" placeholder="kg" class="w-16 bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-2.5 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
-                            <button onclick="addGearItem()" class="w-8 h-8 rounded-xl bg-ink text-white flex items-center justify-center shrink-0 active:scale-95 transition">
-                                <i data-lucide="plus" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <select id="gear-bag-select" class="bg-stoneBg text-[11px] font-semibold text-ink rounded-lg px-2.5 py-1.5 border border-borderSubtle"></select>
-                            <select id="gear-cat-select" class="bg-stoneBg text-[11px] text-ink rounded-lg px-2.5 py-1.5 border border-borderSubtle">
-                                <option value="Tech & Drone">Tech & Drone</option>
-                                <option value="Essentiels & Papiers">Essentiels & Papiers</option>
-                                <option value="Tenues & Soins">Tenues & Soins</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- UNE SECTION PAR BAGAGE POUR VOIR CE QUE CHAQUE BAGAGE CONTIENT -->
-                    <div id="gear-by-bag-container" class="space-y-4"></div>
-
-                    <!-- ESPACE BAS BAGAGES : NOTES & CHECK-LIST -->
-                    <div class="bg-white rounded-2xl p-4 border border-borderSubtle space-y-3 mt-4">
-                        <span class="text-xs font-bold text-ink flex items-center gap-1.5">
-                            <i data-lucide="list-todo" class="w-3.5 h-3.5 text-sand"></i> Notes & Check-list Bagages
-                        </span>
-                        <textarea id="bagage-extra-notes" rows="2" oninput="saveTabExtraNote('bagageNotes', this.value)" placeholder="Règles compagnie aérienne, dimensions cabine, batteries LiPo..." class="w-full bg-stoneBg text-xs text-ink rounded-xl p-2.5 border border-borderSubtle focus:outline-none focus:border-sand"></textarea>
-                        <div id="bagage-checklist-items" class="space-y-1.5"></div>
-                        <div class="flex gap-1.5">
-                            <input id="new-bagage-check-input" type="text" placeholder="Ajouter une vérification bagage..." class="flex-1 bg-stoneBg text-xs text-ink rounded-xl px-3 py-1.5 border border-borderSubtle focus:outline-none">
-                            <button onclick="addTabChecklistItem('bagage')" class="px-3 py-1.5 rounded-xl bg-ink text-white text-xs font-semibold">+</button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ====================================== -->
                 <!-- TAB 5: BUDGET (AVEC CB / ESPÈCES)      -->
                 <!-- ====================================== -->
                 <section id="tab-budget" class="tab-content hidden px-5 pt-4 space-y-5">
@@ -698,6 +631,12 @@
                             <span>Dépensé total : <strong id="budget-spent" class="text-white">0,00 €</strong></span>
                             <span id="budget-per-day">~180 € / jour</span>
                         </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2" id="budget-kpi-row">
+                        <div class="alba-glass-kpi"><span>Dépensé</span><strong id="budget-kpi-spent">0 €</strong></div>
+                        <div class="alba-glass-kpi"><span>Prévu</span><strong id="budget-kpi-planned">0 €</strong></div>
+                        <div class="alba-glass-kpi"><span>Moyenne / jour</span><strong id="budget-kpi-average">0 €</strong></div>
                     </div>
 
                     <!-- Split Balance Card -->
@@ -834,9 +773,9 @@
                         <i data-lucide="calendar-days" class="w-5 h-5"></i>
                         <span class="text-[10px] font-medium">Itinéraire</span>
                     </button>
-                    <button onclick="switchTab('bagage')" data-tab="bagage" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
-                        <i data-lucide="briefcase" class="w-5 h-5"></i>
-                        <span class="text-[10px] font-medium">Bagage</span>
+                    <button onclick="switchTab('budget')" data-tab="budget" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-ink transition">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-medium">Budget</span>
                     </button>
                 </div>
             </nav>
