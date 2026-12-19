@@ -133,7 +133,7 @@
 #iphone-frame #tab-apercu{padding:18px 18px 30px!important;gap:15px!important}
 #iphone-frame #trip-header-editable{align-items:center!important;padding:2px 1px 3px}
 #iphone-frame #trip-header-editable .text-\[9px\].text-muted{display:none!important}
-#iphone-frame #tab-apercu>.alba-ios-hidden{display:none!important}
+
 #iphone-frame .alba-ios-converter{padding:10px 12px!important;border:1px solid var(--alba-ios-line)!important;border-radius:17px!important;box-shadow:none!important}
 #iphone-frame .alba-ios-converter>div:first-child{margin-bottom:7px!important}
 #iphone-frame .alba-ios-converter .grid{gap:7px!important}
@@ -151,7 +151,7 @@
 #iphone-frame .alba-ios-row-title{flex:1;font-size:12px;font-weight:600}
 #iphone-frame .alba-ios-row-count{font-size:10px;color:#8a8a90}
 #iphone-frame .alba-ios-row-chevron{font-size:20px;color:#a1a1aa;line-height:1}
-#iphone-frame .overview-draggable.alba-ios-collapsed{display:none!important}
+
 #iphone-frame .overview-draggable.alba-ios-expanded{display:block!important;margin-top:8px}
 #iphone-frame #alba-ios-tools{position:absolute;z-index:60;top:calc(env(safe-area-inset-top) + 58px);right:13px;width:224px;padding:7px;border:1px solid var(--alba-ios-line);border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 14px 38px rgba(0,0,0,.16);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 #iphone-frame #alba-ios-tools[hidden]{display:none!important}
@@ -163,8 +163,8 @@
 #iphone-frame [id$="-modal"].flex.items-end>div:first-child{border-radius:24px 24px 0 0!important;max-height:92dvh!important;padding-bottom:max(26px,env(safe-area-inset-bottom))!important;animation:albaIOSSheet .28s cubic-bezier(.2,.8,.2,1) both}
 #iphone-frame [id$="-modal"].flex.items-end>div:first-child>div:first-child.w-10.h-1{width:36px!important;height:4px!important;background:#a1a1aa!important;opacity:.55;margin:0 auto 14px!important}
 @keyframes albaIOSSheet{from{transform:translateY(28px);opacity:.8}to{transform:translateY(0);opacity:1}}
-#iphone-frame .alba-ios-silent-copy{display:none!important}
-#iphone-frame .alba-ios-secondary{display:none!important}
+
+
 
 
 
