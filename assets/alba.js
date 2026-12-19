@@ -2019,6 +2019,7 @@ function normalizeAlbaTripTitle(value) {
             const url = document.getElementById('inspo-url-input').value.trim();
             const title = document.getElementById('inspo-title-input').value.trim();
             const address = document.getElementById('inspo-address-input').value.trim();
+            const city = document.getElementById('inspo-city-input')?.value.trim() || '';
             const phone = document.getElementById('inspo-phone-input').value.trim();
             const whatsapp = document.getElementById('inspo-whatsapp-input').value.trim();
             const website = document.getElementById('inspo-website-input').value.trim();
@@ -2035,7 +2036,7 @@ function normalizeAlbaTripTitle(value) {
             trip.inspirations.unshift({
                 id: Date.now(), url, platform: detectPlatform(url),
                 title: title || `${category} repéré`,
-                address, category, phone, whatsapp, website, price, hours, duration, notes: '',
+                address, city, category, phone, whatsapp, website, price, hours, duration, notes: '',
                 booked: inspoBookedFlag,
                 status: 'unorganized', assignedDay: null,
                 image: pendingPhotoDataUrl
@@ -2044,6 +2045,7 @@ function normalizeAlbaTripTitle(value) {
             document.getElementById('inspo-url-input').value = '';
             document.getElementById('inspo-title-input').value = '';
             document.getElementById('inspo-address-input').value = '';
+            if (document.getElementById('inspo-city-input')) document.getElementById('inspo-city-input').value = '';
             ['inspo-phone-input','inspo-whatsapp-input','inspo-website-input','inspo-price-input','inspo-hours-input','inspo-duration-input'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('photo-upload-label').textContent = 'Joindre Photo, Billet ou QR Code';
             pendingPhotoDataUrl = null;
@@ -2105,6 +2107,7 @@ function normalizeAlbaTripTitle(value) {
             document.getElementById('edit-inspo-title').value = item.title || '';
             document.getElementById('edit-inspo-url').value = item.url || '';
             document.getElementById('edit-inspo-address').value = item.address || '';
+            if (document.getElementById('edit-inspo-city')) document.getElementById('edit-inspo-city').value = item.city || '';
             document.getElementById('edit-inspo-phone').value = item.phone || '';
             document.getElementById('edit-inspo-whatsapp').value = item.whatsapp || '';
             document.getElementById('edit-inspo-website').value = item.website || '';
@@ -2125,6 +2128,7 @@ function normalizeAlbaTripTitle(value) {
             item.url = document.getElementById('edit-inspo-url').value.trim();
             item.platform = detectPlatform(item.url);
             item.address = document.getElementById('edit-inspo-address').value.trim();
+            item.city = document.getElementById('edit-inspo-city')?.value.trim() || '';
             item.phone = document.getElementById('edit-inspo-phone').value.trim();
             item.whatsapp = document.getElementById('edit-inspo-whatsapp').value.trim();
             item.website = document.getElementById('edit-inspo-website').value.trim();
@@ -2247,6 +2251,15 @@ function normalizeAlbaTripTitle(value) {
                 </div>
             `).join('');
 
+            const cityNames = [...new Set([...(trip.inspirationCities || []), ...(trip.inspirations || []).map(i => i.city || '').filter(Boolean)].map(v => String(v).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+            const cityList = document.getElementById('inspo-cities-list');
+            if (cityList) cityList.innerHTML = cityNames.length ? cityNames.map(city => {
+                const count = (trip.inspirations || []).filter(i => String(i.city || '').toLocaleLowerCase() === city.toLocaleLowerCase()).length;
+                return '<button type="button" onclick="filterInspirationsByCity('+JSON.stringify(city).replace(/"/g,'&quot;')+')" class="rounded-full px-3 py-2 text-[10px] font-semibold bg-white/70 border border-white/80 text-ink shadow-sm backdrop-blur-xl">'+city+' <span class="text-muted">· '+count+'</span></button>';
+            }).join('') : '<p class="text-[10px] text-muted">Ajoute une ville pour commencer à organiser tes idées.</p>';
+            const citySection = document.getElementById('inspo-cities-section');
+            if (citySection) citySection.classList.remove('hidden');
+
             // Bind long-press on each inspiration card
             container.querySelectorAll('.inspo-card-item').forEach(card => {
                 const id = parseInt(card.dataset.inspoId);
@@ -2254,6 +2267,26 @@ function normalizeAlbaTripTitle(value) {
             });
 
             lucide.createIcons();
+        }
+
+        function addInspirationCity() {
+            const trip = getTrip();
+            const input = document.getElementById('inspo-new-city');
+            const city = (input?.value || '').trim();
+            if (!city) return showToast('Saisis le nom d’une ville');
+            trip.inspirationCities = Array.isArray(trip.inspirationCities) ? trip.inspirationCities : [];
+            if (!trip.inspirationCities.some(v => String(v).toLocaleLowerCase() === city.toLocaleLowerCase())) trip.inspirationCities.push(city);
+            if (input) input.value = '';
+            saveState(); renderInspirations(); showToast('Ville ajoutée');
+        }
+        function filterInspirationsByCity(city) {
+            const trip = getTrip();
+            const list = (trip.inspirations || []).filter(i => String(i.city || '').toLocaleLowerCase() === String(city).toLocaleLowerCase());
+            if (!list.length) { showToast('Aucune inspiration associée à cette ville pour le moment'); return; }
+            const container = document.getElementById('inspirations-list');
+            container.innerHTML = list.map(item => '<div class="bg-white/75 backdrop-blur-2xl border border-white/80 rounded-2xl p-3"><p class="text-xs font-semibold text-ink">'+String(item.title || 'Inspiration').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><p class="text-[10px] text-muted mt-1">'+String(item.category || '')+' · '+String(item.city || '')+'</p></div>').join('');
+            container.scrollIntoView({behavior:'smooth',block:'start'});
+            showToast('Inspirations : '+city);
         }
 
         function deleteInspiration(id) {
@@ -4221,7 +4254,7 @@ function normalizeAlbaTripTitle(value) {
   wrapped.__albaIOSv3=true;window.renderBudget=wrapped;
  }
  // Navigation compacte : icônes seules, noms conservés pour VoiceOver.
- frame.querySelectorAll('nav .nav-btn').forEach((btn,i)=>{const labels=['Aperçu','Inspirations','Itinéraire','Bagage'];btn.setAttribute('aria-label',labels[i]||'Navigation');btn.querySelectorAll(':scope > span:not(#nav-inspo-dot)').forEach(el=>el.setAttribute('aria-hidden','true'));});
+ frame.querySelectorAll('nav .nav-btn').forEach((btn,i)=>{const labels=['Aperçu','Inspirations','Itinéraire','Budget'];btn.setAttribute('aria-label',labels[i]||'Navigation');btn.querySelectorAll(':scope > span:not(#nav-inspo-dot)').forEach(el=>el.setAttribute('aria-hidden','true'));});
  // Les sections vides restent accessibles via le bouton +.
  // Transition de la liste vers l'espace voyage.
  const originalOpen=window.openTrip;
