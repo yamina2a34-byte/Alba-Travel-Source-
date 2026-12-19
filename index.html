@@ -440,9 +440,10 @@
 
                         <div class="grid grid-cols-2 gap-2">
                             <input id="inspo-title-input" type="text" placeholder="Nom du lieu ou spot" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
-                            <input id="inspo-address-input" type="text" placeholder="Adresse / Ville" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
+                            <input id="inspo-address-input" type="text" placeholder="Adresse complète" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                         </div>
                         <div class="grid grid-cols-2 gap-2">
+                            <input id="inspo-city-input" type="text" placeholder="Ville (ex. Alger)" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                             <input id="inspo-phone-input" type="tel" inputmode="tel" placeholder="Téléphone" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                             <input id="inspo-whatsapp-input" type="tel" inputmode="tel" placeholder="WhatsApp (indicatif pays)" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                         </div>
@@ -498,6 +499,11 @@
                     <div id="inspo-cat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
 
                     <div id="inspirations-list" class="space-y-2.5"></div>
+                    <section id="inspo-cities-section" class="pt-4 space-y-3">
+                        <div class="flex items-center justify-between"><div><h2 class="text-sm font-bold text-ink">Villes du voyage</h2><p class="text-[10px] text-muted">Retrouve tes inspirations par ville</p></div><i data-lucide="map-pin" class="w-4 h-4 text-sand"></i></div>
+                        <div class="flex gap-2"><input id="inspo-new-city" type="text" placeholder="Ajouter une ville…" class="min-w-0 flex-1 bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle"><button type="button" onclick="addInspirationCity()" class="rounded-xl bg-ink text-white text-xs font-semibold px-4">Ajouter</button></div>
+                        <div id="inspo-cities-list" class="flex flex-wrap gap-2"></div>
+                    </section>
                 </section>
 
                 <!-- ====================================== -->
@@ -920,6 +926,7 @@
                 </div>
                 <input id="edit-inspo-title" type="text" placeholder="Nom du lieu" class="w-full bg-stoneBg text-xs font-semibold text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <input id="edit-inspo-url" type="url" placeholder="Lien TikTok, Instagram, Booking..." class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
+                <input id="edit-inspo-city" type="text" placeholder="Ville" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <input id="edit-inspo-address" type="text" placeholder="Adresse" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <div class="grid grid-cols-2 gap-2">
                     <input id="edit-inspo-phone" type="tel" inputmode="tel" placeholder="Téléphone" class="bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
