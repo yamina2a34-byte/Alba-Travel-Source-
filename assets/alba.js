@@ -4176,9 +4176,9 @@ function normalizeAlbaTripTitle(value) {
  const readiness=$('trip-readiness-card');
  const departure=overview.querySelector('button[onclick="openDepartureMode()"]');
  const tripUtility=readiness?.nextElementSibling;
- if(readiness)readiness.classList.add('alba-ios-secondary');
- if(departure)departure.classList.add('alba-ios-secondary');
- if(tripUtility&&tripUtility.querySelector('button[onclick*="openAiPlannerModal"]'))tripUtility.classList.add('alba-ios-secondary');
+
+
+
  const modules=$('overview-sortable-sections');
  const rows=document.createElement('div');rows.className='alba-ios-list';rows.id='alba-ios-overview-list';
  const specs=[
@@ -4191,7 +4191,7 @@ function normalizeAlbaTripTitle(value) {
  ];
  rows.innerHTML=specs.map(x=>'<button type="button" class="alba-ios-row" data-alba-action="'+x.id+'"><span class="alba-ios-row-icon"><i data-lucide="'+x.icon+'" class="w-4 h-4"></i></span><span class="alba-ios-row-title">'+x.label+'</span><span class="alba-ios-row-count" data-count="'+(x.count||'')+'"></span><span class="alba-ios-row-chevron">›</span></button>').join('')+'<button type="button" class="alba-ios-add-row" data-alba-add><span class="alba-ios-add-icon">+</span><span>Ajouter un élément</span></button>';
  const heading=Array.from(overview.querySelectorAll('span')).find(el=>(el.textContent||'').trim()==='Modules logistiques');
- if(heading)heading.parentElement.classList.add('alba-ios-hidden');
+
  if(modules){
   modules.querySelectorAll('.overview-draggable').forEach(el=>el.classList.add('alba-ios-collapsed'));
   if(!overview.querySelector('#alba-ios-overview-list'))modules.parentNode.insertBefore(rows,modules);
@@ -4199,7 +4199,7 @@ function normalizeAlbaTripTitle(value) {
  const reservations=Array.from(overview.children).find(el=>el.querySelector('#reservations-list'));
  const wallet=Array.from(overview.children).find(el=>(el.textContent||'').includes('Portefeuille QR & Justificatifs'));
  const notes=$('overview-practical-notes')?.closest('.bg-white');
- [reservations,wallet,notes].forEach(el=>{if(el)el.classList.add('alba-ios-hidden')});
+
  function refreshCounts(){
   const trip=typeof getTrip==='function'?getTrip():null;
   specs.forEach(x=>{
