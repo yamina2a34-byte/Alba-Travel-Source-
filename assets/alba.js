@@ -2191,6 +2191,7 @@ function normalizeAlbaTripTitle(value) {
 
             const filtered = trip.inspirations.filter(i => {
                 if (activeCategoryPill !== 'ALL' && i.category !== activeCategoryPill) return false;
+                if (window.albaInspoCityFilter && String(i.city || '').toLocaleLowerCase() !== String(window.albaInspoCityFilter).toLocaleLowerCase()) return false;
                 if (inspoFilter === 'unorganized') return i.status === 'unorganized';
                 if (inspoFilter === 'booked') return i.booked || i.image;
                 if (inspoFilter === 'planned') return i.status === 'planned';
@@ -2259,6 +2260,8 @@ function normalizeAlbaTripTitle(value) {
             }).join('') : '<p class="text-[10px] text-muted">Ajoute une ville pour commencer à organiser tes idées.</p>';
             const citySection = document.getElementById('inspo-cities-section');
             if (citySection) citySection.classList.remove('hidden');
+            const cityFilterLabel = document.getElementById('inspo-city-filter-label');
+            if (cityFilterLabel) cityFilterLabel.textContent = window.albaInspoCityFilter ? 'Filtre : '+window.albaInspoCityFilter : 'Toutes les villes';
 
             // Bind long-press on each inspiration card
             container.querySelectorAll('.inspo-card-item').forEach(card => {
@@ -2280,13 +2283,11 @@ function normalizeAlbaTripTitle(value) {
             saveState(); renderInspirations(); showToast('Ville ajoutée');
         }
         function filterInspirationsByCity(city) {
-            const trip = getTrip();
-            const list = (trip.inspirations || []).filter(i => String(i.city || '').toLocaleLowerCase() === String(city).toLocaleLowerCase());
-            if (!list.length) { showToast('Aucune inspiration associée à cette ville pour le moment'); return; }
+            window.albaInspoCityFilter = window.albaInspoCityFilter === city ? '' : city;
+            renderInspirations();
             const container = document.getElementById('inspirations-list');
-            container.innerHTML = list.map(item => '<div class="bg-white/75 backdrop-blur-2xl border border-white/80 rounded-2xl p-3"><p class="text-xs font-semibold text-ink">'+String(item.title || 'Inspiration').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><p class="text-[10px] text-muted mt-1">'+String(item.category || '')+' · '+String(item.city || '')+'</p></div>').join('');
-            container.scrollIntoView({behavior:'smooth',block:'start'});
-            showToast('Inspirations : '+city);
+            if (container) container.scrollIntoView({behavior:'smooth',block:'start'});
+            showToast(window.albaInspoCityFilter ? 'Filtre : '+city : 'Toutes les villes');
         }
 
         function deleteInspiration(id) {
