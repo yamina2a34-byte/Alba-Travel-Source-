@@ -2198,6 +2198,16 @@ function normalizeAlbaTripTitle(value) {
                 return true;
             });
 
+                        const cityNames = [...new Set([...(trip.inspirationCities || []), ...(trip.inspirations || []).map(i => i.city || '').filter(Boolean)].map(v => String(v).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+            const cityList = document.getElementById('inspo-cities-list');
+            if (cityList) cityList.innerHTML = cityNames.length ? cityNames.map(city => {
+                const count = (trip.inspirations || []).filter(i => String(i.city || '').toLocaleLowerCase() === city.toLocaleLowerCase()).length;
+                return '<button type="button" onclick="filterInspirationsByCity('+JSON.stringify(city).replace(/"/g,'&quot;')+')" class="rounded-full px-3 py-2 text-[10px] font-semibold bg-white/70 border border-white/80 text-ink shadow-sm backdrop-blur-xl">'+city+' <span class="text-muted">· '+count+'</span></button>';
+            }).join('') : '<p class="text-[10px] text-muted">Ajoute une ville pour commencer à organiser tes idées.</p>';
+            const citySection = document.getElementById('inspo-cities-section');
+            if (citySection) citySection.classList.remove('hidden');
+            const cityFilterLabel = document.getElementById('inspo-city-filter-label');
+            if (cityFilterLabel) cityFilterLabel.textContent = window.albaInspoCityFilter ? 'Filtre : '+window.albaInspoCityFilter : 'Toutes les villes';
             const container = document.getElementById('inspirations-list');
             if (!filtered.length) {
                 container.innerHTML = `<div class="text-center py-9 px-5 bg-white rounded-2xl border border-borderSubtle"><div class="mx-auto mb-3 grid place-items-center w-12 h-12 rounded-2xl bg-brandBg text-sand"><i data-lucide="sparkles" class="w-6 h-6"></i></div><p class="text-sm font-semibold text-ink">Ton carnet est encore libre</p><p class="text-xs text-muted mt-1">Ajoute une adresse, une activité ou une envie pour commencer.</p></div>`;
@@ -2251,17 +2261,6 @@ function normalizeAlbaTripTitle(value) {
                     </div>
                 </div>
             `).join('');
-
-            const cityNames = [...new Set([...(trip.inspirationCities || []), ...(trip.inspirations || []).map(i => i.city || '').filter(Boolean)].map(v => String(v).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
-            const cityList = document.getElementById('inspo-cities-list');
-            if (cityList) cityList.innerHTML = cityNames.length ? cityNames.map(city => {
-                const count = (trip.inspirations || []).filter(i => String(i.city || '').toLocaleLowerCase() === city.toLocaleLowerCase()).length;
-                return '<button type="button" onclick="filterInspirationsByCity('+JSON.stringify(city).replace(/"/g,'&quot;')+')" class="rounded-full px-3 py-2 text-[10px] font-semibold bg-white/70 border border-white/80 text-ink shadow-sm backdrop-blur-xl">'+city+' <span class="text-muted">· '+count+'</span></button>';
-            }).join('') : '<p class="text-[10px] text-muted">Ajoute une ville pour commencer à organiser tes idées.</p>';
-            const citySection = document.getElementById('inspo-cities-section');
-            if (citySection) citySection.classList.remove('hidden');
-            const cityFilterLabel = document.getElementById('inspo-city-filter-label');
-            if (cityFilterLabel) cityFilterLabel.textContent = window.albaInspoCityFilter ? 'Filtre : '+window.albaInspoCityFilter : 'Toutes les villes';
 
             // Bind long-press on each inspiration card
             container.querySelectorAll('.inspo-card-item').forEach(card => {
