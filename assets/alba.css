@@ -386,3 +386,52 @@
 #iphone-frame.theme-dark input,#iphone-frame.theme-dark select,#iphone-frame.theme-dark textarea{background:rgba(16,25,40,.8)!important;border-color:rgba(180,205,240,.14)!important;color:#f3f7ff!important}
 #iphone-frame.theme-dark .ios-tab-blur{background:rgba(12,19,31,.72)!important;border-color:rgba(190,210,240,.16)!important}
 @media(prefers-reduced-motion:reduce){#iphone-frame .tab-content:not(.hidden),#iphone-frame .inspo-card-item{animation:none!important;transition:none!important}}
+
+
+/* ALBA brand lockup — restore the original editorial wordmark without changing the mark. */
+#iphone-frame .font-alba,
+#iphone-frame .font-alba *,
+#alba-launch-screen .alba-launch-mark{
+  font-family:"Bodoni Moda","Didot","Playfair Display",Georgia,serif!important;
+  font-optical-sizing:auto;
+}
+#iphone-frame #home-view>header:first-child .font-alba{
+  font-size:23px!important;font-weight:400!important;letter-spacing:.055em!important;
+}
+#iphone-frame #home-view>header:first-child .font-alba+span{
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif!important;
+  font-size:8px!important;font-weight:500!important;letter-spacing:.28em!important;
+}
+#alba-launch-screen .alba-launch-mark{font-size:30px;letter-spacing:.2em;font-weight:400}
+
+/* Budget cockpit: clear figures, payment channels and fast search. */
+#iphone-frame .alba-budget-mini{
+  min-width:0;padding:12px 10px;border-radius:17px;
+  background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(235,243,252,.56));
+  border:1px solid rgba(255,255,255,.88);
+  box-shadow:0 12px 30px rgba(24,45,75,.06),inset 0 1px 0 rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);
+}
+#iphone-frame .alba-budget-mini span{display:block;font-size:9px;font-weight:600;color:#78869a;white-space:nowrap}
+#iphone-frame .alba-budget-mini strong{display:block;margin-top:5px;font-size:14px;letter-spacing:-.025em;color:#182438;white-space:nowrap}
+#iphone-frame .alba-budget-mini small{display:block;margin-top:2px;font-size:9px;color:#9aa6b8}
+#iphone-frame #budget-search{min-height:42px}
+#iphone-frame #expenses-list>div{transition:transform .2s ease,box-shadow .2s ease}
+#iphone-frame #expenses-list>div:active{transform:scale(.99)}
+#iphone-frame.theme-dark .alba-budget-mini{background:linear-gradient(145deg,rgba(29,42,62,.78),rgba(15,24,39,.72));border-color:rgba(190,213,245,.15)}
+#iphone-frame.theme-dark .alba-budget-mini span,#iphone-frame.theme-dark .alba-budget-mini small{color:#a9b8ce}
+#iphone-frame.theme-dark .alba-budget-mini strong{color:#f1f6ff}
+
+/* Keep motion fluid on iPhone: animate composited properties only. */
+#iphone-frame .tab-content:not(.hidden){animation:alba-glass-in-lite .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes alba-glass-in-lite{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+#iphone-frame .tab-content:not(.hidden)>header,
+#iphone-frame .tab-content:not(.hidden)>div{filter:none!important}
+#iphone-frame button,#iphone-frame input,#iphone-frame select,#iphone-frame textarea{touch-action:manipulation}
+#iphone-frame .bg-white.rounded-2xl,#iphone-frame .bg-white.rounded-xl{
+  -webkit-backdrop-filter:blur(22px) saturate(1.65);
+  backdrop-filter:blur(22px) saturate(1.65);
+}
+@media(prefers-reduced-motion:reduce){
+ #iphone-frame .tab-content:not(.hidden){animation:none!important}
+}
