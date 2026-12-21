@@ -3219,17 +3219,19 @@ function normalizeAlbaTripTitle(value) {
             const method = document.getElementById('exp-payment-method').value;
             const day = document.getElementById('exp-day-select').value;
             const paidBy = document.getElementById('exp-paid-by').value;
+            const note = document.getElementById('exp-note')?.value.trim() || '';
 
-            if (!label || isNaN(raw) || raw <= 0) return;
+            if (!label || isNaN(raw) || raw <= 0) { showToast('Ajoute un libellé et un montant valide'); return; }
             const amountEur = expCurrency === 'EUR' ? raw : raw / trip.rate;
 
             const people = getTripPeople(trip);
             const splitWith = people.length > 1 ? [...(selectedExpenseParticipants || people)] : ['Moi'];
             if (!splitWith.length) { showToast('Sélectionne au moins une personne'); return; }
-            trip.expenses.unshift({ id: Date.now(), label, amountEur, category, method, day, paidBy, splitWith, createdAt: Date.now() });
+            trip.expenses.unshift({ id: Date.now(), label, amountEur, category, method, day, paidBy, note, splitWith, createdAt: Date.now() });
             selectedExpenseParticipants = [...people];
             document.getElementById('exp-label').value = '';
             document.getElementById('exp-amount').value = '';
+            if(document.getElementById('exp-note')) document.getElementById('exp-note').value = '';
             saveState();
             renderBudget();
             showToast('Dépense ajoutée');
@@ -3239,20 +3241,59 @@ function normalizeAlbaTripTitle(value) {
             const trip = getTrip();
             const expense = (trip.expenses || []).find(e => String(e.id) === String(id));
             if (!expense) return;
-            const nextLabel = window.prompt('Modifier le libellé', expense.label || '');
-            if (nextLabel === null) return;
-            const nextAmount = window.prompt('Modifier le montant en euros', String(Number(expense.amountEur || 0).toFixed(2)));
-            if (nextAmount === null) return;
-            const amount = Number(String(nextAmount).replace(',', '.'));
-            if (!nextLabel.trim() || !Number.isFinite(amount) || amount <= 0) { showToast('Vérifie le libellé et le montant'); return; }
-            expense.label = nextLabel.trim();
+            window.albaEditingExpenseId = expense.id;
+            document.getElementById('edit-exp-label').value = expense.label || '';
+            document.getElementById('edit-exp-amount').value = Number(expense.amountEur || 0).toFixed(2);
+            document.getElementById('edit-exp-note').value = expense.note || '';
+            document.getElementById('edit-exp-method').value = expense.method || 'CB';
+            document.getElementById('edit-exp-category').innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+            document.getElementById('edit-exp-category').value = expense.category || 'Autre';
+            document.getElementById('edit-exp-day').innerHTML = Object.keys(trip.daysMeta || {}).map(d => `<option value="Jour ${d}">Jour ${d}</option>`).join('');
+            document.getElementById('edit-exp-day').value = expense.day || 'Jour 1';
+            const people = getTripPeople(trip);
+            document.getElementById('edit-exp-paid-by').innerHTML = people.map(p => `<option value="${p}">${p}</option>`).join('');
+            document.getElementById('edit-exp-paid-by').value = people.includes(expense.paidBy) ? expense.paidBy : 'Moi';
+            document.getElementById('expense-edit-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function saveExpenseEdit() {
+            const trip = getTrip();
+            const expense = (trip.expenses || []).find(e => String(e.id) === String(window.albaEditingExpenseId));
+            if (!expense) return;
+            const label = document.getElementById('edit-exp-label').value.trim();
+            const amount = Number(String(document.getElementById('edit-exp-amount').value).replace(',', '.'));
+            if (!label || !Number.isFinite(amount) || amount <= 0) { showToast('Vérifie le libellé et le montant'); return; }
+            expense.label = label;
             expense.amountEur = amount;
-            saveState(); renderBudget(); showToast('Dépense modifiée');
+            expense.category = document.getElementById('edit-exp-category').value;
+            expense.day = document.getElementById('edit-exp-day').value;
+            expense.method = document.getElementById('edit-exp-method').value;
+            expense.paidBy = document.getElementById('edit-exp-paid-by').value;
+            expense.note = document.getElementById('edit-exp-note').value.trim();
+            saveState();
+            closeModal('expense-edit-modal');
+            renderBudget();
+            showToast('Dépense mise à jour');
+        }
+
+        function exportBudgetCsv() {
+            const trip = getTrip();
+            if (!trip) return;
+            const rows = [['Libellé','Montant EUR','Catégorie','Journée','Payé par','Paiement','Note']];
+            (trip.expenses || []).forEach(e => rows.push([e.label,Number(e.amountEur||0).toFixed(2),e.category,e.day||'Jour 1',e.paidBy,e.method||'CB',e.note||'']));
+            const csv = '\uFEFF' + rows.map(row => row.map(value => '"' + String(value ?? '').replace(/"/g,'""') + '"').join(';')).join('\r\n');
+            const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url; link.download = `ALBA-Budget-${(trip.title||'Voyage').replace(/[^a-z0-9_-]+/gi,'-')}.csv`;
+            document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+            showToast('Export du budget prêt');
         }
 
         function deleteExpense(id) {
             const trip = getTrip();
-            trip.expenses = trip.expenses.filter(e => e.id !== id);
+            trip.expenses = trip.expenses.filter(e => String(e.id) !== String(id));
             saveState();
             renderBudget();
         }
@@ -3275,8 +3316,14 @@ function normalizeAlbaTripTitle(value) {
             const plannedKpi = document.getElementById('budget-kpi-planned');
             const averageKpi = document.getElementById('budget-kpi-average');
             if (spentKpi) spentKpi.textContent = spent.toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' €';
-            if (plannedKpi) plannedKpi.textContent = Math.max(0,rem).toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' €';
+            if (plannedKpi) plannedKpi.textContent = Number(trip.totalBudget || 0).toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' €';
             if (averageKpi) averageKpi.textContent = (spent / Math.max(1, Number(trip.duration)||1)).toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' €';
+            const cardTotal = trip.expenses.filter(e => (e.method || 'CB') === 'CB').reduce((s,e)=>s+Number(e.amountEur||0),0);
+            const cashTotal = trip.expenses.filter(e => e.method === 'Espèces').reduce((s,e)=>s+Number(e.amountEur||0),0);
+            const cardEl=document.getElementById('budget-card-total'), cashEl=document.getElementById('budget-cash-total'), countEl=document.getElementById('budget-expense-count');
+            if(cardEl) cardEl.textContent=cardTotal.toLocaleString('fr-FR',{maximumFractionDigits:0})+' €';
+            if(cashEl) cashEl.textContent=cashTotal.toLocaleString('fr-FR',{maximumFractionDigits:0})+' €';
+            if(countEl) countEl.textContent=String(trip.expenses.length);
             const overviewSpent = document.getElementById('overview-spent-val');
             if (overviewSpent) overviewSpent.textContent = spent.toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' € dépensés';
 
@@ -3367,6 +3414,8 @@ function normalizeAlbaTripTitle(value) {
             if (expenseCategoryFilter) {
                 list = list.filter(e => e.category === expenseCategoryFilter || (e.day || 'Jour 1') === expenseCategoryFilter);
             }
+            const searchTerm = (document.getElementById('budget-search')?.value || '').trim().toLocaleLowerCase('fr-FR');
+            if (searchTerm) list = list.filter(e => [e.label,e.category,e.day,e.paidBy,e.method,e.note].some(v => String(v || '').toLocaleLowerCase('fr-FR').includes(searchTerm)));
 
             const sortMode = document.getElementById('exp-sort-select').value;
             if (sortMode === 'price_desc') list.sort((a, b) => b.amountEur - a.amountEur);
@@ -3385,6 +3434,7 @@ function normalizeAlbaTripTitle(value) {
                                 <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-stoneBg border border-borderSubtle text-ink">${methodBadge}</span>
                             </div>
                             <p class="text-[10px] text-muted mt-0.5">${exp.category} • ${exp.day || 'Jour 1'} • Payé par ${exp.paidBy}</p>
+                            ${exp.note ? `<p class="text-[10px] text-muted mt-1">${exp.note}</p>` : ''}
                             <p class="text-[9px] text-muted">Partagé avec : ${(exp.splitWith || getTripPeople(trip)).join(', ')}</p>
                         </div>
                         <div class="flex items-center gap-2.5">
