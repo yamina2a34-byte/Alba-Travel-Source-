@@ -14,7 +14,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Bodoni+Moda:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -708,8 +708,14 @@
 
                     <div class="grid grid-cols-3 gap-2" id="budget-kpi-row">
                         <div class="alba-glass-kpi"><span>Dépensé</span><strong id="budget-kpi-spent">0 €</strong></div>
-                        <div class="alba-glass-kpi"><span>Prévu</span><strong id="budget-kpi-planned">0 €</strong></div>
+                        <div class="alba-glass-kpi"><span>Budget total</span><strong id="budget-kpi-planned">0 €</strong></div>
                         <div class="alba-glass-kpi"><span>Moyenne / jour</span><strong id="budget-kpi-average">0 €</strong></div>
+                    </div>
+
+                    <div id="budget-method-summary" class="grid grid-cols-3 gap-2">
+                        <div class="alba-budget-mini"><span>Carte bancaire</span><strong id="budget-card-total">0 €</strong><small>CB</small></div>
+                        <div class="alba-budget-mini"><span>Espèces</span><strong id="budget-cash-total">0 €</strong><small>Cash</small></div>
+                        <div class="alba-budget-mini"><span>Opérations</span><strong id="budget-expense-count">0</strong><small>Dépenses</small></div>
                     </div>
 
                     <!-- Split Balance Card -->
@@ -779,6 +785,7 @@
                                 <option value="Espèces">💵 Espèces</option>
                             </select>
                         </div>
+                        <input id="exp-note" type="text" maxlength="160" placeholder="Note (facultatif : détail, adresse, précision…)" class="w-full bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                         <div id="expense-split-picker" class="hidden rounded-xl border border-borderSubtle bg-stoneBg p-3 space-y-2">
                             <div class="flex items-center justify-between"><span class="text-[11px] font-semibold text-ink">Partager cette dépense avec</span><button type="button" onclick="selectAllExpenseParticipants()" class="text-[10px] font-semibold text-sand">Tout le monde</button></div>
                             <div id="expense-split-people" class="flex flex-wrap gap-2"></div>
@@ -802,15 +809,22 @@
                                 <h3 class="text-xs font-semibold text-muted uppercase tracking-wider">Historique</h3>
                                 <button id="clear-exp-filter-btn" onclick="clearExpenseCategoryFilter()" class="hidden text-[10px] font-semibold bg-sandLight text-sand px-2 py-0.5 rounded-full">Filtre ×</button>
                             </div>
-                            <select id="exp-sort-select" onchange="renderBudget()" class="bg-white text-[11px] font-medium text-ink rounded-lg px-2.5 py-1 border border-borderSubtle focus:outline-none">
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="exportBudgetCsv()" class="text-[10px] font-semibold text-sand bg-sandLight px-2.5 py-1.5 rounded-lg">Exporter CSV</button>
+                                <select id="exp-sort-select" onchange="renderBudget()" class="bg-white text-[11px] font-medium text-ink rounded-lg px-2.5 py-1 border border-borderSubtle focus:outline-none">
                                 <option value="recent">Trier : Plus récent</option>
                                 <option value="price_desc">Prix : Élevé → Bas</option>
                                 <option value="price_asc">Prix : Bas → Élevé</option>
                                 <option value="day">Par journée</option>
                                 <option value="payer">Par payeur</option>
                                 <option value="method">Par moyen (CB / Espèces)</option>
-                            </select>
+                                </select>
+                            </div>
                         </div>
+                        <label class="relative block">
+                            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input id="budget-search" type="search" oninput="renderBudget()" placeholder="Rechercher une dépense, catégorie ou payeur…" class="w-full bg-white text-xs text-ink rounded-xl pl-9 pr-3 py-2.5 border border-borderSubtle">
+                        </label>
                         <div id="expenses-list" class="space-y-2"></div>
                     </div>
 
@@ -857,6 +871,25 @@
         <!-- ========================================== -->
         <!-- MODALS (DÉTAILS VOL/AUTO, ÉDITION, ETC.)   -->
         <!-- ========================================== -->
+
+        <div id="expense-edit-modal" class="hidden absolute inset-0 z-[75] bg-zinc-950/45 backdrop-blur-md flex items-end justify-center">
+            <div class="bg-white w-full rounded-t-3xl p-5 pb-8 space-y-4 shadow-2xl max-h-[90dvh] overflow-y-auto">
+                <div class="w-10 h-1 bg-zinc-300 rounded-full mx-auto"></div>
+                <div class="flex items-center justify-between"><div><h3 class="text-base font-bold text-ink">Modifier la dépense</h3><p class="text-[11px] text-muted">Mets à jour tous les détails.</p></div><button onclick="closeModal('expense-edit-modal')" class="w-9 h-9 rounded-full bg-stoneBg flex items-center justify-center text-muted"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+                <div class="space-y-2"><label class="text-[10px] font-semibold text-muted">Libellé</label><input id="edit-exp-label" type="text" class="w-full bg-stoneBg text-sm text-ink rounded-xl px-3 py-3 border border-borderSubtle"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="space-y-2"><label class="text-[10px] font-semibold text-muted">Montant (€)</label><input id="edit-exp-amount" type="number" min="0.01" step="0.01" inputmode="decimal" class="w-full bg-stoneBg text-sm font-semibold text-ink rounded-xl px-3 py-3 border border-borderSubtle"></div>
+                    <div class="space-y-2"><label class="text-[10px] font-semibold text-muted">Catégorie</label><select id="edit-exp-category" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-2 py-3 border border-borderSubtle"></select></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="space-y-2"><label class="text-[10px] font-semibold text-muted">Journée</label><select id="edit-exp-day" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-2 py-3 border border-borderSubtle"></select></div>
+                    <div class="space-y-2"><label class="text-[10px] font-semibold text-muted">Moyen de paiement</label><select id="edit-exp-method" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-2 py-3 border border-borderSubtle"><option value="CB">Carte bancaire</option><option value="Espèces">Espèces</option></select></div>
+                </div>
+                <div class="space-y-2"><label class="text-[10px] font-semibold text-muted">Payé par</label><select id="edit-exp-paid-by" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-3 border border-borderSubtle"></select></div>
+                <div class="space-y-2"><label class="text-[10px] font-semibold text-muted">Note facultative</label><input id="edit-exp-note" type="text" maxlength="160" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-3 border border-borderSubtle"></div>
+                <button onclick="saveExpenseEdit()" class="w-full bg-ink text-white text-sm font-semibold py-3 rounded-xl">Enregistrer les modifications</button>
+            </div>
+        </div>
 
         <!-- 1. VUE DÉTAILLÉE CENTRALISÉE D'UN VOL OU D'UNE LOCATION -->
         <div id="item-detail-modal" class="hidden absolute inset-0 z-40 bg-zinc-950/50 backdrop-blur-[2px] flex items-end justify-center">
