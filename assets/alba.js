@@ -243,7 +243,7 @@
             });
             const meta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
             if (meta) meta.content = dark ? 'black-translucent' : 'default';
-            const themeColor=document.querySelector('meta[name="theme-color"]');if(themeColor)themeColor.content=dark?'#101114':'#f4f4f6';
+            const themeColor=document.querySelector('meta[name="theme-color"]');if(themeColor)themeColor.content=dark?'#131312':'#F5E6D3';
         }
         function setTheme(mode) {
             if (!['light','dark','system'].includes(mode)) return;
@@ -507,7 +507,7 @@
         }
 
         function saveState() {
-            if (localStateReadError) { showToast('Sauvegarde bloquée : données locales à récupérer'); return; }
+            if (localStateReadError) { showToast('Sauvegarde bloquée : données locales à récupérer'); return false; }
             const changedTrip = activeTripId ? state.trips.find(t => t.id === activeTripId) : null;
             if (changedTrip) changedTrip.updated_at = new Date().toISOString();
             try {
@@ -516,9 +516,10 @@
                 try { localStorage.setItem('noma_travel_v4_state', JSON.stringify(state)); } catch(e) { console.warn('Copie historique non actualisée',e); }
             } catch (e) {
                 showToast('Stockage local saturé (photo trop lourde)');
-                return;
+                return false;
             }
             if (!isHydrating && albaUserId && storageMode === 'hybrid') scheduleCloudSync();
+            return true;
         }
 
         function setCloudSyncStatus(message) {
@@ -986,7 +987,8 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function pluralize(count, singular, plural) {
-            return `${count} ${count <= 1 ? singular : (plural || singular + 's')}`;
+            const n = Math.max(0, Number(count)||0);
+            return n + ' ' + (n <= 1 ? singular : (plural || singular + 's'));
         }
 
         // --- HOME HUB (PROCHAIN DÉPART, BADGE BROUILLON, MENU •••) ---
@@ -1471,8 +1473,11 @@ function normalizeAlbaTripTitle(value) {
             if (!trip.daysMeta || !Object.keys(trip.daysMeta).length) trip.daysMeta = {1:{title:'Jour 1',date:''}};
             if (trip.duration == null) trip.duration = Object.keys(trip.daysMeta).length;
             if (trip.currency == null) trip.currency = 'EUR';
-            if (trip.rate == null) trip.rate = 1;
-            if (trip.totalBudget == null) trip.totalBudget = 0;
+            if (!Number.isFinite(Number(trip.rate)) || Number(trip.rate)<=0) trip.rate = 1;
+            if (trip.totalBudget == null || !Number.isFinite(albaMoney(trip.totalBudget))) {
+                const legacy = [trip.budgetTotal,trip.plannedBudget,typeof trip.budget==='object'?trip.budget?.total:trip.budget].find(v=>v!=null&&Number.isFinite(albaMoney(v)));
+                trip.totalBudget = legacy==null?0:albaMoney(legacy);
+            }
             if (!trip.daysMeta[selectedDay]) selectedDay = Number(Object.keys(trip.daysMeta)[0]) || 1;
         }
         function refreshTripUI() {
@@ -2020,22 +2025,58 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function openCurrencyEditModal() {
-            const trip = getTrip();
-            document.getElementById('edit-curr-code').value = trip.currency;
-            document.getElementById('edit-curr-rate').value = trip.rate;
-            document.getElementById('edit-curr-budget').value = trip.totalBudget;
+            const trip=getTrip();if(!trip)return;
+            const rates=albaRates(trip);
+            document.getElementById('edit-curr-code').value=trip.currency;
+            document.getElementById('edit-curr-rate').value=rates.official;
+            document.getElementById('edit-curr-rate-parallel').value=rates.parallel??'';
+            document.getElementById('edit-curr-rate-mode').value=rates.mode;
+            document.getElementById('edit-curr-budget').value=albaBudgetTotals(trip).total;
             document.getElementById('currency-modal').classList.remove('hidden');
         }
 
+        function albaMoney(value) {
+            if(value===null||value===undefined||String(value).trim()==='')return NaN;
+            if(typeof value==='number')return Number.isFinite(value)?value:NaN;
+            const raw=String(value).trim().replace(/[\s\u00a0\u202f€]/g,'').replace(/EUR$/i,'');
+            const normalized=raw.includes(',')&&raw.includes('.')?(raw.lastIndexOf(',')>raw.lastIndexOf('.')?raw.replace(/\./g,'').replace(',','.'):raw.replace(/,/g,'')):raw.replace(',','.');
+            return /^[-+]?\d+(?:\.\d+)?$/.test(normalized)?Number(normalized):NaN;
+        }
+        function albaRates(trip=getTrip()){
+            const official=albaMoney(trip?.exchangeRates?.official);
+            const parallel=albaMoney(trip?.exchangeRates?.parallel);
+            const fallback=albaMoney(trip?.rate);
+            const out={official:Number.isFinite(official)&&official>0?official:Number.isFinite(fallback)&&fallback>0?fallback:1,parallel:Number.isFinite(parallel)&&parallel>0?parallel:null,mode:trip?.exchangeRateMode==='parallel'&&parallel>0?'parallel':'official'};
+            if(trip?.currency==='EUR')return {official:1,parallel:null,mode:'official'};
+            return out;
+        }
+        function albaBudgetTotals(trip=getTrip()){
+            const raw=albaMoney(trip?.totalBudget);
+            const totalCents=Number.isFinite(raw)?Math.max(0,Math.round(raw*100)):0;
+            const expenses=Array.isArray(trip?.expenses)?trip.expenses:[];
+            const cents=e=>{const n=albaMoney(e?.amountEur);return Number.isFinite(n)?Math.round(n*100):0};
+            const spentCents=expenses.reduce((sum,e)=>sum+cents(e),0);
+            const cardCents=expenses.filter(e=>(e.method||'CB')==='CB').reduce((sum,e)=>sum+cents(e),0);
+            const cashCents=expenses.filter(e=>e.method==='Espèces').reduce((sum,e)=>sum+cents(e),0);
+            return {total:totalCents/100,spent:spentCents/100,remaining:(totalCents-spentCents)/100,card:cardCents/100,cash:cashCents/100,pct:totalCents>0?Math.max(0,Math.min(100,spentCents/totalCents*100)):0};
+        }
         function saveCurrencySettings() {
-            const trip = getTrip();
-            trip.currency = (document.getElementById('edit-curr-code').value.trim() || 'EUR').toUpperCase();
-            trip.rate = parseFloat(document.getElementById('edit-curr-rate').value) || 1;
-            trip.totalBudget = parseFloat(document.getElementById('edit-curr-budget').value) || 1000;
-            closeModal('currency-modal');
-            saveState();
-            refreshTripUI();
-            showToast('Devise et budget mis à jour');
+            const trip=getTrip();if(!trip||trip._albaRole==='viewer')return;
+            const currency=(document.getElementById('edit-curr-code').value.trim()||'EUR').toUpperCase();
+            const official=albaMoney(document.getElementById('edit-curr-rate').value);
+            const rawParallel=document.getElementById('edit-curr-rate-parallel').value.trim();
+            const parallel=rawParallel?albaMoney(rawParallel):null;
+            const totalBudget=albaMoney(document.getElementById('edit-curr-budget').value);
+            const chosen=document.getElementById('edit-curr-rate-mode').value;
+            if(!/^[A-Z]{3}$/.test(currency)||!Number.isFinite(totalBudget)||totalBudget<0||(currency!=='EUR'&&(!Number.isFinite(official)||official<=0||rawParallel&&(!Number.isFinite(parallel)||parallel<=0)||chosen==='parallel'&&!parallel)))return showToast('Vérifie la devise, le budget et les taux');
+            const prev={currency:trip.currency,rate:trip.rate,totalBudget:trip.totalBudget,exchangeRates:trip.exchangeRates,exchangeRateMode:trip.exchangeRateMode};
+            trip.currency=currency;trip.exchangeRates={official:currency==='EUR'?1:official,parallel:currency==='EUR'?null:parallel};
+            trip.exchangeRateMode=currency==='EUR'?'official':chosen;
+            trip.rate=trip.exchangeRateMode==='parallel'?trip.exchangeRates.parallel:trip.exchangeRates.official;
+            trip.totalBudget=Math.round(totalBudget*100)/100;
+            if(!saveState()){Object.assign(trip,prev);return;}
+            if(expCurrency!=='EUR'){expCurrency=currency;document.getElementById('exp-currency-toggle').textContent=currency;}
+            closeModal('currency-modal');refreshTripUI();showToast('Devise et budget mis à jour');
         }
 
         // --- INSPIRATIONS (LIENS CLIQUABLES TIKTOK/INSTA + APPUI LONG POUR MODIFIER) ---
@@ -2082,7 +2123,7 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function addInspiration() {
-            const trip = getTrip();
+            const trip = getTrip();if(!trip||trip._albaRole==='viewer')return;
             const url = document.getElementById('inspo-url-input').value.trim();
             const title = document.getElementById('inspo-title-input').value.trim();
             const address = document.getElementById('inspo-address-input').value.trim();
@@ -2103,13 +2144,15 @@ function normalizeAlbaTripTitle(value) {
             trip.inspirations.unshift({
                 id: Date.now(), url, platform: detectPlatform(url),
                 title: title || `${category} repéré`,
-                address, city, category, phone, whatsapp, website, price, hours, duration, notes: '',
+                address, city, neighborhood:document.getElementById('inspo-neighborhood-input')?.value.trim()||'', category, phone, whatsapp, website, price, hours, duration, notes: '',
                 booked: inspoBookedFlag,
                 status: 'unorganized', assignedDay: null,
                 image: pendingPhotoDataUrl
             });
 
+            if(!saveState()){trip.inspirations.shift();return;}
             document.getElementById('inspo-url-input').value = '';
+            document.getElementById('inspo-neighborhood-input').value = '';
             document.getElementById('inspo-title-input').value = '';
             document.getElementById('inspo-address-input').value = '';
             if (document.getElementById('inspo-city-input')) document.getElementById('inspo-city-input').value = '';
@@ -2118,8 +2161,8 @@ function normalizeAlbaTripTitle(value) {
             pendingPhotoDataUrl = null;
             if (inspoBookedFlag) toggleInspoBookedFlag();
 
-            saveState();
             renderInspirations();
+            if(document.getElementById('alba-inspo-capture-modal'))closeModal('alba-inspo-capture-modal');
             showToast('Enregistré');
         }
 
@@ -2167,7 +2210,7 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function openEditInspoModal(id) {
-            const trip = getTrip();
+            const trip = getTrip();if(!trip||trip._albaRole==='viewer')return;
             const item = trip.inspirations.find(i => i.id === id);
             if (!item) return;
             editingInspoId = id;
@@ -2175,6 +2218,7 @@ function normalizeAlbaTripTitle(value) {
             document.getElementById('edit-inspo-url').value = item.url || '';
             document.getElementById('edit-inspo-address').value = item.address || '';
             if (document.getElementById('edit-inspo-city')) document.getElementById('edit-inspo-city').value = item.city || '';
+            document.getElementById('edit-inspo-neighborhood').value=item.neighborhood||'';
             document.getElementById('edit-inspo-phone').value = item.phone || '';
             document.getElementById('edit-inspo-whatsapp').value = item.whatsapp || '';
             document.getElementById('edit-inspo-website').value = item.website || '';
@@ -2188,7 +2232,7 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function saveEditedInspiration() {
-            const trip = getTrip();
+            const trip = getTrip();if(!trip||trip._albaRole==='viewer')return;
             const item = trip.inspirations.find(i => i.id === editingInspoId);
             if (!item) return;
             item.title = document.getElementById('edit-inspo-title').value.trim() || item.title;
@@ -2196,6 +2240,7 @@ function normalizeAlbaTripTitle(value) {
             item.platform = detectPlatform(item.url);
             item.address = document.getElementById('edit-inspo-address').value.trim();
             item.city = document.getElementById('edit-inspo-city')?.value.trim() || '';
+            item.neighborhood=document.getElementById('edit-inspo-neighborhood').value.trim();
             item.phone = document.getElementById('edit-inspo-phone').value.trim();
             item.whatsapp = document.getElementById('edit-inspo-whatsapp').value.trim();
             item.website = document.getElementById('edit-inspo-website').value.trim();
@@ -2407,7 +2452,7 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function deleteInspiration(id) {
-            const trip = getTrip();
+            const trip = getTrip();if(!trip||trip._albaRole==='viewer')return;
             trip.inspirations = trip.inspirations.filter(i => i.id !== id);
             saveState();
             renderInspirations();
@@ -3293,42 +3338,54 @@ function normalizeAlbaTripTitle(value) {
         }
         function selectAllExpenseParticipants() { selectedExpenseParticipants = getTripPeople(); renderExpenseSplitPicker(); }
 
-        function calculateTripBalances(trip = getTrip()) {
-            const people = getTripPeople(trip); const balances = Object.fromEntries(people.map(p => [p, 0]));
-            for (const exp of (trip.expenses || [])) {
-                const payer = people.includes(exp.paidBy) ? exp.paidBy : 'Moi';
-                const participants = Array.isArray(exp.splitWith) && exp.splitWith.length ? exp.splitWith.filter(p => people.includes(p)) : people;
-                const split = Number(exp.amountEur || 0) / Math.max(participants.length, 1);
-                balances[payer] += Number(exp.amountEur || 0);
-                participants.forEach(p => { balances[p] -= split; });
+        function calculateTripBalances(trip=getTrip()) {
+            const people=[...new Set(getTripPeople(trip).map(String))];
+            const balances=Object.fromEntries(people.map(p=>[p,0]));
+            for(const exp of (trip?.expenses||[])){
+                const payer=people.includes(exp.paidBy)?exp.paidBy:'Moi';
+                let participants=Array.isArray(exp.splitWith)&&exp.splitWith.length?[...new Set(exp.splitWith.filter(p=>people.includes(p)))]:people;
+                if(!participants.length)participants=[payer];
+                const amount=albaMoney(exp.amountEur);if(!Number.isFinite(amount)||amount<=0)continue;
+                const cents=Math.round(amount*100),base=Math.floor(cents/participants.length),rest=cents%participants.length;
+                balances[payer]+=cents;
+                participants.forEach((p,i)=>balances[p]-=base+(i<rest?1:0));
             }
-            for (const payment of (trip.settlements || [])) {
-                if (balances[payment.from] !== undefined) balances[payment.from] += Number(payment.amount || 0);
-                if (balances[payment.to] !== undefined) balances[payment.to] -= Number(payment.amount || 0);
+            for(const payment of (trip?.settlements||[])){
+                if(!Object.prototype.hasOwnProperty.call(balances,payment.from)||!Object.prototype.hasOwnProperty.call(balances,payment.to))continue;
+                const amount=albaMoney(payment.amount);if(!Number.isFinite(amount)||amount<=0)continue;
+                const cents=Math.round(amount*100);balances[payment.from]+=cents;balances[payment.to]-=cents;
             }
-            return balances;
+            return Object.fromEntries(Object.entries(balances).map(([p,c])=>[p,c/100]));
         }
-        function getSettlementSuggestions(trip = getTrip()) {
-            const balances = calculateTripBalances(trip);
-            const debtors = Object.entries(balances).filter(([,v]) => v < -0.009).map(([name,v]) => ({name, amount:-v}));
-            const creditors = Object.entries(balances).filter(([,v]) => v > 0.009).map(([name,v]) => ({name, amount:v}));
-            const out = []; let i=0,j=0;
-            while (i<debtors.length && j<creditors.length) {
-                const amount = Math.min(debtors[i].amount, creditors[j].amount);
-                if (amount > 0.009) out.push({from:debtors[i].name,to:creditors[j].name,amount});
-                debtors[i].amount -= amount; creditors[j].amount -= amount;
-                if (debtors[i].amount < 0.01) i++; if (creditors[j].amount < 0.01) j++;
-            }
-            return out;
+
+        function getSettlementSuggestions(trip=getTrip()){
+            const items=Object.entries(calculateTripBalances(trip)).map(([name,v])=>({name,cents:Math.round(v*100)})).filter(x=>x.cents!==0);
+            if(!items.length)return [];
+            const settle=group=>{
+                const debtors=group.filter(x=>x.cents<0).map(x=>({name:x.name,left:-x.cents})).sort((a,b)=>b.left-a.left);
+                const creditors=group.filter(x=>x.cents>0).map(x=>({name:x.name,left:x.cents})).sort((a,b)=>b.left-a.left);
+                const result=[];let i=0,j=0;
+                while(i<debtors.length&&j<creditors.length){const d=debtors[i],c=creditors[j],amount=Math.min(d.left,c.left);if(amount>0)result.push({from:d.name,to:c.name,amount:amount/100});d.left-=amount;c.left-=amount;if(!d.left)i++;if(!c.left)j++;}
+                return result;
+            };
+            // Exact minimum: maximize disjoint zero-sum groups. Above 12 active balances, use bounded greedy.
+            if(items.length>12)return settle(items);
+            const size=1<<items.length,sums=new Float64Array(size),zero=[];
+            for(let mask=1;mask<size;mask++){const bit=mask&-mask;const idx=31-Math.clz32(bit);sums[mask]=sums[mask^bit]+items[idx].cents;if(sums[mask]===0)zero.push(mask);}
+            const memo=new Map([[0,[]]]);
+            function best(mask){if(memo.has(mask))return memo.get(mask);const first=mask&-mask;let out=[mask];for(const group of zero){if(group===mask||!(group&first)||(group&mask)!==group)continue;const tail=best(mask^group);if(tail.length+1>out.length)out=[group,...tail];}memo.set(mask,out);return out;}
+            return best(size-1).flatMap(mask=>settle(items.filter((_,i)=>mask&(1<<i))));
         }
+
         function recordSettlement() {
-            const trip = getTrip(); const from = document.getElementById('settlement-from').value; const to = document.getElementById('settlement-to').value;
+            const trip = getTrip();if(!trip||trip._albaRole==='viewer')return; const from = document.getElementById('settlement-from').value; const to = document.getElementById('settlement-to').value;
             const amount = Number(document.getElementById('settlement-amount').value);
             if (!from || !to || from === to || !Number.isFinite(amount) || amount <= 0) { showToast('Vérifie le remboursement'); return; }
             trip.settlements = trip.settlements || []; trip.settlements.unshift({id:crypto.randomUUID(),from,to,amount,createdAt:Date.now()});
             document.getElementById('settlement-amount').value=''; saveState(); renderBudget(); showToast('Remboursement enregistré');
         }
         function applySuggestedSettlement(index) {
+            if(!getTrip()||getTrip()._albaRole==='viewer')return;
             const suggestion = getSettlementSuggestions()[index]; if (!suggestion) return;
             const trip = getTrip(); trip.settlements = trip.settlements || [];
             trip.settlements.unshift({id:crypto.randomUUID(),...suggestion,createdAt:Date.now()});
@@ -3336,7 +3393,7 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function addExpense() {
-            const trip = getTrip();
+            const trip = getTrip(); if(!trip||trip._albaRole==='viewer')return;
             const label = document.getElementById('exp-label').value.trim();
             const raw = parseFloat(document.getElementById('exp-amount').value);
             const category = document.getElementById('exp-category').value;
@@ -3346,24 +3403,27 @@ function normalizeAlbaTripTitle(value) {
             const note = document.getElementById('exp-note')?.value.trim() || '';
 
             if (!label || isNaN(raw) || raw <= 0) { showToast('Ajoute un libellé et un montant valide'); return; }
-            const amountEur = expCurrency === 'EUR' ? raw : raw / Number(trip.rate);
+            const rateUsed = expCurrency === 'EUR' ? 1 : Number(trip.rate);
+            const amountEur = Math.round((raw / rateUsed)*100)/100;
             if(!Number.isFinite(amountEur)||amountEur<=0) return showToast('Vérifie le taux de change');
 
             const people = getTripPeople(trip);
             const splitWith = people.length > 1 ? [...(selectedExpenseParticipants || people)] : ['Moi'];
             if (!splitWith.length) { showToast('Sélectionne au moins une personne'); return; }
-            trip.expenses.unshift({ id: Date.now(), label, amountEur, category, method, day, paidBy, note, splitWith, createdAt: Date.now() });
+            const entry={ id: Date.now(), label, amountEur, category, method, day, paidBy, note, splitWith, createdAt: Date.now(),originalAmount:raw,originalCurrency:expCurrency,rateUsed,rateMode:expCurrency==='EUR'?'EUR':albaRates(trip).mode };
+            trip.expenses.unshift(entry);
+            if(!saveState()){trip.expenses.shift();return;} 
             selectedExpenseParticipants = [...people];
             document.getElementById('exp-label').value = '';
             document.getElementById('exp-amount').value = '';
             if(document.getElementById('exp-note')) document.getElementById('exp-note').value = '';
-            saveState();
             renderBudget();
+            if(document.getElementById('alba-expense-add-modal'))closeModal('alba-expense-add-modal');
             showToast('Dépense ajoutée');
         }
 
         function editExpense(id) {
-            const trip = getTrip();
+            const trip = getTrip(); if(!trip||trip._albaRole==='viewer')return;
             const expense = (trip.expenses || []).find(e => String(e.id) === String(id));
             if (!expense) return;
             window.albaEditingExpenseId = expense.id;
@@ -3383,14 +3443,15 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function saveExpenseEdit() {
-            const trip = getTrip();
+            const trip = getTrip(); if(!trip||trip._albaRole==='viewer')return;
             const expense = (trip.expenses || []).find(e => String(e.id) === String(window.albaEditingExpenseId));
             if (!expense) return;
             const label = document.getElementById('edit-exp-label').value.trim();
             const amount = Number(String(document.getElementById('edit-exp-amount').value).replace(',', '.'));
             if (!label || !Number.isFinite(amount) || amount <= 0) { showToast('Vérifie le libellé et le montant'); return; }
             expense.label = label;
-            expense.amountEur = amount;
+            const oldAmount=expense.amountEur;expense.amountEur=Math.round(amount*100)/100;
+            if(Number(oldAmount)!==expense.amountEur){expense.originalAmount=expense.amountEur;expense.originalCurrency='EUR';expense.rateUsed=1;expense.rateMode='EUR';}
             expense.category = document.getElementById('edit-exp-category').value;
             expense.day = document.getElementById('edit-exp-day').value;
             expense.method = document.getElementById('edit-exp-method').value;
@@ -3405,9 +3466,9 @@ function normalizeAlbaTripTitle(value) {
         function exportBudgetCsv() {
             const trip = getTrip();
             if (!trip) return;
-            const rows = [['Libellé','Montant EUR','Catégorie','Journée','Payé par','Paiement','Note']];
-            (trip.expenses || []).forEach(e => rows.push([e.label,Number(e.amountEur||0).toFixed(2),e.category,e.day||'Jour 1',e.paidBy,e.method||'CB',e.note||'']));
-            const csv = '\uFEFF' + rows.map(row => row.map(value => '"' + String(value ?? '').replace(/"/g,'""') + '"').join(';')).join('\r\n');
+            const rows = [['Libellé','Montant EUR','Catégorie','Journée','Payé par','Paiement','Note','Montant saisi','Devise saisie','Taux utilisé','Type de taux']];
+            (trip.expenses || []).forEach(e => rows.push([e.label,Number(e.amountEur||0).toFixed(2),e.category,e.day||'Jour 1',e.paidBy,e.method||'CB',e.note||'',e.originalAmount??'',e.originalCurrency??'',e.rateUsed??'',e.rateMode??'']));
+            const csv = '\uFEFF' + rows.map(row => row.map(value => '"' + String(value ?? '').replace(/^[=+@-](?=\D)/,match=>"'"+match).replace(/"/g,'""') + '"').join(';')).join('\r\n');
             const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -3417,7 +3478,7 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function deleteExpense(id) {
-            const trip = getTrip();
+            const trip = getTrip(); if(!trip||trip._albaRole==='viewer')return;
             trip.expenses = trip.expenses.filter(e => String(e.id) !== String(id));
             saveState();
             renderBudget();
@@ -3426,9 +3487,8 @@ function normalizeAlbaTripTitle(value) {
         function renderBudget() {
             const trip = getTrip();
             if (!trip) return;
-            const spent = trip.expenses.reduce((s, e) => s + (Number(e.amountEur)||0), 0);
-            const rem = (Number(trip.totalBudget)||0) - spent;
-            const pct = Number(trip.totalBudget)>0 ? Math.max(0,Math.min((spent / trip.totalBudget) * 100, 100)) : 0;
+            const totals=albaBudgetTotals(trip);
+            const spent=totals.spent, rem=totals.remaining, pct=totals.pct;
             document.getElementById('budget-balance-label').textContent = rem < 0 ? 'Budget dépassé' : 'Reste disponible';
             const histCurrency=document.getElementById('budget-history-currency');
             const desired=histCurrency.value;
@@ -3437,7 +3497,7 @@ function normalizeAlbaTripTitle(value) {
             histCurrency.value=[...histCurrency.options].some(o=>o.value===desired)?desired:'EUR';
             const historyMoney = value => ((Number(value)||0)*(histCurrency.value==='EUR'?1:(Number(trip.rate)||1))).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(histCurrency.value==='EUR'?'€':histCurrency.value);
 
-            document.getElementById('budget-total-label').textContent = `Total : ${trip.totalBudget} €`;
+            document.getElementById('budget-total-label').textContent='Total : '+totals.total.toLocaleString('fr-FR',{maximumFractionDigits:2})+' €';
             document.getElementById('budget-remaining').textContent = `${rem.toFixed(2).replace('.', ',')} €`;
             document.getElementById('budget-remaining-local').textContent = `≈ ${Math.round(rem * trip.rate).toLocaleString('fr-FR')} ${trip.currency}`;
             document.getElementById('budget-spent').textContent = `${spent.toFixed(2).replace('.', ',')} €`;
@@ -3449,10 +3509,9 @@ function normalizeAlbaTripTitle(value) {
             const plannedKpi = document.getElementById('budget-kpi-planned');
             const averageKpi = document.getElementById('budget-kpi-average');
             if (spentKpi) spentKpi.textContent = spent.toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' €';
-            if (plannedKpi) plannedKpi.textContent = Number(trip.totalBudget || 0).toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' €';
+            if (plannedKpi) plannedKpi.textContent = totals.total.toLocaleString('fr-FR',{maximumFractionDigits:2}) + ' €';
             if (averageKpi) averageKpi.textContent = (spent / Math.max(1, Number(trip.duration)||1)).toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' €';
-            const cardTotal = trip.expenses.filter(e => (e.method || 'CB') === 'CB').reduce((s,e)=>s+Number(e.amountEur||0),0);
-            const cashTotal = trip.expenses.filter(e => e.method === 'Espèces').reduce((s,e)=>s+Number(e.amountEur||0),0);
+            const cardTotal=totals.card,cashTotal=totals.cash;
             const cardEl=document.getElementById('budget-card-total'), cashEl=document.getElementById('budget-cash-total'), countEl=document.getElementById('budget-expense-count');
             if(cardEl) cardEl.textContent=cardTotal.toLocaleString('fr-FR',{maximumFractionDigits:2})+' €';
             if(cashEl) cashEl.textContent=cashTotal.toLocaleString('fr-FR',{maximumFractionDigits:2})+' €';
@@ -3537,9 +3596,11 @@ function normalizeAlbaTripTitle(value) {
             const sortMode = document.getElementById('exp-sort-select').value;
             if (sortMode === 'price_desc') list.sort((a, b) => b.amountEur - a.amountEur);
             else if (sortMode === 'price_asc') list.sort((a, b) => a.amountEur - b.amountEur);
-            else if (sortMode === 'day') list.sort((a, b) => (a.day || '').localeCompare(b.day || ''));
+            else if (sortMode === 'day') list.sort((a, b) => (a.day || '').localeCompare(b.day || '', 'fr', {numeric:true}));
             else if (sortMode === 'payer') list.sort((a, b) => (a.paidBy || '').localeCompare(b.paidBy || ''));
             else if (sortMode === 'method') list.sort((a, b) => (a.method || 'CB').localeCompare(b.method || 'CB'));
+            else if (sortMode === 'oldest') list.sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0));
+            else list.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
 
             document.getElementById('expenses-list').innerHTML = list.length ? list.map(exp => {
                 const methodBadge = exp.method === 'Espèces' ? '💵 Espèces' : '💳 CB';
@@ -3755,7 +3816,7 @@ function normalizeAlbaTripTitle(value) {
                 const parsed = JSON.parse(raw);
                 if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Format invalide');
                 if (typeof parsed.title !== 'string' || !parsed.title.trim() || parsed.title.trim().length > 120) throw new Error('Titre invalide');
-                const arrayFields = ['flights','inspirations','reservations','expenses','itinerary','days','packingList','packingItems','budgetItems','notes','todos'];
+                const arrayFields = ['flights','inspirations','reservations','expenses','days','packingList','packingItems','budgetItems','notes','todos'];
                 for (const key of arrayFields) {
                     if (Object.prototype.hasOwnProperty.call(parsed, key) && !Array.isArray(parsed[key])) throw new Error('Structure invalide : ' + key);
                 }
@@ -4430,7 +4491,7 @@ function normalizeAlbaTripTitle(value) {
  }
  const budgetOriginal=window.renderBudget;
  if(typeof budgetOriginal==='function'&&!budgetOriginal.__albaIOSv3){
-  const wrapped=function(){const out=budgetOriginal.apply(this,arguments);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=Number(trip.totalBudget)||0;const spent=(trip.expenses||[]).reduce((sum,e)=>sum+(Number(e.amountEur)||0),0);const rem=total-spent;const v=$('overview-budget-val');const sub=$('overview-budget-sub');if(v)v.textContent=rem>=0?Math.round(rem).toLocaleString('fr-FR')+' € restants':Math.round(Math.abs(rem)).toLocaleString('fr-FR')+' € dépassés';if(sub)sub.textContent='';}refreshCounts();return out;};
+  const wrapped=function(){const out=budgetOriginal.apply(this,arguments);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const rem=albaBudgetTotals(trip).remaining;const v=$('overview-budget-val');const sub=$('overview-budget-sub');if(v)v.textContent=rem>=0?Math.round(rem).toLocaleString('fr-FR')+' € restants':Math.round(Math.abs(rem)).toLocaleString('fr-FR')+' € dépassés';if(sub)sub.textContent='';}refreshCounts();return out;};
   wrapped.__albaIOSv3=true;window.renderBudget=wrapped;
  }
  // Navigation compacte : icônes seules, noms conservés pour VoiceOver.
@@ -4447,13 +4508,6 @@ function normalizeAlbaTripTitle(value) {
   const wrappedExit=function(){const home=$('home-view');originalExit.call(this);if(home){home.classList.remove('alba-trip-enter');void home.offsetWidth;home.classList.add('alba-trip-enter');}};
   wrappedExit.__albaTransition=true;window.exitTripToHome=wrappedExit;
  }
- // Fermeture par glissement vers le bas depuis la poignée des feuilles.
- frame.querySelectorAll('[id$="-modal"].flex.items-end').forEach(modal=>{
-  const sheet=modal.firstElementChild;if(!sheet||sheet.dataset.albaSwipeBound)return;sheet.dataset.albaSwipeBound='1';
-  let y=0,armed=false;
-  sheet.addEventListener('pointerdown',ev=>{const r=sheet.getBoundingClientRect();armed=ev.clientY-r.top<64;y=ev.clientY;},{passive:true});
-  sheet.addEventListener('pointerup',ev=>{if(armed&&ev.clientY-y>78&&typeof closeModal==='function')closeModal(modal.id);armed=false;},{passive:true});
- });
  // Update compact summary on explicit render, not after every DOM mutation.
  clean();refreshCounts();window.lucide?.createIcons?.();
  const originalRefresh=window.refreshTripUI;

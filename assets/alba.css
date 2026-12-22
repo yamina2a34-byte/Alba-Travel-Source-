@@ -409,3 +409,179 @@ body.alba-dark-outer{background:#090a0c!important;color-scheme:dark}
 #iphone-frame .alba-proposal>small{font-size:11px;line-height:1.4;color:var(--muted)}
 #iphone-frame #ai-planner-modal{bottom:var(--alba-keyboard-inset,0px)}
 #iphone-frame .alba-assistant-sheet{height:min(850px,calc(var(--alba-visible-height,100dvh) - max(14px,env(safe-area-inset-top))));max-height:calc(var(--alba-visible-height,100dvh) - max(14px,env(safe-area-inset-top)))}
+/* ALBA 28 — quiet, warm, mobile-native finish. */
+#iphone-frame{--surface:#fafafa;--panel:#fff;--subtle:#f3f2f0;--ink:#252320;--muted:#6e6b66;--line:#e9e6e2;--accent:#b6573b;--accent-soft:#f9ece5;--accent-strong:#9d422b;--chrome:rgba(250,250,250,.94);--card-radius:17px;--shadow:0 2px 9px #322b2006;font-size:13px}
+#iphone-frame.theme-dark{--surface:#131312;--panel:#1c1c1b;--subtle:#272624;--ink:#f5f3ee;--muted:#b3afa8;--line:#34312e;--accent:#f1a28a;--accent-soft:#472d27;--accent-strong:#f4a68d;--chrome:rgba(19,19,18,.93);--shadow:none}
+#iphone-frame #home-view>header{background:#F5E6D3!important;color:#34261f!important;border-bottom:1px solid #e8d8c4!important;padding-inline:16px!important;padding-bottom:12px!important;gap:8px}
+#iphone-frame #home-view>header .alba-brand-wordmark span{color:#382920!important;text-align:center;white-space:nowrap}
+#iphone-frame #home-view>header .font-alba{font-size:22px!important;line-height:1.05;letter-spacing:.055em!important}
+#iphone-frame .alba-brand-icon{width:43px;height:43px;flex:0 0 43px;overflow:hidden;border-radius:9px}
+#iphone-frame .alba-brand-icon img{display:block;width:100%;height:100%;object-fit:contain}
+#iphone-frame .alba-brand-actions{gap:6px!important}
+#iphone-frame .alba-brand-actions>button{white-space:nowrap;min-height:35px;font-size:12px!important}
+#iphone-frame .alba-brand-actions>button.bg-ink{background:#332920!important;color:white!important;padding:8px 11px!important}
+#iphone-frame .alba-brand-actions>button.bg-white\/70{background:#ffffff60!important;color:#453328!important;border:1px solid #b59a7d45!important}
+#iphone-frame .alba-brand-sync{color:#695648;display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:30px;background:#ffffff3b;white-space:nowrap}
+#iphone-frame .alba-brand-sync>span{border-radius:50%;width:6px;height:6px;background:#a69179}
+#iphone-frame .alba-brand-sync[data-status=ok]>span{background:#4a8665}
+#iphone-frame .alba-brand-sync[data-status=pending]>span{background:#c58438}
+#iphone-frame .alba-brand-sync small{font-size:10px}
+#iphone-frame #cloud-sync-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#iphone-frame h1{font-size:24px!important;font-weight:680;letter-spacing:-.045em;line-height:1.2!important}
+#iphone-frame h2{font-size:17px!important;font-weight:650;letter-spacing:-.025em}
+#iphone-frame .tab-content h3{font-size:14px!important;line-height:1.3;font-weight:650}
+#iphone-frame .text-sm{font-size:13px!important;line-height:1.4}
+#iphone-frame .text-xs{font-size:12px!important;line-height:1.4}
+#iphone-frame #trip-subtitle-display,#iphone-frame .tab-content>header>div>p{font-size:12px!important}
+#iphone-frame .tab-content{padding:16px 15px 24px!important}
+#iphone-frame .tab-content>header{margin-bottom:13px!important}
+#iphone-frame .bg-white.rounded-2xl,#iphone-frame .bg-white.rounded-xl,#iphone-frame .bg-white\/75.rounded-2xl{box-shadow:none;border-color:var(--line);border-radius:17px!important}
+#iphone-frame .bg-white .bg-white.rounded-2xl,#iphone-frame .bg-white .bg-white.rounded-xl{background:transparent!important;box-shadow:none;border:0!important;border-radius:0!important}
+#iphone-frame .alba-ios-silent-copy,#iphone-frame .alba-ios-hidden{display:none!important}
+#iphone-frame nav.ios-tab-blur{bottom:calc(5px + env(safe-area-inset-bottom));left:12px;right:12px;padding:4px!important;border-radius:29px!important}
+#iphone-frame nav.ios-tab-blur::before{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:25px}
+#iphone-frame nav.ios-tab-blur::after{border-radius:28px}
+#iphone-frame nav .nav-btn{min-height:51px;gap:2px!important}
+#iphone-frame nav .nav-btn svg{width:21px!important;height:21px!important}
+#iphone-frame.theme-dark nav.ios-tab-blur{background:linear-gradient(145deg,#4a464077,#24232166 55%,#37343299)!important}
+#iphone-frame #app-viewport{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+/* Uniform sheets. Drag affordance has a generous touch target without adding visible bulk. */
+#iphone-frame .alba-sheet-modal:not(.alba-qr-fullscreen){align-items:flex-end!important;justify-content:center!important;background:rgba(22,20,18,.34)!important;backdrop-filter:blur(10px) saturate(115%);-webkit-backdrop-filter:blur(10px) saturate(115%);padding:0!important;overscroll-behavior:contain}
+#iphone-frame .alba-sheet-modal.flex.items-end > .alba-sheet-content,#iphone-frame .alba-sheet-modal:not(.alba-qr-fullscreen)>.alba-sheet-content{width:100%;max-width:720px;max-height:calc(var(--alba-visible-height,100dvh) - max(18px,env(safe-area-inset-top)))!important;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;background:var(--panel)!important;border:0!important;border-radius:24px 24px 0 0!important;padding:8px 17px calc(18px + env(safe-area-inset-bottom))!important;box-shadow:0 -12px 55px #0002}
+#iphone-frame .alba-sheet-grabber,#iphone-frame .alba-assistant-grabber{width:100%!important;height:24px!important;display:block;flex:none;background:none!important;padding:0!important;border:none!important;margin:0 auto 4px!important;position:relative;touch-action:none;cursor:grab}
+#iphone-frame .alba-sheet-grabber::after,#iphone-frame .alba-assistant-grabber::after{content:"";position:absolute;left:50%;top:7px;transform:translateX(-50%);width:36px;height:4px;background:#a5a29e;border-radius:5px}
+#iphone-frame .alba-sheet-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 16px}
+#iphone-frame .alba-sheet-heading h3{font-size:19px;font-weight:680;line-height:1.25;letter-spacing:-.028em}
+#iphone-frame .alba-sheet-x{display:grid;place-items:center;width:34px;height:34px;background:var(--subtle);border-radius:100%;color:var(--muted);flex:none}
+#iphone-frame .alba-sheet-x svg{width:18px;height:18px}
+#iphone-frame .alba-sheet-copy{font-size:13px;color:var(--muted);line-height:1.6;margin:8px 0 16px}
+#iphone-frame .alba-field-label{display:block;font-weight:600;font-size:12px;margin:12px 0 6px;color:var(--muted)}
+#iphone-frame .alba-sheet-content>.alba-field-label+input,#iphone-frame .alba-sheet-content>.alba-field-label+select{width:100%;padding:11px}
+#iphone-frame .alba-sheet-actions{display:grid;gap:8px;margin-top:14px}
+#iphone-frame .alba-sheet-actions button,#iphone-frame .alba-solid,#iphone-frame .alba-danger{width:100%;min-height:45px;padding:10px 14px;border-radius:12px;background:var(--subtle);color:var(--ink);font-size:13px;font-weight:650}
+#iphone-frame .alba-solid{background:var(--ink)!important;color:var(--panel)!important}
+#iphone-frame .alba-danger{background:#a62f2f;color:white}
+#iphone-frame .alba-account-sheet{display:flex;flex-direction:column;height:auto;min-height:54dvh}
+#iphone-frame .alba-account-sheet>div{min-height:0}
+#iphone-frame #ai-planner-modal>.alba-assistant-sheet{display:flex;flex-direction:column;overflow:hidden!important;height:min(820px,calc(var(--alba-visible-height,100dvh) - max(18px,env(safe-area-inset-top))))}
+#iphone-frame #alba-assistant-title{font-family:inherit;font-size:24px!important;font-weight:650;letter-spacing:-.04em}
+#iphone-frame .alba-assistant-disclosure{min-height:26px;font-size:11px}
+#iphone-frame #qr-modal.alba-qr-fullscreen{background:rgba(20,17,15,.92)!important;backdrop-filter:blur(21px);-webkit-backdrop-filter:blur(21px);z-index:100;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))!important}
+#iphone-frame #qr-modal.alba-qr-fullscreen>div:not(.absolute){width:min(100%,500px);background:white!important;border-radius:24px!important;padding:18px!important;}
+#iphone-frame #qr-modal-title{color:white!important;font-size:17px!important;line-height:1.3}
+#iphone-frame #qr-modal-img{max-height:65dvh!important;width:100%;object-fit:contain;border-radius:12px!important}
+#iphone-frame #qr-modal-sub{color:#444!important;font-size:12px!important}
+/* A single remaining-budget surface and useful context. */
+#iphone-frame .alba-overview-one-budget{grid-template-columns:1fr!important}
+#iphone-frame .alba-overview-one-budget>div,#iphone-frame .alba-overview-one-budget>button{padding:16px!important;display:block;border-radius:18px!important}
+#iphone-frame #overview-budget-val{font-size:25px!important;font-weight:650;letter-spacing:-.045em;white-space:normal;line-height:1.15}
+#iphone-frame #overview-budget-sub{display:block!important;font-size:12px;color:var(--muted);margin:0}
+#iphone-frame .alba-overview-budget-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:4px}
+#iphone-frame #overview-spent-val{font-size:12px!important;color:var(--muted)!important;margin:0;font-weight:500}
+#iphone-frame .alba-context-panel{display:flex;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);padding:11px 12px;border-radius:16px}
+#iphone-frame .alba-context-main{display:flex;gap:10px;align-items:center;text-align:left;width:100%;min-height:40px}
+#iphone-frame .alba-context-main>svg{width:20px;height:20px;color:var(--accent-strong);flex:none}
+#iphone-frame .alba-context-main>div{min-width:0;flex:1}
+#iphone-frame .alba-context-main strong{display:block;font-size:13px;font-weight:650}
+#iphone-frame .alba-context-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px;margin-top:3px}
+#iphone-frame .alba-context-main>svg:last-child{width:16px;color:var(--muted)}
+#iphone-frame .alba-context-secondary{display:flex;align-items:center;gap:7px;background:var(--subtle);border-radius:10px;padding:9px 12px;font-size:12px;width:100%;font-weight:600}
+#iphone-frame .alba-context-secondary svg{width:17px;height:17px}
+#iphone-frame #alba-ios-overview-list .alba-ios-row{min-height:51px}
+#iphone-frame #alba-ios-overview-list .alba-ios-row-title{font-size:13px}
+#iphone-frame .alba-rate-toggle{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--subtle);padding:3px;border-radius:11px;margin-top:10px}
+#iphone-frame .alba-rate-choice{display:flex;justify-content:center;align-items:center;column-gap:6px;min-width:0;min-height:35px;padding:6px 4px;border-radius:9px;color:var(--muted);font-size:11px;font-weight:600}
+#iphone-frame .alba-rate-choice span{font-variant-numeric:tabular-nums;font-size:11px}
+#iphone-frame .alba-rate-choice.active{background:var(--panel);box-shadow:0 1px 4px #0001;color:var(--ink)}
+#iphone-frame .alba-rate-settings{display:grid;gap:8px;font-size:12px}
+#iphone-frame .alba-rate-settings input,#iphone-frame .alba-rate-settings select{width:100%;padding:10px}
+#iphone-frame .alba-quick-expense{display:grid;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+#iphone-frame .alba-quick-expense>label{font-weight:650;font-size:13px}
+#iphone-frame .alba-quick-expense form{display:flex;gap:7px}
+#iphone-frame #alba-quick-expense-input{flex:1;min-width:0;padding:10px 11px}
+#iphone-frame .alba-quick-expense form button{flex:none;min-width:43px;width:43px;border-radius:12px;background:var(--ink);color:var(--panel);display:grid;place-items:center}
+#iphone-frame .alba-quick-expense form button svg{width:18px;height:18px}
+#iphone-frame #alba-open-expense{font-size:12px;font-weight:600;text-align:left;color:var(--accent-strong);min-height:35px;display:flex;align-items:center;gap:6px}
+#iphone-frame #alba-open-expense svg{width:15px;height:15px}
+#iphone-frame #budget-remaining{font-size:30px!important;font-weight:660;letter-spacing:-.045em}
+#iphone-frame .alba-subtle-caption{font-size:11px;color:var(--muted);margin:4px 0}
+#iphone-frame .alba-backup-actions{display:grid;gap:7px;margin-top:12px}
+#iphone-frame .alba-backup-actions button{display:flex;align-items:center;gap:8px;text-align:left;width:100%;padding:11px;border-radius:10px;background:var(--subtle);font-size:12px;font-weight:600}
+#iphone-frame .alba-backup-actions svg{width:16px;height:16px}
+#iphone-frame #alba-last-backup{font-size:11px;color:var(--muted);line-height:1.4}
+#iphone-frame .alba-smart-preview{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--accent-strong);background:var(--accent-soft);border-radius:11px;padding:10px}
+#iphone-frame .alba-smart-preview svg{width:17px;height:17px;flex:none}
+#iphone-frame #inspo-add-form{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#iphone-frame .alba-filter-chip{min-height:32px;border-radius:24px;background:var(--subtle);color:var(--muted);font-size:11px;font-weight:600;padding:7px 11px;white-space:nowrap;flex:none}
+#iphone-frame .alba-filter-chip.active{background:var(--ink);color:var(--panel)}
+#iphone-frame #inspo-city-filter,#iphone-frame #inspo-group-mode{font-size:16px!important;padding:7px 9px;width:100%;min-height:40px}
+#iphone-frame .alba-inspo-group{margin-bottom:16px}
+#iphone-frame .alba-inspo-group h2{display:flex;align-items:center;gap:7px;line-height:1.3;font-size:15px!important;margin:0 0 8px}
+#iphone-frame .alba-inspo-group h2 span{font-size:11px;color:var(--muted);font-weight:500}
+#iphone-frame .alba-inspo-group-list{background:var(--panel);border-radius:17px;border:1px solid var(--line);overflow:hidden}
+#iphone-frame .alba-inspo-card{position:relative;padding:11px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px}
+#iphone-frame .alba-inspo-card:last-child{border-bottom:0}
+#iphone-frame .alba-inspo-card>div{min-width:0;flex:1}
+#iphone-frame .alba-inspo-main{width:100%;display:flex;align-items:flex-start;text-align:left;gap:10px;min-width:0}
+#iphone-frame .alba-inspo-glyph{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong)}
+#iphone-frame .alba-inspo-glyph svg{width:20px;height:20px}
+#iphone-frame .alba-inspo-main-text{min-width:0;flex:1}
+#iphone-frame .alba-inspo-main-text h3{overflow-wrap:anywhere;font-size:14px!important;font-weight:650;margin:3px 0}
+#iphone-frame .alba-inspo-main-text p,#iphone-frame .alba-inspo-main-text small{font-size:11px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+#iphone-frame .alba-inspo-main>svg{width:15px;height:15px;color:var(--muted);flex:none;margin-top:9px}
+#iphone-frame .alba-inspo-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px;color:var(--muted);font-size:10px}
+#iphone-frame .alba-inspo-status{background:var(--subtle);padding:2px 5px;border-radius:5px;font-size:10px;font-weight:550;color:var(--muted)}
+#iphone-frame .alba-inspo-status.booked{background:var(--accent-soft);color:var(--accent-strong)}
+#iphone-frame .alba-inspo-card [class*="chips"]{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0;font-size:11px;color:var(--muted)}
+#iphone-frame .alba-inspo-card [class*="actions"]{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:9px}
+#iphone-frame .alba-inspo-card [class*="actions"] button,#iphone-frame .alba-inspo-card [class*="actions"] a{display:flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:6px 8px;border-radius:9px;background:var(--subtle);color:var(--ink);font-size:11px;font-weight:550}
+#iphone-frame .alba-inspo-card [class*="actions"] svg{width:15px;height:15px}
+#iphone-frame .alba-inspo-card button.alba-inspo-plan{margin-left:auto;background:var(--ink);color:var(--panel);padding:6px 10px}
+#iphone-frame .alba-empty-inspo{padding:35px 10px;text-align:center;color:var(--muted);display:grid;justify-items:center;gap:7px;font-size:13px}
+#iphone-frame .alba-empty-inspo svg{width:25px;height:25px;stroke-width:1.5px}
+#iphone-frame .alba-inspo-note{font-size:11px;line-height:1.45;color:var(--muted);margin:5px 0;white-space:pre-wrap}
+@media(max-width:370px){#iphone-frame #home-view>header{padding-inline:10px!important}#iphone-frame #home-view>header>div:first-child{gap:6px}#iphone-frame .alba-brand-icon{width:38px;height:38px;flex-basis:38px}#iphone-frame .alba-brand-sync small{display:none}#iphone-frame #home-view>header .font-alba{font-size:20px!important}#iphone-frame .tab-content{padding-inline:12px!important}}
+@media(prefers-reduced-motion:reduce){#iphone-frame .alba-sheet-modal,#iphone-frame .alba-sheet-content{animation:none!important;transition:none!important}#iphone-frame nav.ios-tab-blur::before{transition:none!important}}
+#iphone-frame #tab-inspirations .alba-inspo-record{display:flex;gap:9px;padding:12px!important;align-items:flex-start}
+#iphone-frame .alba-inspo-record .alba-inspo-content{min-width:0;flex:1}
+#iphone-frame .alba-inspo-record .alba-inspo-select{padding-top:9px}
+#iphone-frame .alba-inspo-record .alba-inspo-duplicate{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:4px 6px;margin:5px 0;background:var(--accent-soft);color:var(--accent-strong);border-radius:5px}
+#iphone-frame .alba-inspo-duplicate svg{width:13px;height:13px}
+#iphone-frame .alba-inspo-details{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0;color:var(--muted);font-size:11px}
+#iphone-frame .alba-inspo-details span{padding:4px 6px;border-radius:6px;background:var(--subtle)}
+#iphone-frame .alba-inspo-notes{white-space:pre-wrap;font-size:12px;color:var(--muted);line-height:1.4;margin-top:6px;overflow-wrap:anywhere}
+#iphone-frame .alba-inspo-actions,#iphone-frame .alba-inspo-votes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
+#iphone-frame .alba-inspo-actions button,#iphone-frame .alba-inspo-actions a,#iphone-frame .alba-inspo-votes button{display:flex;align-items:center;gap:4px;min-height:34px;padding:6px 8px;background:var(--subtle);border-radius:9px;font-size:11px;font-weight:550;color:var(--ink)}
+#iphone-frame .alba-inspo-actions svg,#iphone-frame .alba-inspo-votes svg{width:15px;height:15px}
+#iphone-frame .alba-inspo-actions .alba-inspo-plan{margin-left:auto;background:var(--ink);color:var(--panel);padding:6px 10px}
+#iphone-frame .alba-inspo-votes button.active{background:var(--accent-soft);color:var(--accent-strong)}
+#iphone-frame #trip-header-editable h1{font-size:23px!important}
+#iphone-frame .alba-ios-converter .grid>div{padding:7px 10px!important;border:0!important;background:var(--subtle)!important}
+#iphone-frame .alba-ios-converter input:not([type=checkbox]):not([type=file]){border:0!important;background:transparent!important;padding:0!important;font-size:18px!important}
+#iphone-frame .alba-inspo-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#iphone-frame .alba-inspo-filters label{display:flex;align-items:center;gap:5px;min-width:0;position:relative}
+#iphone-frame .alba-inspo-filters label svg{display:none}
+#iphone-frame .alba-inspo-filters select{font-size:14px!important}
+#iphone-frame .alba-inspo-group-list .alba-inspo-record:last-child{border-bottom:0!important}
+#iphone-frame .alba-pace{width:100%;display:grid;gap:12px}
+#iphone-frame .alba-pace-top{display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center}
+#iphone-frame .alba-pace-top>strong{grid-row:span 2;font-size:22px!important;text-align:right}
+#iphone-frame .alba-pace-top small{font-size:11px;color:var(--muted)}
+#iphone-frame .alba-pace-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#iphone-frame .alba-pace-pair span{display:flex;flex-direction:column;background:var(--subtle);padding:9px;border-radius:10px;font-size:11px!important}
+#iphone-frame .alba-pace-pair b{font-size:13px;color:var(--ink);margin-top:3px;font-variant-numeric:tabular-nums}
+#iphone-frame .alba-pace-projection{display:flex;align-items:center;gap:6px}
+#iphone-frame .alba-pace-projection svg{width:15px;height:15px;color:var(--accent-strong)}
+#iphone-frame .alba-pace-projection.is-over{padding:8px;border-radius:8px;background:var(--accent-soft)}
+#iphone-frame .alba-pace-projection.is-over span{color:var(--accent-strong)}
+#iphone-frame .alba-overview-module-open{display:block!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+#iphone-frame .alba-overview-module-open .overview-drag-handle{display:none!important}
+#iphone-frame #tab-budget>.bg-zinc-900{background:#292521!important;border-radius:18px!important}
+#iphone-frame.theme-dark #tab-budget>.bg-zinc-900{background:#292521!important}
+#iphone-frame.theme-dark .alba-ios-converter .grid>div,#iphone-frame.theme-dark .alba-rate-choice.active,#iphone-frame.theme-dark .alba-overview-one-budget>div,#iphone-frame.theme-dark .alba-overview-one-budget>button{background:var(--panel)!important;color:var(--ink)!important}
+#iphone-frame.theme-dark #trip-header-editable button,#iphone-frame.theme-dark #companions-pill,#iphone-frame.theme-dark .alba-trip-topbar button:not([onclick="exitTripToHome()"]){background:var(--subtle)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#iphone-frame.theme-dark .alba-ios-converter input:not([type=checkbox]):not([type=file]){background:transparent!important}
+#iphone-frame #alba-ios-overview-list .alba-ios-row[data-empty="true"]{display:flex}
+#iphone-frame .alba-sheet-modal:not(.hidden)>.alba-sheet-content{animation-fill-mode:backwards!important}
+#iphone-frame .alba-qr-fullscreen>div{max-width:min(100%,500px)!important}
+#iphone-frame .alba-inspo-filters select{font-size:16px!important}

@@ -201,8 +201,7 @@
     return free.filter(([a,b])=>b-a>=60 && a<19*60);
   }
   function getBudget(trip,ctx) {
-    const total=Number(trip.totalBudget)||0, spent=(trip.expenses||[]).reduce((s,e)=>s+(Number(e.amountEur)||0),0);
-    const remaining=total-spent;
+    const {total,spent,remaining}=albaBudgetTotals(trip);
     const allDays=getDays(trip);const dated=allDays.some(d=>dayDate(trip,d));const days=allDays.filter(d=>!dayDate(trip,d)||dayDate(trip,d)>=(ctx.date||dateISO())).length || (dated?0:Math.max(1,Number(trip.duration)||1));
     const cap=ctx.intent.budget;let capEUR=null;
     if(cap?.currency==='EUR')capEUR=cap.value;else if(cap?.currency===trip.currency&&Number(trip.rate)>0)capEUR=cap.value/Number(trip.rate);
@@ -426,7 +425,7 @@
     const dateText=tomorrowDay?'Demain':todayDay?'Aujourd’hui':date?'Le '+dateLabel(date):'Ta prochaine journée';
     const events=occupation(trip,day,date);
     const weatherCopy=wx?((fresh?'':'Dernière prévision · ')+wx.label+' · '+fmt(wx.max)+'°'):(city?city:'Ajoute une ville à ta journée');
-    live.innerHTML='<div class="alba-live-eyebrow"><span><i data-lucide="compass"></i> ALBA LIVE</span><span>'+E(dateText)+'</span></div><div class="alba-live-body"><div><h2>'+(isRain?'Un plan B pour la pluie.':events.length?'Ta journée, à ton rythme.':'Et si on préparait la suite ?')+'</h2><p>'+E(weatherCopy)+(events.length?' · '+events.length+' événement(s)':'')+'</p></div><button type="button" class="alba-live-arrow" aria-label="Ouvrir le copilote" onclick="openAiPlannerModal(\''+(tomorrowDay?'tomorrow':'default')+'\')"><i data-lucide="'+(isRain?'cloud-rain':'arrow-up-right')+'"></i></button></div><button type="button" class="alba-live-question" onclick="openAiPlannerModal(\'tomorrow\')"><i data-lucide="message-circle"></i><span>Que faire demain ?</span><i data-lucide="chevron-right"></i></button>';
+    live.innerHTML='<div class="alba-live-eyebrow"><span><i data-lucide="compass"></i> Copilote</span><span>'+E(dateText)+'</span></div><div class="alba-live-body"><div><h2>'+(isRain?'Un plan B pour la pluie.':events.length?'Ta journée, à ton rythme.':'Et si on préparait la suite ?')+'</h2><p>'+E(weatherCopy)+(events.length?' · '+events.length+' événement(s)':'')+'</p></div><button type="button" class="alba-live-arrow" aria-label="Ouvrir le copilote" onclick="openAiPlannerModal(\''+(tomorrowDay?'tomorrow':'default')+'\')"><i data-lucide="'+(isRain?'cloud-rain':'arrow-up-right')+'"></i></button></div><button type="button" class="alba-live-question" onclick="openAiPlannerModal(\'tomorrow\')"><i data-lucide="message-circle"></i><span>Que faire demain ?</span><i data-lucide="chevron-right"></i></button>';
     icons();
     // Only proactive weather for an active dated trip with explicit city on that day; provider cache limits repeated requests.
     if(!wx&&tomorrowDay&&trip.daysMeta?.[tomorrowDay]?.weatherLocation&&navigator.onLine){

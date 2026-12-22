@@ -16,7 +16,7 @@
     <script defer src="./assets/vendor/supabase.js?v=26"></script>
     <script defer src="./assets/vendor/leaflet.js?v=26"></script>
     <script defer src="./assets/vendor/lucide.js?v=26"></script>
-    <link rel="stylesheet" href="./assets/alba.css?v=27">
+    <link rel="stylesheet" href="./assets/alba.css?v=28">
 </head>
 <body class="bg-zinc-200/80 text-ink antialiased min-h-screen flex items-center justify-center p-0 sm:p-6 selection:bg-sand/20">
     <div id="alba-launch-screen" aria-hidden="true"><div class="alba-launch-mark">ALBA</div><div class="alba-launch-dot"></div></div>
@@ -57,30 +57,15 @@
             <!-- BANNIÈRE DE MARQUE ALBA TRAVEL (STYLE WANDERLOG) -->
             <header class="bg-brandBg border-b border-brandBorder px-5 safe-top-pad pb-4 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-3 select-none pt-1">
-                    <!-- Logo Boussole & Carte Pliée Vectoriel Exact -->
-                    <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
-                        <svg viewBox="0 0 170 165" class="w-11 h-11" fill="none" stroke="#B77A5F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M 75 140 A 65 65 0 1 1 118 27"/>
-                            <path d="M 75 128 A 53 53 0 1 1 108 35"/>
-                            <polyline points="118,27 152,14 152,138 118,150 75,140"/>
-                            <line x1="118" y1="27" x2="118" y2="150"/>
-                            <polygon points="75,8 83,68 75,75 67,68" fill="#EBDEC5"/>
-                            <polygon points="8,75 68,67 75,75 68,83" fill="#EBDEC5"/>
-                            <polygon points="36,36 72,64 64,72" fill="#EBDEC5"/>
-                            <circle cx="75" cy="75" r="10" fill="#EBDEC5"/>
-                            <path d="M 38 128 C 42 98, 96 96, 98 66 C 100 44, 86 34, 108 28"/>
-                            <path d="M 62 138 C 66 112, 114 108, 116 74 C 118 54, 106 44, 118 38"/>
-                            <path d="M 50 132 C 55 112, 92 104, 104 82" stroke-dasharray="7 7" stroke-width="3.5"/>
-                        </svg>
-                    </div>
+                    <div class="alba-brand-icon"><img src="./icon-512.png" alt="Logo ALBA" width="44" height="44"></div>
                     <!-- Texte ALBA TRAVEL à droite du logo -->
-                    <div class="flex flex-col justify-center leading-none">
+                    <div class="alba-brand-wordmark flex flex-col justify-center leading-none">
                         <span class="font-alba text-ink text-[22px] font-normal tracking-[0.05em] inline-block" style="transform: scaleY(1.24);">ALBA</span>
                         <span class="text-ink text-[8px] font-medium tracking-[0.28em] text-center mt-1">TRAVEL</span>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 mt-1">
+                <div class="alba-brand-actions flex items-center gap-2 mt-1"><span id="alba-brand-sync" class="alba-brand-sync" title="Synchronisation"><span></span><small>Local</small></span>
                 <button onclick="openPreferencesModal()" aria-label="Préférences d’affichage" class="w-9 h-9 rounded-full bg-white/70 border border-brandBorder flex items-center justify-center text-ink active:scale-95 transition"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></button>
                 <button onclick="openCreateTripModal()" class="bg-ink text-white text-xs font-semibold px-3.5 py-2.5 rounded-full flex items-center gap-1.5 shadow-xs active:scale-95 transition">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nouveau
@@ -171,12 +156,12 @@
                 <!-- TAB 1: APERÇU (CONVERTISSEUR EN 1ER)   -->
                 <!-- ====================================== -->
                 <section id="tab-apercu" class="tab-content px-5 pt-4 space-y-4">
-                    <header class="flex items-start justify-between long-press-hint" id="trip-header-editable" title="Appui long pour modifier le titre ou sous-titre">
+                    <header class="flex items-start justify-between long-press-hint" id="trip-header-editable">
                         <div class="flex-1 pr-2">
                             <div class="flex items-center gap-2 mb-1">
                                 <span id="trip-countdown-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sandLight text-sand border border-sand/20">J-12</span>
                                 <span id="trip-duration-label" class="text-xs text-muted">10 jours</span>
-                                <span class="text-[9px] text-muted bg-white px-1.5 py-0.5 rounded border border-borderSubtle">Appui long : éditer</span>
+                                
                             </div>
                             <h1 id="trip-title-display" class="text-2xl font-bold tracking-tight text-ink">Omani Dreams</h1>
                             <p id="trip-subtitle-display" class="text-xs text-muted mt-0.5">Oman • Mascate, Nizwa & Wadi Shab</p>
@@ -197,13 +182,13 @@
 
                     <div id="trip-readiness-card" class="bg-white rounded-2xl border border-borderSubtle p-4 space-y-3">
                         <div class="flex items-start justify-between gap-3">
-                            <div><p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-sand">ALBA · Préparation</p><h2 class="text-sm font-bold text-ink mt-1">Prêt(e) pour le départ ?</h2><p id="trip-readiness-summary" class="text-[10px] text-muted mt-1">Analyse de ton voyage…</p></div>
+                            <div><p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-sand">Préparation</p><h2 class="text-sm font-bold text-ink mt-1">Prêt(e) pour le départ ?</h2><p id="trip-readiness-summary" class="text-[10px] text-muted mt-1">Analyse de ton voyage…</p></div>
                             <div id="alba-readiness-ring" class="alba-readiness-ring shrink-0"><div><span id="trip-readiness-score" class="text-2xl font-semibold text-ink tabular-nums">—</span><span class="text-[10px] text-muted">/ 100</span></div></div>
                         </div>
                         <div class="h-2 rounded-full bg-stoneBg overflow-hidden"><div id="trip-readiness-progress" class="h-full rounded-full bg-sand transition-all duration-300" style="width:0%"></div></div>
                         <div id="trip-readiness-items" class="space-y-2"></div>
                         <div id="trip-readiness-alerts" class="space-y-2 border-t border-borderSubtle pt-3"></div>
-                        <p class="text-[9px] text-muted border-t border-borderSubtle pt-2">Le score se met à jour avec les informations enregistrées. Les éléments non concernés par ton voyage ne sont pas pénalisés.</p>
+                        
                     </div>
 
                     <div class="bg-white rounded-2xl border border-borderSubtle p-3 space-y-3">
@@ -250,16 +235,16 @@
                                 <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
                             </div>
                             <p id="overview-spent-val" class="text-base font-bold text-ink">0 € dépensés</p>
-                            <p class="text-[10px] text-muted mt-1.5">Voir le détail du budget →</p>
+                            
                         </div>
 
                         <div onclick="switchTab('budget')" class="bg-white rounded-2xl p-3.5 border border-borderSubtle cursor-pointer active:scale-[0.98] transition">
                             <div class="flex items-center justify-between text-muted mb-1.5">
-                                <span class="text-[11px] font-medium">Reste Budget</span>
+                                <span class="text-[11px] font-medium">Budget restant</span>
                                 <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
                             </div>
-                            <p id="overview-budget-val" class="text-base font-bold text-ink">0 €</p>
-                            <p id="overview-budget-sub" class="text-[10px] text-muted mt-1.5">sur 1 800 €</p>
+                            <p id="overview-budget-val" class="text-base font-bold text-ink">—</p>
+                            <p id="overview-budget-sub" class="text-[10px] text-muted mt-1.5"></p>
                         </div>
                     </div>
 
@@ -399,7 +384,7 @@
                 <section id="tab-inspirations" class="tab-content hidden px-5 pt-4 space-y-5">
                     <header>
                         <h1 class="text-2xl font-bold tracking-tight text-ink">Inspirations</h1>
-                        <p class="text-xs text-muted mt-0.5">Toutes les adresses que tu veux découvrir.</p>
+                        
                     </header>
 
                     <div class="alba-inspo-toolbar"><label class="alba-search"><i data-lucide="search"></i><input id="inspo-search" type="search" placeholder="Rechercher une adresse…" oninput="renderInspirations()" aria-label="Rechercher une inspiration"></label><button id="inspo-add-toggle" class="alba-primary" onclick="toggleInspoAdd()" aria-expanded="false" aria-controls="inspo-add-form"><i data-lucide="plus"></i> Ajouter</button></div>
@@ -407,15 +392,17 @@
                         <div class="relative flex items-center">
                             <i data-lucide="link" class="w-4 h-4 text-muted absolute left-3"></i>
                             <input id="inspo-url-input" type="url" placeholder="Coller lien TikTok, Instagram, Booking, Maps..." class="w-full bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl pl-9 pr-16 py-2.5 border border-borderSubtle focus:outline-none focus:border-sand transition">
-                            <button type="button" onclick="pasteDemoLink()" class="absolute right-2 text-[10px] font-medium bg-white border border-borderSubtle text-muted hover:text-ink px-2 py-1 rounded-lg transition">Exemple</button>
+                            <button type="button" onclick="albaSmartPaste()" class="absolute right-2 text-[10px] font-medium bg-white border border-borderSubtle text-muted hover:text-ink px-2 py-1 rounded-lg transition">Coller</button>
                         </div>
 
+                        <div id="alba-smart-preview" class="alba-smart-preview hidden" role="status"></div>
                         <div class="grid grid-cols-2 gap-2">
                             <input id="inspo-title-input" type="text" placeholder="Nom du lieu ou spot" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                             <input id="inspo-address-input" type="text" placeholder="Adresse complète" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <input id="inspo-city-input" type="text" placeholder="Ville (ex. Alger)" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
+                            <input id="inspo-neighborhood-input" type="text" placeholder="Quartier (facultatif)" class="bg-stoneBg text-xs text-ink rounded-xl px-3 py-2 border border-borderSubtle">
                             <input id="inspo-phone-input" type="tel" inputmode="tel" placeholder="Téléphone" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                             <input id="inspo-whatsapp-input" type="tel" inputmode="tel" placeholder="WhatsApp (indicatif pays)" class="bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-sand">
                         </div>
@@ -471,8 +458,8 @@
                     <div id="inspo-cat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
 
                     <div class="alba-selection-bar"><button type="button" id="inspo-select-toggle" onclick="toggleInspoSelection()" class="alba-small-action">Sélectionner</button><button type="button" id="inspo-clear-filter" onclick="clearInspoFilters()" class="alba-small-action">Réinitialiser les filtres</button></div>
-                    <div id="inspo-batch-panel" class="hidden alba-batch"><div class="flex items-center justify-between"><strong id="inspo-selection-count">0 sélection</strong><button onclick="selectVisibleInspirations()" class="alba-small-action">Tout sélectionner</button></div><div class="grid grid-cols-2 gap-2"><input id="inspo-batch-city" placeholder="Ville de destination" aria-label="Ville"><select id="inspo-batch-category" aria-label="Catégorie"><option value="">Catégorie inchangée</option></select></div><button onclick="applyInspoBatch()" class="alba-primary">Appliquer aux éléments sélectionnés</button></div>
-                    <div id="inspirations-list" class="space-y-2.5"></div>
+                    <div id="inspo-batch-panel" class="hidden alba-batch"><div class="flex items-center justify-between"><strong id="inspo-selection-count">0 sélection</strong><button onclick="selectVisibleInspirations()" class="alba-small-action">Tout sélectionner</button></div><div class="grid grid-cols-2 gap-2"><input id="inspo-batch-city" placeholder="Ville de destination" aria-label="Ville"><select id="inspo-batch-category" aria-label="Catégorie"><option value="">Catégorie inchangée</option></select></div><select id="inspo-batch-status" aria-label="Statut"><option value="">Statut inchangé</option><option value="unorganized">À trier (retirer du programme ?)</option><option value="booked">Marquer réservé</option><option value="unbooked">Retirer la réservation</option><option value="planned">Programmer les idées sélectionnées</option></select><button onclick="applyInspoBatch()" class="alba-primary">Appliquer aux éléments sélectionnés</button></div>
+                    <div class="alba-inspo-filters"><label for="inspo-city-filter"><i data-lucide="map-pin"></i><select id="inspo-city-filter" aria-label="Filtrer par ville"><option value="">Toutes les villes</option></select></label><label for="inspo-group-mode"><i data-lucide="layers"></i><select id="inspo-group-mode" aria-label="Regrouper les idées"><option value="city">Par ville</option><option value="neighborhood">Par quartier</option><option value="none">Liste</option></select></label></div><div id="inspirations-list" class="space-y-2.5"></div>
                     <section id="inspo-cities-section" class="pt-4 space-y-3">
                         <div class="flex items-center justify-between"><div><h2 class="text-sm font-bold text-ink">Villes du voyage</h2><p id="inspo-city-filter-label" class="text-[10px] text-muted">Toutes les villes · Retrouve tes inspirations par ville</p></div><i data-lucide="map-pin" class="w-4 h-4 text-sand"></i></div>
                         <div class="flex gap-2"><input id="inspo-new-city" type="text" placeholder="Ajouter une ville…" class="min-w-0 flex-1 bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle"><button type="button" onclick="addInspirationCity()" class="rounded-xl bg-ink text-white text-xs font-semibold px-4">Ajouter</button></div>
@@ -481,13 +468,13 @@
                 </section>
 
                 <!-- ====================================== -->
-                <!-- TAB 3: ITINÉRAIRE + ALBA MAP -->
+                <!-- TAB 3: ITINÉRAIRE + Carte -->
                 <!-- ====================================== -->
                 <section id="tab-itineraire" class="tab-content hidden px-5 pt-4 space-y-4">
                     <header class="flex items-center justify-between">
                         <div>
                             <h1 class="text-2xl font-bold tracking-tight text-ink">Itinéraire</h1>
-                            <p class="text-xs text-muted mt-0.5">Ton programme, jour par jour.</p>
+                            
                         </div>
                         <div class="flex items-center gap-1.5">
                             <!-- Bouton Carte interactive à côté du + -->
@@ -501,11 +488,11 @@
                         </div>
                     </header>
 
-                    <!-- ALBA MAP — carte et calcul routier -->
+                    <!-- Carte — carte et calcul routier -->
                     <div id="itinerary-map-wrapper" class="hidden -mx-5 bg-white border-y border-borderSubtle">
                         <div class="px-5 pt-4 pb-3 space-y-3">
                             <div class="flex items-start justify-between gap-3">
-                                <div><p class="text-[10px] uppercase tracking-[.18em] font-bold text-sand">ALBA MAP</p><h2 class="text-lg font-bold text-ink">Votre voyage, en un coup d’œil</h2><p id="map-status" class="text-[10px] text-muted mt-0.5">Localisation des étapes et calcul des routes</p></div>
+                                <div><p class="text-[10px] uppercase tracking-[.18em] font-bold text-sand">Carte</p><h2 class="text-lg font-bold text-ink">Votre voyage, en un coup d’œil</h2><p id="map-status" class="text-[10px] text-muted mt-0.5">Localisation des étapes et calcul des routes</p></div>
                                 <button onclick="toggleItineraryMap()" class="w-8 h-8 rounded-full bg-stoneBg text-muted flex items-center justify-center" aria-label="Fermer la carte"><i data-lucide="x" class="w-4 h-4"></i></button>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
@@ -524,7 +511,7 @@
                         <div class="px-5 py-4 space-y-3">
                             <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-ink">Étapes & trajets</h3><span id="map-stop-count" class="text-[10px] text-muted">0 étape</span></div>
                             <div id="map-route-details" class="space-y-2"><p class="text-[11px] text-muted">Ajoutez une étape avec une adresse pour construire votre itinéraire.</p></div>
-                            <p class="text-[9px] leading-relaxed text-muted">Les lieux sont géolocalisés à partir de leur adresse. Les itinéraires routiers sont calculés via OpenStreetMap / OSRM ; la disponibilité dépend de leurs services publics. Vérifiez toujours les conditions réelles de circulation avant de partir.</p>
+                            
                         </div>
                     </div>
 
@@ -656,7 +643,7 @@
                     <header class="flex items-center justify-between">
                         <div>
                             <h1 class="text-2xl font-bold tracking-tight text-ink">Budget</h1>
-                            <p class="text-xs text-muted mt-0.5">Suivi CB / Espèces & partage des frais</p>
+                            
                         </div>
                         <button onclick="openCurrencyEditModal()" class="text-[11px] font-semibold text-ink bg-white px-3 py-1.5 rounded-full border border-borderSubtle flex items-center gap-1 active:scale-95 transition">
                             <i data-lucide="coins" class="w-3 h-3 text-sand"></i> Modifier devise
@@ -721,7 +708,7 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <span class="text-xs font-bold text-ink">Répartition des dépenses</span>
-                                <p class="text-[10px] text-muted">Sélectionne une catégorie pour filtrer.</p>
+                                
                             </div>
                             <div class="bg-stoneBg p-0.5 rounded-lg border border-borderSubtle flex text-[10px] font-semibold">
                                 <button id="chart-mode-cat" onclick="setBudgetChartMode('category')" class="px-2.5 py-1 rounded-md bg-white text-ink shadow-2xs transition">Catégorie</button>
@@ -731,6 +718,7 @@
                         <div id="budget-chart-container" class="space-y-2 pt-1"></div>
                     </div>
 
+                    <section id="alba-quick-expense" class="alba-quick-expense"><label for="alba-quick-expense-input">Nouvelle dépense</label><form id="alba-quick-expense-form"><input id="alba-quick-expense-input" type="text" autocomplete="off" placeholder="45 dîner cash" aria-label="Saisie rapide d’une dépense"><button type="submit" aria-label="Préparer la dépense"><i data-lucide="arrow-up"></i></button></form><button type="button" id="alba-open-expense"><i data-lucide="plus"></i> Saisie détaillée</button></section>
                     <!-- Add Expense Form (with CB / Espèces) -->
                     <div class="bg-white rounded-2xl p-4 border border-borderSubtle space-y-3">
                         <span class="text-xs font-semibold text-ink block">Nouvelle dépense</span>
@@ -765,7 +753,7 @@
                         <div id="expense-split-picker" class="hidden rounded-xl border border-borderSubtle bg-stoneBg p-3 space-y-2">
                             <div class="flex items-center justify-between"><span class="text-[11px] font-semibold text-ink">Partager cette dépense avec</span><button type="button" onclick="selectAllExpenseParticipants()" class="text-[10px] font-semibold text-sand">Tout le monde</button></div>
                             <div id="expense-split-people" class="flex flex-wrap gap-2"></div>
-                            <p class="text-[9px] text-muted">La dépense sera répartie à parts égales entre les personnes sélectionnées.</p>
+                            
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <select id="exp-day-select" class="bg-stoneBg text-xs text-ink rounded-xl px-2.5 py-2 border border-borderSubtle focus:outline-none">
@@ -936,7 +924,7 @@
                 </div>
                 <input id="edit-inspo-title" type="text" placeholder="Nom du lieu" class="w-full bg-stoneBg text-xs font-semibold text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <input id="edit-inspo-url" type="url" placeholder="Lien TikTok, Instagram, Booking..." class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
-                <input id="edit-inspo-city" type="text" placeholder="Ville" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
+                <input id="edit-inspo-city" type="text" placeholder="Ville" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle"><input id="edit-inspo-neighborhood" type="text" placeholder="Quartier" class="bg-stoneBg text-xs text-ink rounded-xl px-3 py-2 border border-borderSubtle">
                 <input id="edit-inspo-address" type="text" placeholder="Adresse" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <div class="grid grid-cols-2 gap-2">
                     <input id="edit-inspo-phone" type="tel" inputmode="tel" placeholder="Téléphone" class="bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
@@ -1135,14 +1123,15 @@
                         <input id="edit-curr-code" type="text" class="w-full bg-stoneBg text-xs font-bold text-ink rounded-xl px-3 py-2.5 border border-borderSubtle uppercase">
                     </div>
                     <div>
-                        <label class="text-[10px] text-muted block mb-1">Taux (1€ =)</label>
-                        <input id="edit-curr-rate" type="number" step="0.01" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
+                        <label class="text-[10px] text-muted block mb-1">Taux officiel (1 € =)</label>
+                        <input id="edit-curr-rate" type="number" min="0.000001" step="any" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                     </div>
                     <div>
                         <label class="text-[10px] text-muted block mb-1">Budget (€)</label>
-                        <input id="edit-curr-budget" type="number" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
+                        <input id="edit-curr-budget" type="number" min="0" step="0.01" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                     </div>
                 </div>
+                <div class="alba-rate-settings"><label for="edit-curr-rate-parallel">Taux parallèle (facultatif)</label><input id="edit-curr-rate-parallel" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="1 € = …"><label for="edit-curr-rate-mode">Taux à utiliser</label><select id="edit-curr-rate-mode"><option value="official">Officiel</option><option value="parallel">Parallèle</option></select></div>
                 <button onclick="saveCurrencySettings()" class="w-full bg-ink text-white text-xs font-semibold py-3 rounded-xl">Mettre à jour</button>
             </div>
         </div>
@@ -1189,7 +1178,7 @@
                         <input id="new-trip-curr" type="text" value="EUR" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2 border border-borderSubtle uppercase">
                     </div>
                     <div>
-                        <label class="text-[10px] text-muted block mb-1">Taux (1€ =)</label>
+                        <label class="text-[10px] text-muted block mb-1">Taux officiel (1 € =)</label>
                         <input id="new-trip-rate" type="number" step="0.01" value="1" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2 border border-borderSubtle">
                     </div>
                     <div>
@@ -1217,11 +1206,11 @@
             <button onclick="closeModal('qr-modal')" class="absolute top-12 right-6 w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
-            <span class="text-[11px] font-semibold uppercase tracking-widest text-sand mb-2">Pass & Justificatif Hors-ligne</span>
+            <span class="text-[11px] font-semibold uppercase tracking-widest text-sand mb-2">Justificatif</span>
             <h3 id="qr-modal-title" class="text-lg font-bold text-white mb-4">Billet</h3>
             <div class="bg-white p-4 rounded-3xl shadow-2xl max-w-[280px] w-full flex flex-col items-center">
                 <img id="qr-modal-img" src="" alt="QR Code" class="w-full h-auto rounded-2xl object-contain max-h-64">
-                <p id="qr-modal-sub" class="text-xs text-muted mt-3 font-medium">Luminosité recommandée pour le scan</p>
+                <p id="qr-modal-sub" class="text-xs text-muted mt-3 font-medium"></p>
             </div>
         </div>
 
@@ -1244,10 +1233,11 @@
                         <select id="assign-day-select" class="w-full bg-stoneBg text-xs font-medium text-ink rounded-xl px-3 py-2.5 border border-borderSubtle"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-muted mb-1">Horaire (trajet calculé automatiquement)</label>
+                        <label class="block text-xs font-medium text-muted mb-1">Horaire</label>
                         <input id="assign-time-input" type="time" value="16:30" class="w-full bg-stoneBg text-xs font-medium text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                     </div>
                 </div>
+                <p id="assign-suggestion" class="alba-assign-suggestion" role="status"></p>
                 <button onclick="confirmAssignInspiration()" class="w-full bg-ink text-white text-xs font-semibold py-3 rounded-xl">Confirmer</button>
             </div>
         </div>
@@ -1323,7 +1313,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h3 class="text-base font-bold text-ink">Modèles de checklists</h3>
-                        <p class="text-[10px] text-muted">Appui long sur un modèle pour le renommer ou le supprimer</p>
+                        
                     </div>
                     <button onclick="closeModal('templates-modal')" class="w-7 h-7 rounded-full bg-stoneBg flex items-center justify-center text-muted">
                         <i data-lucide="x" class="w-4 h-4"></i>
@@ -1405,7 +1395,7 @@
                         <button type="submit" class="alba-assistant-send" aria-label="Envoyer"><i data-lucide="arrow-up"></i></button>
                     </form>
                     <button type="button" id="alba-assistant-chatgpt" class="alba-assistant-continue"><i data-lucide="message-circle"></i> Approfondir avec ChatGPT <i data-lucide="arrow-up-right"></i></button>
-                    <p class="alba-assistant-disclosure">Analyse locale · pas de modèle génératif intégré. Météo et lieux en ligne si disponibles.</p>
+                    <button type="button" class="alba-assistant-info" onclick="openCopilotInfo()" aria-label="À propos du copilote"><i data-lucide="info"></i> À propos</button>
                 </footer>
             </section>
         </div>
@@ -1419,7 +1409,7 @@
                 <input id="reminder-title" type="text" maxlength="100" placeholder="Ex. Vérifier les passeports et les billets" class="w-full bg-stoneBg rounded-xl px-3 py-2.5 text-xs">
                 <button onclick="saveTripReminder()" class="w-full bg-ink text-white rounded-xl py-3 text-xs font-semibold">Enregistrer le rappel</button>
                 <div id="trip-reminders-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
-                <p class="text-[9px] text-muted">Les rappels sont synchronisés avec ton compte. Les notifications locales se déclenchent lorsque l’application est ouverte ou revient au premier plan ; les notifications push quand l’application est fermée nécessitent une configuration serveur supplémentaire.</p>
+                
             </div>
         </div>
 
@@ -1440,21 +1430,21 @@
         <div id="preferences-modal" class="hidden absolute inset-0 z-50 bg-zinc-950/50 backdrop-blur-[2px] flex items-end justify-center">
             <div class="bg-white w-full rounded-t-3xl p-5 pb-8 space-y-4 shadow-xl">
                 <div class="w-10 h-1 bg-zinc-200 rounded-full mx-auto"></div>
-                <div class="flex items-center justify-between"><div><h3 class="text-base font-bold text-ink">Préférences d’affichage</h3><p class="text-[11px] text-muted mt-0.5">Choisis l’ambiance la plus confortable pour tes yeux.</p></div><button onclick="closeModal('preferences-modal')" class="w-8 h-8 rounded-full bg-stoneBg flex items-center justify-center text-muted"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+                <div class="flex items-center justify-between"><div><h3 class="text-base font-bold text-ink">Préférences d’affichage</h3></div><button onclick="closeModal('preferences-modal')" class="w-8 h-8 rounded-full bg-stoneBg flex items-center justify-center text-muted"><i data-lucide="x" class="w-4 h-4"></i></button></div>
                 <div class="grid grid-cols-3 gap-2">
                     <button onclick="setTheme('light')" data-theme-choice="light" class="theme-choice border border-borderSubtle rounded-2xl p-3 text-center"><i data-lucide="sun" class="w-5 h-5 mx-auto mb-1"></i><span class="text-[11px] font-semibold">Clair</span></button>
                     <button onclick="setTheme('dark')" data-theme-choice="dark" class="theme-choice border border-borderSubtle rounded-2xl p-3 text-center"><i data-lucide="moon" class="w-5 h-5 mx-auto mb-1"></i><span class="text-[11px] font-semibold">Sombre</span></button>
                     <button onclick="setTheme('system')" data-theme-choice="system" class="theme-choice border border-borderSubtle rounded-2xl p-3 text-center"><i data-lucide="smartphone" class="w-5 h-5 mx-auto mb-1"></i><span class="text-[11px] font-semibold">Système</span></button>
                 </div>
-                <p class="text-[10px] text-muted">Le choix est enregistré sur cet appareil. « Système » suit automatiquement l’apparence de ton iPhone.</p>
+                
                 <div class="border-t border-borderSubtle pt-4 space-y-2.5">
-                    <div><h4 class="text-sm font-bold text-ink">Stockage des voyages</h4><p class="text-[10px] text-muted">Par défaut, tes voyages sont enregistrés sur cet appareil et synchronisés dans ton espace ALBA pour les retrouver sur tes autres appareils.</p></div>
+                    <div><h4 class="text-sm font-bold text-ink">Stockage des voyages</h4></div>
                     <div class="grid grid-cols-2 gap-2">
                         <button onclick="setStorageMode('local')" data-storage-choice="local" class="storage-choice border border-borderSubtle rounded-2xl p-3 text-left"><span class="text-xs font-bold text-ink">🔒 ALBA Local</span><span class="block text-[10px] text-muted mt-1">Sans compte, sans synchronisation</span></button>
                         <button onclick="setStorageMode('hybrid')" data-storage-choice="hybrid" class="storage-choice border border-borderSubtle rounded-2xl p-3 text-left"><span class="text-xs font-bold text-ink">☁️ ALBA Cloud</span><span class="block text-[10px] text-muted mt-1">Recommandé · sauvegarde + partage</span></button>
                     </div>
                     <p id="storage-mode-status" class="text-[10px] text-muted">Mode actuel : synchronisation cloud activée.</p>
-                    <button onclick="saveToCloudNow()" class="w-full mt-2 border border-borderSubtle bg-stoneBg text-ink text-[11px] font-semibold py-2.5 rounded-xl">Sauvegarder maintenant</button>
+                    <button onclick="saveToCloudNow()" class="w-full mt-2 border border-borderSubtle bg-stoneBg text-ink text-[11px] font-semibold py-2.5 rounded-xl">Sauvegarder maintenant</button><div class="alba-backup-actions"><button type="button" onclick="albaExportBackup()"><i data-lucide="download"></i><span>Exporter une sauvegarde (.json)</span><i data-lucide="chevron-right"></i></button><button type="button" onclick="albaChooseRestore()"><i data-lucide="upload"></i><span>Importer / Restaurer (fusion)</span><i data-lucide="chevron-right"></i></button><input id="alba-restore-input" type="file" accept=".json,application/json" class="hidden"><p id="alba-last-backup" role="status">Aucune sauvegarde générée</p></div>
                 </div>
                 <div class="border-t border-borderSubtle pt-3 flex items-center justify-between">
                     <div><h4 class="text-xs font-bold text-ink">Corbeille</h4><p class="text-[10px] text-muted">Restaurer les voyages supprimés</p></div>
@@ -1498,7 +1488,8 @@
             </div>
         </div>
     </div>
-    <script defer src="./assets/alba.js?v=27"></script>
-    <script defer src="./assets/alba-assistant.js?v=27"></script>
+    <script defer src="./assets/alba.js?v=28"></script>
+    <script defer src="./assets/alba-assistant.js?v=28"></script>
+    <script defer src="./assets/alba-finish.js?v=28"></script>
 </body>
 </html>
