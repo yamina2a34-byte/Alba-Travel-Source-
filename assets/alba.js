@@ -253,6 +253,8 @@
             applyTheme(); refreshStoragePreferenceUI(); document.getElementById('preferences-modal').classList.remove('hidden'); lucide.createIcons();
         }
         async function openAccountModal() {
+            document.getElementById('account-modal').classList.remove('hidden');
+            document.getElementById('account-status-label').textContent='Vérification du compte…';
             let user = null;
             try {
                 const { data, error } = await supabaseClient.auth.getUser();
@@ -511,7 +513,7 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                 // Maintient aussi la clé historique pour compatibilité avec les anciens exports.
-                localStorage.setItem('noma_travel_v4_state', JSON.stringify(state));
+                try { localStorage.setItem('noma_travel_v4_state', JSON.stringify(state)); } catch(e) { console.warn('Copie historique non actualisée',e); }
             } catch (e) {
                 showToast('Stockage local saturé (photo trop lourde)');
                 return;
@@ -833,6 +835,7 @@ function normalizeAlbaTripTitle(value) {
             const summary=document.getElementById('trip-readiness-summary');
             const itemsEl=document.getElementById('trip-readiness-items');
             if(scoreEl) scoreEl.textContent=String(score);
+            document.getElementById('alba-readiness-ring')?.style.setProperty('--score',score+'%');
             if(progress) progress.style.width=score+'%';
             if(summary) summary.textContent=pending ? pending+' point(s) à vérifier avant le départ' : 'Les informations essentielles sont renseignées';
             if(itemsEl) itemsEl.innerHTML=checks.map(item=>{
@@ -3238,6 +3241,7 @@ function normalizeAlbaTripTitle(value) {
 
         // --- BUDGET (AVEC CB / ESPÈCES, INTERACTIVITÉ & TRI) ---
         function setBudgetChartMode(mode) {
+            if(mode!==budgetChartMode)expenseCategoryFilter=null;
             budgetChartMode = mode;
             expenseCategoryFilter = null;
             const btnCat = document.getElementById('chart-mode-cat');
@@ -3450,9 +3454,10 @@ function normalizeAlbaTripTitle(value) {
             const cardTotal = trip.expenses.filter(e => (e.method || 'CB') === 'CB').reduce((s,e)=>s+Number(e.amountEur||0),0);
             const cashTotal = trip.expenses.filter(e => e.method === 'Espèces').reduce((s,e)=>s+Number(e.amountEur||0),0);
             const cardEl=document.getElementById('budget-card-total'), cashEl=document.getElementById('budget-cash-total'), countEl=document.getElementById('budget-expense-count');
-            if(cardEl) cardEl.textContent=cardTotal.toLocaleString('fr-FR',{maximumFractionDigits:0})+' €';
-            if(cashEl) cashEl.textContent=cashTotal.toLocaleString('fr-FR',{maximumFractionDigits:0})+' €';
+            if(cardEl) cardEl.textContent=cardTotal.toLocaleString('fr-FR',{maximumFractionDigits:2})+' €';
+            if(cashEl) cashEl.textContent=cashTotal.toLocaleString('fr-FR',{maximumFractionDigits:2})+' €';
             if(countEl) countEl.textContent=String(trip.expenses.length);
+            const averageInline=document.getElementById('budget-average-inline');if(averageInline)averageInline.textContent=(spent/Math.max(1,Number(trip.duration)||1)).toLocaleString('fr-FR',{maximumFractionDigits:2})+' €/j';
             const overviewSpent = document.getElementById('overview-spent-val');
             if (overviewSpent) overviewSpent.textContent = spent.toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' € dépensés';
 
@@ -3503,7 +3508,7 @@ function normalizeAlbaTripTitle(value) {
                 let pos=0;
                 const total=rows.reduce((sum,r)=>sum+r.val,0);
                 const segments=rows.map((r,i)=>{const start=pos;pos+=r.val/total*100;return colors[i%colors.length]+' '+start+'% '+pos+'%';});
-                const donut=budgetChartMode==='category'?'<div class="alba-donut" role="img" aria-label="Répartition des dépenses" style="--donut-gradient:conic-gradient('+segments.join(',')+')"><div><small>Dépensé</small><strong>'+escapeHtml(spent.toLocaleString('fr-FR',{maximumFractionDigits:0})+' €')+'</strong></div></div>':'';
+                const donut=budgetChartMode==='category'?'<div class="alba-donut" role="img" aria-label="Répartition des dépenses" style="--donut-gradient:conic-gradient('+segments.join(',')+')"><div><small>Dépensé</small><strong>'+escapeHtml(historyMoney(spent))+'</strong></div></div>':'';
                 const max=Math.max(...rows.map(r=>r.val));
                 chartEl.innerHTML=donut+'<div class="alba-chart-legend">'+rows.map((r,i)=>{
                     const pct=Math.round(r.val/total*100),selected=expenseCategoryFilter===r.label;
@@ -4362,7 +4367,7 @@ function normalizeAlbaTripTitle(value) {
   {id:'notes',icon:'notebook-pen',label:'Notes & infos'}
  ];
  rows.innerHTML=specs.map(x=>'<button type="button" class="alba-ios-row" data-alba-action="'+x.id+'"><span class="alba-ios-row-icon"><i data-lucide="'+x.icon+'" class="w-4 h-4"></i></span><span class="alba-ios-row-title">'+x.label+'</span><span class="alba-ios-row-count" data-count="'+(x.count||'')+'"></span><span class="alba-ios-row-chevron">›</span></button>').join('')+'<button type="button" class="alba-ios-add-row" data-alba-add><span class="alba-ios-add-icon">+</span><span>Ajouter un élément</span></button>';
- const heading=Array.from(overview.querySelectorAll('span')).find(el=>(el.textContent||'').trim()==='Modules logistiques');
+ const heading=Array.from(overview.querySelectorAll('span')).find(el=>(el.textContent||'').trim()==='Réservations et organisation');
 
  if(modules){
   modules.querySelectorAll('.overview-draggable').forEach(el=>el.classList.add('alba-ios-collapsed'));
@@ -4388,28 +4393,29 @@ function normalizeAlbaTripTitle(value) {
    if(row&&row.dataset.empty!==emptyValue)row.dataset.empty=emptyValue;
   });
  }
- function closeModules(){modules?.querySelectorAll('.overview-draggable').forEach(el=>{el.classList.add('alba-ios-collapsed');el.classList.remove('alba-ios-expanded')});}
+ function closeModules(){modules?.querySelectorAll('.overview-draggable').forEach(el=>{el.classList.add('alba-ios-collapsed');el.classList.remove('alba-ios-expanded')});[reservations,notes,wallet].forEach(el=>el?.classList.add('alba-ios-hidden'));}
+ closeModules();
  window.closeOpenOverviewModules=()=>{closeModules();rows.classList.remove('alba-show-empty');};
  window.refreshAlbaOverview=refreshCounts;
  rows.addEventListener('click',e=>{
   if(e.target.closest('[data-alba-add]')){rows.classList.toggle('alba-show-empty');return;}
-  const b=e.target.closest('[data-alba-action]');if(!b)return;const id=b.dataset.albaAction;closeModules();
+  const b=e.target.closest('[data-alba-action]');if(!b)return;const id=b.dataset.albaAction;const wasOpen=b.getAttribute('aria-expanded')==='true';closeModules();rows.querySelectorAll('[data-alba-action]').forEach(el=>el.setAttribute('aria-expanded','false'));if(wasOpen&&id!=='wallet')return;b.setAttribute('aria-expanded','true');
   if(['flights','rentals','todos'].includes(id)){
    const card=modules?.querySelector('[data-section-id="'+id+'"]');if(card){card.classList.remove('alba-ios-collapsed');card.classList.add('alba-ios-expanded');const acc=card.querySelector('[id$="-accordion"]');if(acc)acc.classList.remove('hidden');card.scrollIntoView({behavior:'smooth',block:'start'});}
   }else if(id==='reservations'&&reservations){reservations.classList.remove('alba-ios-hidden');reservations.scrollIntoView({behavior:'smooth',block:'center'});}
   else if(id==='wallet'&&typeof openDocModal==='function')openDocModal();
-  else if(id==='notes'&&notes){notes.classList.remove('alba-ios-hidden');notes.scrollIntoView({behavior:'smooth',block:'center'});$('overview-practical-notes')?.focus();}
+  else if(id==='notes'&&notes){notes.classList.remove('alba-ios-hidden');notes.scrollIntoView({behavior:'smooth',block:'center'});}
  });
  const header=$('trip-header-editable');
  if(header&&!$('alba-ios-tools-button')){
   const btn=document.createElement('button');btn.id='alba-ios-tools-button';btn.type='button';btn.setAttribute('aria-label','Plus');btn.className='w-9 h-9 rounded-full bg-white/80 border border-stone-200 flex items-center justify-center';btn.innerHTML='<i data-lucide="ellipsis" class="w-5 h-5"></i>';header.querySelector(':scope > div:last-child')?.appendChild(btn);
   const menu=document.createElement('div');menu.id='alba-ios-tools';menu.hidden=true;
   menu.innerHTML=[
-   ['sparkles','Assistant ALBA','assistant'],['gauge','Score de préparation','readiness'],['shield-check','Coffre-fort','vault'],['bell','Rappels','reminders'],['user-round','Compte','account'],['trash-2','Corbeille','trash'],['settings','Préférences','preferences'],['navigation','Mode départ','departure']
+   ['pencil','Modifier le voyage','edit-trip'],['sparkles','Assistant ALBA','assistant'],['gauge','Score de préparation','readiness'],['shield-check','Coffre-fort','vault'],['bell','Rappels','reminders'],['user-round','Compte','account'],['trash-2','Corbeille','trash'],['settings','Préférences','preferences'],['navigation','Mode départ','departure']
   ].map(x=>'<button type="button" data-tool="'+x[2]+'"><i data-lucide="'+x[0]+'" class="w-4 h-4"></i><span>'+x[1]+'</span></button>').join('');
   frame.appendChild(menu);btn.addEventListener('click',()=>{menu.hidden=!menu.hidden;window.lucide?.createIcons?.()});
   menu.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;menu.hidden=true;const a=b.dataset.tool;
-   if(a==='assistant')openAiPlannerModal();else if(a==='readiness'){if(readiness){readiness.classList.remove('alba-ios-secondary');readiness.classList.remove('alba-ios-hidden');readiness.scrollIntoView({behavior:'smooth',block:'center'});}}
+   if(a==='edit-trip'){if(getTrip()?._albaRole==='viewer')showToast('Voyage en lecture seule');else openEditTripHeaderModal();}else if(a==='assistant')openAiPlannerModal();else if(a==='readiness'){if(readiness){readiness.classList.remove('alba-ios-secondary');readiness.classList.remove('alba-ios-hidden');readiness.scrollIntoView({behavior:'smooth',block:'center'});}}
    else if(a==='vault')openDocModal();else if(a==='album')openAlbumModal();else if(a==='reminders')openReminderModal();else if(a==='account')openAccountModal();else if(a==='trash')openTrashModal();else if(a==='preferences')openPreferencesModal();else if(a==='departure')openDepartureMode();
   });
   document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!btn.contains(e.target))menu.hidden=true;});
@@ -4451,7 +4457,7 @@ function normalizeAlbaTripTitle(value) {
  // Update compact summary on explicit render, not after every DOM mutation.
  clean();refreshCounts();window.lucide?.createIcons?.();
  const originalRefresh=window.refreshTripUI;
- window.refreshTripUI=function(){const result=originalRefresh.apply(this,arguments);refreshCounts();return result;};
+ window.refreshTripUI=function(){const result=originalRefresh.apply(this,arguments);refreshCounts();if(!$('tab-apercu').classList.contains('hidden'))renderTripReadiness();return result;};
  const originalBudget=window.renderBudget;
  window.renderBudget=function(){const result=originalBudget.apply(this,arguments);refreshCounts();return result;};
 })();

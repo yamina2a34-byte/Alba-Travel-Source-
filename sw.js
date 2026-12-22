@@ -1,15 +1,10 @@
-const CACHE_NAME = 'alba-travel-shell-v25';
-const SHELL = ['./index.html', './assets/alba.css?v=25', './assets/alba.js?v=25', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
-const OPTIONAL = ['https://cdn.tailwindcss.com', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', 'https://unpkg.com/lucide@latest', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
+const CACHE_NAME = 'alba-travel-shell-v26';
+const SHELL = ['./index.html', './assets/alba.css?v=26', './assets/alba.js?v=26', './manifest.webmanifest', './icon-192.png', './icon-512.png', './assets/vendor/tailwind.css?v=26', './assets/vendor/fonts.css?v=26', './assets/vendor/leaflet.css?v=26', './assets/vendor/leaflet.js?v=26', './assets/vendor/supabase.js?v=26', './assets/vendor/lucide.js?v=26', './assets/vendor/fonts/bodoni-moda-latin-400-normal.woff2', './assets/vendor/fonts/inter-latin-400-normal.woff2', './assets/vendor/fonts/bodoni-moda-latin-500-normal.woff2', './assets/vendor/fonts/inter-latin-700-normal.woff2', './assets/vendor/fonts/inter-latin-500-normal.woff2', './assets/vendor/fonts/bodoni-moda-latin-600-normal.woff2', './assets/vendor/fonts/inter-latin-600-normal.woff2', './assets/vendor/images/marker-icon-2x.png', './assets/vendor/images/marker-icon.png', './assets/vendor/images/layers-2x.png', './assets/vendor/images/layers.png', './assets/vendor/images/marker-shadow.png'];
+
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE_NAME);
-    // Keep this release coherent: never replace the active worker with a partial shell.
     await cache.addAll(SHELL);
-    await Promise.allSettled(OPTIONAL.map(async url=>{
-      const response=await fetch(url,{mode:'no-cors',cache:'reload'});
-      if(response.ok||response.type==='opaque')await cache.put(url,response);
-    }));
     await self.skipWaiting();
   })());
 });
