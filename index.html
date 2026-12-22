@@ -2,11 +2,11 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Alba">
-    <title>ALBA</title>
+    <title>ALBA TRAVEL</title>
     <meta name="theme-color" content="#F7F9FC">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
@@ -20,7 +20,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     
     <script>
-        tailwind.config = {
+        if(window.tailwind) tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
@@ -44,7 +44,7 @@
     </script>
 
     
-    <link rel="stylesheet" href="./assets/alba.css">
+    <link rel="stylesheet" href="./assets/alba.css?v=25">
 </head>
 <body class="bg-zinc-200/80 text-ink antialiased min-h-screen flex items-center justify-center p-0 sm:p-6 selection:bg-sand/20">
     <div id="alba-launch-screen" aria-hidden="true"><div class="alba-launch-mark">ALBA</div><div class="alba-launch-dot"></div></div>
@@ -70,7 +70,7 @@
         </div>
 
         <!-- Toast -->
-        <div id="toast" class="fixed sm:absolute top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div id="toast" role="status" aria-live="polite" class="fixed sm:absolute top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
             <div class="bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-sand"></i>
                 <span id="toast-message">Action effectuée</span>
@@ -118,7 +118,7 @@
 
             <div class="px-5 pt-5 space-y-6">
                 <div class="flex items-center justify-between">
-                    <div><h1 class="text-xl font-bold tracking-tight text-ink">Mes Voyages</h1><p id="cloud-sync-status" class="text-[10px] text-muted mt-0.5">Connexion…</p></div>
+                    <div><h1 class="text-xl font-bold tracking-tight text-ink">Mes voyages</h1><p id="cloud-sync-status" role="status" aria-live="polite" class="text-[10px] text-muted mt-0.5">Connexion…</p></div>
                     <span class="text-[10px] text-muted">Appui long ou ••• pour gérer</span>
                 </div>
 
@@ -426,12 +426,12 @@
                 <!-- ====================================== -->
                 <section id="tab-inspirations" class="tab-content hidden px-5 pt-4 space-y-5">
                     <header>
-                        <h1 class="text-2xl font-bold tracking-tight text-ink">Inspirations & Résas</h1>
-                        <p class="text-xs text-muted mt-0.5">Liens cliquables (TikTok, Insta, Maps...) • Appui long pour éditer</p>
+                        <h1 class="text-2xl font-bold tracking-tight text-ink">Inspirations</h1>
+                        <p class="text-xs text-muted mt-0.5">Toutes les adresses que tu veux découvrir.</p>
                     </header>
 
-                    <!-- Quick Add Card -->
-                    <div class="bg-white rounded-2xl p-4 border border-borderSubtle shadow-2xs space-y-3">
+                    <div class="alba-inspo-toolbar"><label class="alba-search"><i data-lucide="search"></i><input id="inspo-search" type="search" placeholder="Rechercher une adresse…" oninput="renderInspirations()" aria-label="Rechercher une inspiration"></label><button id="inspo-add-toggle" class="alba-primary" onclick="toggleInspoAdd()" aria-expanded="false" aria-controls="inspo-add-form"><i data-lucide="plus"></i> Ajouter</button></div>
+                    <div id="inspo-add-form" class="hidden bg-white rounded-2xl p-4 border border-borderSubtle shadow-2xs space-y-3">
                         <div class="relative flex items-center">
                             <i data-lucide="link" class="w-4 h-4 text-muted absolute left-3"></i>
                             <input id="inspo-url-input" type="url" placeholder="Coller lien TikTok, Instagram, Booking, Maps..." class="w-full bg-stoneBg text-xs text-ink placeholder:text-muted rounded-xl pl-9 pr-16 py-2.5 border border-borderSubtle focus:outline-none focus:border-sand transition">
@@ -498,6 +498,8 @@
                     <!-- Ligne 2 : Les 13 catégories -->
                     <div id="inspo-cat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
 
+                    <div class="alba-selection-bar"><button type="button" id="inspo-select-toggle" onclick="toggleInspoSelection()" class="alba-small-action">Sélectionner</button><button type="button" id="inspo-clear-filter" onclick="clearInspoFilters()" class="alba-small-action">Réinitialiser les filtres</button></div>
+                    <div id="inspo-batch-panel" class="hidden alba-batch"><div class="flex items-center justify-between"><strong id="inspo-selection-count">0 sélection</strong><button onclick="selectVisibleInspirations()" class="alba-small-action">Tout sélectionner</button></div><div class="grid grid-cols-2 gap-2"><input id="inspo-batch-city" placeholder="Ville de destination" aria-label="Ville"><select id="inspo-batch-category" aria-label="Catégorie"><option value="">Catégorie inchangée</option></select></div><button onclick="applyInspoBatch()" class="alba-primary">Appliquer aux éléments sélectionnés</button></div>
                     <div id="inspirations-list" class="space-y-2.5"></div>
                     <section id="inspo-cities-section" class="pt-4 space-y-3">
                         <div class="flex items-center justify-between"><div><h2 class="text-sm font-bold text-ink">Villes du voyage</h2><p id="inspo-city-filter-label" class="text-[10px] text-muted">Toutes les villes · Retrouve tes inspirations par ville</p></div><i data-lucide="map-pin" class="w-4 h-4 text-sand"></i></div>
@@ -513,7 +515,7 @@
                     <header class="flex items-center justify-between">
                         <div>
                             <h1 class="text-2xl font-bold tracking-tight text-ink">Itinéraire</h1>
-                            <p class="text-xs text-muted mt-0.5">Maintenir ⋮⋮ pour déplacer · Corbeille pour retirer</p>
+                            <p class="text-xs text-muted mt-0.5">Ton programme, jour par jour.</p>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <!-- Bouton Carte interactive à côté du + -->
@@ -554,7 +556,7 @@
                         </div>
                     </div>
 
-                    <div id="day-selector" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+                    <div id="day-selector" role="group" aria-label="Jours du voyage" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
 
                     <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-borderSubtle">
                         <div class="min-w-0 pr-2">
@@ -576,6 +578,7 @@
                         <p class="text-[9px] text-muted">Prévisions actualisées automatiquement. Disponibilité selon l’horizon météo (jusqu’à 16 jours).</p>
                     </div>
                     <div id="itinerary-conflict-alert" class="hidden rounded-xl border border-amber-300/60 bg-amber-50 text-amber-800 px-3 py-2 text-[10px]"></div>
+                    <div id="alba-day-origin" class="hidden alba-origin"></div>
                     <div id="itinerary-timeline" class="relative pl-4 space-y-2 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-borderSubtle"></div>
 
                     <div class="bg-white rounded-2xl p-4 border border-borderSubtle space-y-2">
@@ -690,10 +693,10 @@
                     <!-- Overview Dark Card -->
                     <div class="bg-zinc-900 text-white rounded-2xl p-5 shadow-sm">
                         <div class="flex items-center justify-between text-zinc-400 text-xs mb-1">
-                            <span>Reste disponible</span>
+                            <span id="budget-balance-label">Reste disponible</span>
                             <span id="budget-total-label">Total : 1 800 €</span>
                         </div>
-                        <div class="flex items-baseline justify-between">
+                        <div class="alba-balance-line">
                             <h2 id="budget-remaining" class="text-3xl font-bold tracking-tight">1 800,00 €</h2>
                             <span id="budget-remaining-local" class="text-xs text-zinc-400">≈ 738 OMR</span>
                         </div>
@@ -706,7 +709,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2" id="budget-kpi-row">
+                    <div class="hidden" id="budget-kpi-row">
                         <div class="alba-glass-kpi"><span>Dépensé</span><strong id="budget-kpi-spent">0 €</strong></div>
                         <div class="alba-glass-kpi"><span>Budget total</span><strong id="budget-kpi-planned">0 €</strong></div>
                         <div class="alba-glass-kpi"><span>Moyenne / jour</span><strong id="budget-kpi-average">0 €</strong></div>
@@ -744,8 +747,8 @@
                     <div class="bg-white rounded-2xl p-4 border border-borderSubtle space-y-3.5">
                         <div class="flex items-center justify-between">
                             <div>
-                                <span class="text-xs font-bold text-ink">Répartition interactive</span>
-                                <p class="text-[10px] text-muted">Touche une barre pour filtrer l'historique</p>
+                                <span class="text-xs font-bold text-ink">Répartition des dépenses</span>
+                                <p class="text-[10px] text-muted">Sélectionne une catégorie pour filtrer.</p>
                             </div>
                             <div class="bg-stoneBg p-0.5 rounded-lg border border-borderSubtle flex text-[10px] font-semibold">
                                 <button id="chart-mode-cat" onclick="setBudgetChartMode('category')" class="px-2.5 py-1 rounded-md bg-white text-ink shadow-2xs transition">Catégorie</button>
@@ -799,7 +802,7 @@
                                 <option value="Moi">Payé par Moi</option>
                             </select>
                         </div>
-                        <button onclick="addExpense()" class="w-full bg-ink text-white text-xs font-semibold py-2.5 rounded-xl active:scale-95 transition">Ajouter la dépense</button>
+                        <button id="add-expense-btn" onclick="addExpense()" class="w-full bg-ink text-white text-xs font-semibold py-2.5 rounded-xl active:scale-95 transition">Ajouter la dépense</button>
                     </div>
 
                     <!-- Expenses History with Sort Selector -->
@@ -821,6 +824,7 @@
                                 </select>
                             </div>
                         </div>
+                        <div class="alba-history-controls"><label for="budget-history-currency">Devise</label><select id="budget-history-currency" onchange="renderBudget()" aria-label="Devise de l’historique"><option value="EUR">EUR</option></select><label for="budget-method-filter">Paiement</label><select id="budget-method-filter" onchange="renderBudget()" aria-label="Moyen de paiement"><option value="all">Tous</option><option value="CB">CB</option><option value="Espèces">Espèces</option></select></div>
                         <label class="relative block">
                             <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
                             <input id="budget-search" type="search" oninput="renderBudget()" placeholder="Rechercher une dépense, catégorie ou payeur…" class="w-full bg-white text-xs text-ink rounded-xl pl-9 pr-3 py-2.5 border border-borderSubtle">
@@ -1280,7 +1284,7 @@
             <div class="bg-white w-full rounded-t-3xl p-5 pb-8 space-y-3.5 shadow-xl">
                 <div class="w-10 h-1 bg-zinc-200 rounded-full mx-auto"></div>
                 <div class="flex items-center justify-between">
-                    <h3 class="text-base font-bold text-ink">Ajouter une étape</h3>
+                    <h3 id="step-modal-title" class="text-base font-bold text-ink">Ajouter une étape</h3>
                     <button onclick="closeModal('step-modal')" class="w-7 h-7 rounded-full bg-stoneBg flex items-center justify-center text-muted">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
@@ -1301,8 +1305,9 @@
                         <option value="Activités">🎟️ Activités</option>
                         <option value="Plage">🏖️ Plage</option>
                         <option value="Beach club">⛱️ Beach club</option>
-                    </select>
+                    <option value="Maison">🏠 Maison</option><option value="Aéroport">✈️ Aéroport</option><option value="Port">⚓ Port</option><option value="Transport">🚆 Transport</option><option value="Autre">Autre</option></select>
                 </div>
+                <label class="block text-xs text-muted" for="new-step-duration">Durée prévue (minutes, facultatif)</label><input id="new-step-duration" type="number" min="0" max="1440" inputmode="numeric" placeholder="45" class="w-full bg-stoneBg text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <input id="new-step-title" type="text" placeholder="Titre de l'étape" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <input id="new-step-address" type="text" placeholder="Adresse ou ville (pour la Carte & calcul du trajet)" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
                 <select id="new-step-booked" class="w-full bg-stoneBg text-xs text-ink rounded-xl px-3 py-2.5 border border-borderSubtle">
@@ -1498,6 +1503,6 @@
             </div>
         </div>
     </div>
-    <script src="./assets/alba.js"></script>
+    <script src="./assets/alba.js?v=25"></script>
 </body>
 </html>

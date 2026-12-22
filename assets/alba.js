@@ -3,9 +3,12 @@
         // Configuration publique Supabase : la sécurité repose sur les politiques RLS.
         const SUPABASE_URL = 'https://ziqbklqpsrsxbqvzynil.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InppcWJrbHFwc3JzeGJxdnp5bmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1OTE5NTIsImV4cCI6MjExMDE2Nzk1Mn0.ODNBckkvVx8dZADI7RHO1ljx3m55dfm8X99yFbLpDBE';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        if (!window.lucide) window.lucide = { createIcons() {} };
+        const unavailableCloud = () => Promise.reject(new Error('Service cloud indisponible'));
+        const offlineCloud = new Proxy({}, { get: () => unavailableCloud });
+        const supabaseClient = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
             auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-        });
+        }) : { auth: offlineCloud, from: () => { throw new Error('Service cloud indisponible'); }, rpc: unavailableCloud, removeChannel: unavailableCloud };
         let albaUserId = null;
         let syncQueue = Promise.resolve();
         let syncTimer = null;
@@ -203,6 +206,7 @@
         ];
 
         // --- STATE ---
+        let localStateReadError = false;
         let state = loadState();
         let activeTripId = null;
         let isEurFirst = true;
@@ -239,6 +243,7 @@
             });
             const meta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
             if (meta) meta.content = dark ? 'black-translucent' : 'default';
+            const themeColor=document.querySelector('meta[name="theme-color"]');if(themeColor)themeColor.content=dark?'#101114':'#f4f4f6';
         }
         function setTheme(mode) {
             if (!['light','dark','system'].includes(mode)) return;
@@ -470,20 +475,27 @@
         if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (currentThemePreference === 'system') applyTheme(); });
 
         function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('noma_travel_v4_state');
-                if (raw) return JSON.parse(raw);
-            } catch (e) { console.warn('Lecture locale impossible', e); }
-            // Chaque nouvelle installation reçoit ses propres copies des voyages de démonstration.
-            const freshState = {
-                trips: initialTrips.map(trip => ({ ...trip, id: crypto.randomUUID() })),
-                templates: defaultTemplates
-            };
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(freshState));
-            } catch (e) {
-                console.warn('Initialisation locale impossible', e);
+            // Read current data first, then the historical copy. Never overwrite an unreadable store.
+            let found = false;
+            for (const key of [STORAGE_KEY, 'noma_travel_v4_state']) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (!raw) continue;
+                    found = true;
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.trips)) {
+                        if (!Array.isArray(parsed.templates)) parsed.templates = [];
+                        return parsed;
+                    }
+                } catch (e) { console.warn('Lecture locale impossible', e); }
             }
+            if (found) {
+                localStateReadError = true;
+                return { trips: [], templates: [] };
+            }
+            const freshState = { trips: initialTrips.map(trip => ({ ...trip, id: crypto.randomUUID() })), templates: defaultTemplates };
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(freshState)); }
+            catch (e) { console.warn('Initialisation locale impossible', e); }
             return freshState;
         }
 
@@ -493,6 +505,7 @@
         }
 
         function saveState() {
+            if (localStateReadError) { showToast('Sauvegarde bloquée : données locales à récupérer'); return; }
             const changedTrip = activeTripId ? state.trips.find(t => t.id === activeTripId) : null;
             if (changedTrip) changedTrip.updated_at = new Date().toISOString();
             try {
@@ -551,7 +564,8 @@ function normalizeAlbaTripTitle(value) {
         }
 
                 async function syncTripsToCloud() {
-            if (storageMode !== 'hybrid' || !albaUserId || !Array.isArray(state.trips)) return;
+            if (localStateReadError || storageMode !== 'hybrid' || !albaUserId || !Array.isArray(state.trips)) return;
+            if (!navigator.onLine) throw new Error('Hors ligne');
             const writableTrips = state.trips.filter(trip => trip._albaRole !== 'viewer' && !isProtectedLocalTrip(trip));
             const currentOwnedIds = new Set(writableTrips.filter(t => !t._albaOwnerId || t._albaOwnerId === albaUserId).map(t => t.id));
             const protectedLocalIds = new Set((state.trips || []).filter(isProtectedLocalTrip).map(t => t.id));
@@ -621,11 +635,11 @@ function normalizeAlbaTripTitle(value) {
             const match = location.hash.match(/(?:^|[#&])join=([a-f0-9]{64})/i);
             if (!match) return;
             const token = match[1];
-            history.replaceState(null, '', location.pathname + location.search);
             try {
                 const tokenHash = await hashInviteToken(token);
                 const { data, error } = await supabaseClient.rpc('accept_trip_invite', { p_token_hash: tokenHash });
                 if (error) throw error;
+                history.replaceState(null, '', location.pathname + location.search);
                 showToast('Invitation acceptée ! Le voyage est ajouté.');
                 const displayName = window.prompt('Comment afficher ton prénom aux autres participants ?');
                 if (displayName && displayName.trim()) {
@@ -645,7 +659,7 @@ function normalizeAlbaTripTitle(value) {
         }
 
         async function subscribeToTripChanges() {
-            if (!activeTripId || !supabaseClient) return;
+            if (!activeTripId || !window.supabase || !albaUserId || storageMode !== 'hybrid' || isProtectedLocalTrip(getTrip())) return;
             if (tripRealtimeChannel) await supabaseClient.removeChannel(tripRealtimeChannel);
             tripRealtimeChannel = supabaseClient.channel(`alba-trip-${activeTripId}`)
                 .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trips', filter: `id=eq.${activeTripId}` }, payload => {
@@ -678,7 +692,17 @@ function normalizeAlbaTripTitle(value) {
                 .subscribe();
         }
 
-        async function initCloudSync(options = {}) {
+        let cloudInitPromise = null;
+        function initCloudSync(options = {}) {
+            if (!cloudInitPromise) cloudInitPromise = hydrateCloud().finally(() => { cloudInitPromise = null; });
+            return options.throwOnError ? cloudInitPromise : cloudInitPromise.catch(() => {});
+        }
+        async function hydrateCloud() {
+            if (localStateReadError) { setCloudSyncStatus('Données locales à récupérer · aucune copie écrasée'); return; }
+            if (storageMode === 'hybrid' && (!navigator.onLine || !window.supabase)) {
+                setCloudSyncStatus('Hors ligne · voyages sur cet appareil');
+                throw new Error('Cloud indisponible');
+            }
             if (storageMode === 'local') {
                 albaUserId = null;
                 const status = document.getElementById('cloud-sync-status');
@@ -717,8 +741,8 @@ function normalizeAlbaTripTitle(value) {
                 });
                 knownCloudTripIds = new Set(cloudTrips.filter(t => t._albaRole === 'owner').map(t => t.id));
                 const cloudIds = new Set(cloudTrips.map(t => t.id));
-                const cloudTitles = new Set(cloudTrips.map(t => (t.title || '').trim().toLocaleLowerCase()));
-                const localTrips = (state.trips || []).filter(t => isProtectedLocalTrip(t) || (!cloudIds.has(t.id) && !cloudTitles.has((t.title || '').trim().toLocaleLowerCase())));
+                // Identity is the trip ID, never the title.
+                const localTrips = (state.trips || []).filter(t => isProtectedLocalTrip(t) || !cloudIds.has(t.id));
                 // Cloud wins for existing IDs/titles; genuinely local trips are migrated once.
                 state.trips = [...cloudTrips, ...localTrips];
                 state.trips.forEach(t => { t.id = ensureUuid(t.id); });
@@ -756,8 +780,8 @@ function normalizeAlbaTripTitle(value) {
                 console.error('ALBA cloud init:', err);
                 const status = document.getElementById('cloud-sync-status');
                 if (status) status.textContent = 'Hors ligne · copie locale conservée';
-                if (options.throwOnError) throw err;
                 showToast('Mode hors ligne — les données restent sur cet appareil');
+                throw err;
             }
         }
 
@@ -912,12 +936,14 @@ function normalizeAlbaTripTitle(value) {
             if(window.lucide)lucide.createIcons();
         }
 
+        let albaToastTimer;
         function showToast(msg) {
+            clearTimeout(albaToastTimer);
             const toast = document.getElementById('toast');
             document.getElementById('toast-message').textContent = msg;
             toast.classList.remove('opacity-0', '-translate-y-2');
             toast.classList.add('opacity-100', 'translate-y-0');
-            setTimeout(() => {
+            albaToastTimer = setTimeout(() => {
                 toast.classList.add('opacity-0', '-translate-y-2');
                 toast.classList.remove('opacity-100', 'translate-y-0');
             }, 2400);
@@ -988,8 +1014,8 @@ function normalizeAlbaTripTitle(value) {
                             </div>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold tracking-tight">${activeTrip.title}</h2>
-                            <p class="text-xs text-zinc-400 mt-0.5">${activeTrip.destination} ${companionsText}</p>
+                            <h2 class="text-xl font-bold tracking-tight">${escapeHtml(activeTrip.title)}</h2>
+                            <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(activeTrip.destination)} ${escapeHtml(companionsText)}</p>
                         </div>
                         <div class="pt-2 border-t border-zinc-800 flex items-center justify-between text-xs">
                             <span class="text-zinc-300">${pluralize(flightsCount, 'vol')} • ${pluralize(spotsCount, 'spot')}</span>
@@ -1016,10 +1042,10 @@ function normalizeAlbaTripTitle(value) {
                     <div onclick="openTrip('${t.id}')" class="bg-white rounded-2xl p-4 border border-borderSubtle flex items-center justify-between cursor-pointer hover:border-zinc-300 active:scale-[0.99] transition">
                         <div class="min-w-0 pr-2">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <h3 class="text-sm font-semibold text-ink truncate">${t.title}</h3>
+                                <h3 class="text-sm font-semibold text-ink truncate">${escapeHtml(t.title)}</h3>
                                 ${badgeHtml}
                             </div>
-                            <p class="text-xs text-muted mt-0.5 truncate">${t.destination} • ${pluralize(t.duration || 1, 'jour')} • ${pluralize(fCount, 'vol')} • ${pluralize(sCount, 'spot')}</p>
+                            <p class="text-xs text-muted mt-0.5 truncate">${escapeHtml(t.destination)} • ${pluralize(t.duration || 1, 'jour')} • ${pluralize(fCount, 'vol')} • ${pluralize(sCount, 'spot')}</p>
                         </div>
                         <button onclick="event.stopPropagation(); openTripActionsModal('${t.id}')" class="w-8 h-8 rounded-full bg-stoneBg hover:bg-zinc-200/70 flex items-center justify-center text-muted shrink-0">
                             <i data-lucide="more-horizontal" class="w-4 h-4"></i>
@@ -1033,10 +1059,10 @@ function normalizeAlbaTripTitle(value) {
                 <div onclick="openTrip('${t.id}')" class="bg-white/75 rounded-2xl p-3.5 border border-borderSubtle flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
                     <div>
                         <div class="flex items-center gap-2">
-                            <h3 class="text-xs font-semibold text-ink">${t.title}</h3>
+                            <h3 class="text-xs font-semibold text-ink">${escapeHtml(t.title)}</h3>
                             <span class="text-[10px] font-medium text-muted bg-stoneBg px-2 py-0.5 rounded-md border border-borderSubtle">Passé</span>
                         </div>
-                        <p class="text-[11px] text-muted mt-0.5">${t.destination}</p>
+                        <p class="text-[11px] text-muted mt-0.5">${escapeHtml(t.destination)}</p>
                     </div>
                     <button onclick="event.stopPropagation(); openTripActionsModal('${t.id}')" class="w-7 h-7 rounded-full bg-stoneBg flex items-center justify-center text-muted">
                         <i data-lucide="more-horizontal" class="w-3.5 h-3.5"></i>
@@ -1167,7 +1193,22 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function openTrip(id) {
-            activeTripId = id;
+            const match = state.trips.find(t => String(t.id) === String(id));
+            if (!match || match.deletedAt) return showToast('Voyage introuvable');
+            activeTripId = match.id;
+            prepareTripDefaults(match);
+            selectedExpenseParticipants = null;
+            inspoSelectionMode = false; inspoSelected.clear();
+            inspoFilter = 'all'; activeCategoryPill = 'ALL'; window.albaInspoCityFilter = '';
+            document.getElementById('inspo-search').value = '';
+            document.getElementById('budget-search').value = '';
+            document.getElementById('budget-method-filter').value = 'all';
+            document.getElementById('budget-history-currency').value = 'EUR';
+            document.getElementById('exp-currency-toggle').textContent = 'EUR';
+            document.getElementById('inspo-add-form').classList.add('hidden');
+            document.getElementById('inspo-add-toggle').setAttribute('aria-expanded','false');
+            setInspoFilterStateOnly('all');
+            if (typeof closeOpenOverviewModules==='function') closeOpenOverviewModules();
             selectedDay = 1;
             isEurFirst = true;
             expCurrency = 'EUR';
@@ -1176,8 +1217,8 @@ function normalizeAlbaTripTitle(value) {
             document.getElementById('trip-workspace').classList.remove('hidden');
             switchTab('apercu');
             refreshTripUI();
-            subscribeToTripChanges();
-            refreshTripGroupMode().then(() => loadTripVotes());
+            subscribeToTripChanges().catch(err=>console.warn('ALBA temps réel:',err));
+            refreshTripGroupMode().then(() => loadTripVotes()).catch(err=>console.warn('ALBA groupe:',err));
             checkDueTripReminders();
             const openedTrip = getTrip();
             if (openedTrip && openedTrip._albaRole !== 'owner' && storageMode === 'hybrid' && albaUserId) {
@@ -1220,8 +1261,9 @@ function normalizeAlbaTripTitle(value) {
             if (startDate && endDate && endDate >= startDate) duration = Math.floor((new Date(endDate+'T12:00:00') - new Date(startDate+'T12:00:00')) / 86400000) + 1;
             const statusChoice = document.getElementById('new-trip-status').value;
             const currency = (document.getElementById('new-trip-curr').value.trim() || 'EUR').toUpperCase();
-            const rate = parseFloat(document.getElementById('new-trip-rate').value) || 1;
-            const totalBudget = parseFloat(document.getElementById('new-trip-budget').value) || 1000;
+            const rate = Number(document.getElementById('new-trip-rate').value) || 1;
+            const totalBudget = Number(document.getElementById('new-trip-budget').value);
+            if(rate<=0||!Number.isFinite(rate)||totalBudget<0||!Number.isFinite(totalBudget))return showToast('Vérifie le budget et le taux de change');
             const tplId = document.getElementById('new-trip-template').value;
 
             if (!title) {
@@ -1417,9 +1459,23 @@ function normalizeAlbaTripTitle(value) {
         }
 
         // --- REFRESH ACTIVE TRIP ---
+        function prepareTripDefaults(trip) {
+            // Add only missing fields for legacy imports; do not replace existing values or IDs.
+            for (const key of ['flights','rentals','reservations','todos','companions','inspirations','expenses','gearList','luggages','settlements','inspirationCities']) {
+                if (trip[key] == null) trip[key] = [];
+            }
+            if (!trip.itinerary) trip.itinerary = {};
+            if (!trip.daysMeta || !Object.keys(trip.daysMeta).length) trip.daysMeta = {1:{title:'Jour 1',date:''}};
+            if (trip.duration == null) trip.duration = Object.keys(trip.daysMeta).length;
+            if (trip.currency == null) trip.currency = 'EUR';
+            if (trip.rate == null) trip.rate = 1;
+            if (trip.totalBudget == null) trip.totalBudget = 0;
+            if (!trip.daysMeta[selectedDay]) selectedDay = Number(Object.keys(trip.daysMeta)[0]) || 1;
+        }
         function refreshTripUI() {
             const trip = getTrip();
             if (!trip) return;
+            prepareTripDefaults(trip);
             if (!trip.flights) trip.flights = [];
             if (!trip.rentals) trip.rentals = [];
             if (!trip.reservations) trip.reservations = [];
@@ -1464,8 +1520,8 @@ function normalizeAlbaTripTitle(value) {
             const readOnly = trip?._albaRole === 'viewer';
             const viewport = document.getElementById('app-viewport');
             if (viewport) viewport.querySelectorAll('button, input, select, textarea').forEach(el => {
-                el.disabled = readOnly;
-                if (readOnly) el.classList.add('opacity-50'); else el.classList.remove('opacity-50');
+                const reading = el.matches('[onclick^="switchTab"],[onclick^="selectDay"],[onclick^="setInspoFilter"],[onclick^="setCategoryPill"],[onclick^="filterInspirationsByCity"],[onclick^="toggleItineraryMap"],[onclick^="toggleExpenseCategoryFilter"],[onclick^="setBudgetChartMode"],[onclick^="clearExpenseCategoryFilter"],#budget-history-currency,#budget-method-filter,#exp-sort-select,#inspo-search,#budget-search,[data-alba-action],[data-alba-add],[onclick^="openDepartureMode"],[onclick^="exportTripPdf"],[onclick^="toggleAccordion"]');
+                if (readOnly && !reading) { if(!el.disabled)el.dataset.albaPermissionDisabled='1'; el.disabled=true; el.classList.add('opacity-50'); } else if(el.dataset.albaPermissionDisabled){el.disabled=false;el.classList.remove('opacity-50');delete el.dataset.albaPermissionDisabled;}
             });
             const companions = document.getElementById('companions-pill');
             const share = document.getElementById('trip-share-btn');
@@ -1490,6 +1546,14 @@ function normalizeAlbaTripTitle(value) {
             document.getElementById('app-viewport').scrollTop = 0;
             if (tabName === 'apercu') renderTripReadiness();
             if (tabName === 'budget') renderBudget();
+            if (tabName === 'inspirations') renderInspirations();
+            if (tabName === 'itineraire') { renderDaySelector(); renderItinerary(); }
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabName;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-current', active ? 'page' : 'false');
+            });
+            document.querySelector('.alba-trip-topbar')?.classList.remove('alba-scroll-hidden');
             lucide.createIcons();
         }
 
@@ -2083,7 +2147,7 @@ function normalizeAlbaTripTitle(value) {
                 if (!error) hasCloudMembers = (data || []).length > 0;
             }
             trip._albaGroupMode = (trip.companions || []).length > 0 || hasCloudMembers;
-            renderInspirations();
+            if(getTrip()?.id===trip.id){renderInspirations();applyTripPermissions();}
         }
 
         async function loadTripVotes() {
@@ -2144,6 +2208,10 @@ function normalizeAlbaTripTitle(value) {
             showToast('Bloc mis à jour');
         }
 
+        function setInspoFilterStateOnly(f) {
+            inspoFilter = f;
+            document.querySelectorAll('.inspo-filter-btn').forEach(btn=>{const active=btn.dataset.filter===f;btn.classList.toggle('bg-ink',active);btn.classList.toggle('text-white',active);btn.classList.toggle('bg-white',!active);btn.classList.toggle('text-muted',!active);btn.classList.toggle('border',!active);});
+        }
         function setInspoFilter(f) {
             inspoFilter = f;
             activeCategoryPill = 'ALL';
@@ -2177,19 +2245,62 @@ function normalizeAlbaTripTitle(value) {
             try { const u = new URL(value); return ['http:', 'https:'].includes(u.protocol) ? u.href : ''; } catch (_) { return ''; }
         }
 
+        let inspoSelectionMode = false;
+        const inspoSelected = new Set();
+        function toggleInspoAdd() {
+            const form=document.getElementById('inspo-add-form');
+            form.classList.toggle('hidden');
+            document.getElementById('inspo-add-toggle').setAttribute('aria-expanded',String(!form.classList.contains('hidden')));
+        }
+        function clearInspoFilters() {
+            document.getElementById('inspo-search').value='';
+            window.albaInspoCityFilter='';activeCategoryPill='ALL';setInspoFilter('all');
+        }
+        function toggleInspoSelection() {
+            inspoSelectionMode=!inspoSelectionMode;
+            if(!inspoSelectionMode)inspoSelected.clear();
+            renderInspirations();
+        }
+        function updateInspoSelection() {
+            const panel=document.getElementById('inspo-batch-panel');
+            panel.classList.toggle('hidden', !inspoSelectionMode);
+            document.getElementById('inspo-select-toggle').textContent=inspoSelectionMode?'Annuler':'Sélectionner';
+            document.getElementById('inspo-selection-count').textContent=inspoSelected.size+' sélectionnée(s)';
+            document.querySelectorAll('[data-inspo-select]').forEach(c=>c.checked=inspoSelected.has(c.dataset.inspoSelect));
+        }
+        function selectVisibleInspirations() {
+            document.querySelectorAll('[data-inspo-select]').forEach(c=>inspoSelected.add(c.dataset.inspoSelect));
+            updateInspoSelection();
+        }
+        function applyInspoBatch() {
+            const trip=getTrip();if(!trip||trip._albaRole==='viewer')return;
+            const city=document.getElementById('inspo-batch-city').value.trim();
+            const category=document.getElementById('inspo-batch-category').value;
+            if(!inspoSelected.size)return showToast('Sélectionne des inspirations');
+            if(!city&&!category)return showToast('Choisis une ville ou une catégorie');
+            trip.inspirations.forEach(i=>{if(inspoSelected.has(String(i.id))){if(city)i.city=city;if(category)i.category=category;}});
+            if(city){trip.inspirationCities ||= []; if(!trip.inspirationCities.includes(city))trip.inspirationCities.push(city);}
+            saveState();inspoSelected.clear();inspoSelectionMode=false;renderInspirations();showToast('Inspirations mises à jour');
+        }
         function renderInspirations() {
-            const trip = getTrip();
+            const trip = getTrip(); if (!trip) return;
+            const batchCategory=document.getElementById('inspo-batch-category');
+            if(batchCategory.options.length===1)PLACE_CATEGORIES.forEach(c=>batchCategory.add(new Option(c,c)));
+            updateInspoSelection();
             const unorg = trip.inspirations.filter(i => i.status === 'unorganized').length;
             document.getElementById('count-unorganized').textContent = unorg;
             document.getElementById('header-badge-count').textContent = unorg;
-            document.getElementById('nav-inspo-dot').style.display = unorg > 0 ? 'block' : 'none';
+            document.getElementById('nav-inspo-dot').classList.toggle('hidden', unorg === 0);
 
             document.getElementById('inspo-cat-pills').innerHTML = PLACE_CATEGORIES.map(c => {
                 const isAct = activeCategoryPill === c;
                 return `<button onclick="setCategoryPill('${c}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-semibold transition ${isAct ? 'bg-sand text-white' : 'bg-white text-muted border border-borderSubtle'}">${c}</button>`;
             }).join('');
 
+            const normalizeSearch=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
+            const search=normalizeSearch(document.getElementById('inspo-search').value.trim());
             const filtered = trip.inspirations.filter(i => {
+                if(search&&!['title','address','city','category','notes','platform'].some(k=>normalizeSearch(i[k]).includes(search)))return false;
                 if (activeCategoryPill !== 'ALL' && i.category !== activeCategoryPill) return false;
                 if (window.albaInspoCityFilter && String(i.city || '').toLocaleLowerCase() !== String(window.albaInspoCityFilter).toLocaleLowerCase()) return false;
                 if (inspoFilter === 'unorganized') return i.status === 'unorganized';
@@ -2210,21 +2321,23 @@ function normalizeAlbaTripTitle(value) {
             if (cityFilterLabel) cityFilterLabel.textContent = window.albaInspoCityFilter ? 'Filtre : '+window.albaInspoCityFilter : 'Toutes les villes';
             const container = document.getElementById('inspirations-list');
             if (!filtered.length) {
+                if(search || inspoFilter!=='all' || activeCategoryPill!=='ALL' || window.albaInspoCityFilter) {container.innerHTML='<div class="alba-empty-chart">Aucune idée ne correspond aux filtres.</div>';return;}
                 container.innerHTML = `<div class="text-center py-9 px-5 bg-white rounded-2xl border border-borderSubtle"><div class="mx-auto mb-3 grid place-items-center w-12 h-12 rounded-2xl bg-brandBg text-sand"><i data-lucide="sparkles" class="w-6 h-6"></i></div><p class="text-sm font-semibold text-ink">Ton carnet est encore libre</p><p class="text-xs text-muted mt-1">Ajoute une adresse, une activité ou une envie pour commencer.</p></div>`;
                 window.lucide?.createIcons?.();
                 return;
             }
 
             container.innerHTML = filtered.map(item => `
-                <div data-inspo-id="${item.id}" class="inspo-card-item long-press-hint bg-white rounded-2xl p-3.5 border border-borderSubtle space-y-2.5 transition">
+                <div data-inspo-id="${escapeHtml(item.id)}" class="inspo-card-item long-press-hint bg-white rounded-2xl p-3.5 border border-borderSubtle space-y-2.5 transition">
                     <div class="flex items-start justify-between gap-2">
+                        ${inspoSelectionMode?'<label class="alba-checkbox"><input type="checkbox" data-inspo-select="'+escapeHtml(item.id)+'" aria-label="Sélectionner '+escapeHtml(item.title)+'" '+(inspoSelected.has(String(item.id))?'checked':'')+'></label>':''}
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sandLight text-sand">${item.category}</span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sandLight text-sand">${escapeHtml(item.category)}</span>
                             ${item.url ? `
-                                <a href="${item.url}" target="_blank" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-ink text-white flex items-center gap-1 active:scale-95 transition">
+                                <a href="${escapeHtml(safeExternalUrl(item.url)||'#')}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-ink text-white flex items-center gap-1 active:scale-95 transition">
                                     <i data-lucide="external-link" class="w-2.5 h-2.5"></i> Ouvrir ${item.platform}
                                 </a>
-                            ` : `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-stoneBg text-muted border border-borderSubtle">${item.platform}</span>`}
+                            ` : `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-stoneBg text-muted border border-borderSubtle">${escapeHtml(item.platform)}</span>`}
                             ${item.booked ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700">Réservé ✓</span>` : ''}
                         </div>
                         <div class="flex items-center gap-1">
@@ -2233,10 +2346,10 @@ function normalizeAlbaTripTitle(value) {
                         </div>
                     </div>
                     <div>
-                        <h3 class="text-xs font-semibold text-ink">${item.title}</h3>
-                        ${item.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(item.address)}" target="_blank" rel="noopener" class="text-[11px] text-sand flex items-center gap-1 mt-0.5"><i data-lucide="map-pin" class="w-3 h-3"></i> ${item.address}</a>` : ''}
-                        ${(item.price || item.hours || item.duration) ? `<div class="flex flex-wrap gap-2 mt-2">${item.price ? `<span class="text-[10px] text-muted flex items-center gap-1"><i data-lucide="wallet" class="w-3 h-3"></i>${item.price}</span>` : ''}${item.hours ? `<span class="text-[10px] text-muted flex items-center gap-1"><i data-lucide="clock-3" class="w-3 h-3"></i>${item.hours}</span>` : ''}${item.duration ? `<span class="text-[10px] text-muted flex items-center gap-1"><i data-lucide="timer" class="w-3 h-3"></i>${item.duration}</span>` : ''}</div>` : ''}
-                        ${item.notes ? `<p class="text-[11px] text-muted mt-2 whitespace-pre-line">${item.notes}</p>` : ''}
+                        <h3 class="text-xs font-semibold text-ink">${escapeHtml(item.title)}</h3>
+                        ${item.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(item.address)}" target="_blank" rel="noopener" class="text-[11px] text-sand flex items-center gap-1 mt-0.5"><i data-lucide="map-pin" class="w-3 h-3"></i> ${escapeHtml(item.address)}</a>` : ''}
+                        ${(item.price || item.hours || item.duration) ? `<div class="flex flex-wrap gap-2 mt-2">${item.price ? `<span class="text-[10px] text-muted flex items-center gap-1"><i data-lucide="wallet" class="w-3 h-3"></i>${escapeHtml(item.price)}</span>` : ''}${item.hours ? `<span class="text-[10px] text-muted flex items-center gap-1"><i data-lucide="clock-3" class="w-3 h-3"></i>${escapeHtml(item.hours)}</span>` : ''}${item.duration ? `<span class="text-[10px] text-muted flex items-center gap-1"><i data-lucide="timer" class="w-3 h-3"></i>${escapeHtml(item.duration)}</span>` : ''}</div>` : ''}
+                        ${item.notes ? `<p class="text-[11px] text-muted mt-2 whitespace-pre-line">${escapeHtml(item.notes)}</p>` : ''}
                     </div>
                     ${trip._albaGroupMode ? `
                     <div class="rounded-xl bg-stoneBg border border-borderSubtle p-3 space-y-2">
@@ -2263,8 +2376,9 @@ function normalizeAlbaTripTitle(value) {
             `).join('');
 
             // Bind long-press on each inspiration card
+            container.querySelectorAll('[data-inspo-select]').forEach(c=>c.addEventListener('change',()=>{if(c.checked)inspoSelected.add(c.dataset.inspoSelect);else inspoSelected.delete(c.dataset.inspoSelect);updateInspoSelection();}));
             container.querySelectorAll('.inspo-card-item').forEach(card => {
-                const id = parseInt(card.dataset.inspoId);
+                const id = trip.inspirations.find(i=>String(i.id)===card.dataset.inspoId)?.id;
                 bindLongPress(card, () => openEditInspoModal(id));
             });
 
@@ -2341,6 +2455,7 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function toggleItineraryMap() {
+            if(!window.L) return showToast('Carte indisponible hors connexion');
             const wrapper = document.getElementById('itinerary-map-wrapper');
             wrapper.classList.toggle('hidden');
             if (!wrapper.classList.contains('hidden')) {
@@ -2504,9 +2619,9 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function moveItineraryStep(stepId, dir) {
-            const trip = getTrip();
+            const trip = getTrip(); if (!trip || trip._albaRole === 'viewer') return;
             const steps = trip.itinerary[selectedDay] || [];
-            const idx = steps.findIndex(s => s.id === stepId);
+            const idx = steps.findIndex(s => String(s.id) === String(stepId));
             const targetIdx = idx + dir;
             if (idx === -1 || targetIdx < 0 || targetIdx >= steps.length) return;
             const tmp = steps[idx];
@@ -2540,7 +2655,7 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function reorderItineraryFromDOM() {
-            const trip = getTrip();
+            const trip = getTrip(); if (!trip || trip._albaRole === 'viewer') return;
             const current = trip.itinerary[selectedDay] || [];
             const byId = new Map(current.map(step => [String(step.id), step]));
             const ids = [...document.querySelectorAll('#itinerary-timeline .step-draggable-item')].map(el => el.dataset.stepId);
@@ -2553,73 +2668,47 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function bindItineraryDrag(container) {
-            let holdTimer = null;
-            let active = null;
-            const clearHold = () => { if (holdTimer) clearTimeout(holdTimer); holdTimer = null; };
+            if (getTrip()?._albaRole === 'viewer') return;
             container.querySelectorAll('.step-drag-handle').forEach(handle => {
-                handle.addEventListener('pointerdown', event => {
-                    if (event.pointerType === 'mouse' && event.button !== 0) return;
+                let drag = null;
+                handle.addEventListener('pointerdown', e => {
+                    if (e.button !== 0 || drag) return;
+                    e.preventDefault();
                     const card = handle.closest('.step-draggable-item');
-                    if (!card) return;
-                    clearHold();
-                    active = { card, pointerId: event.pointerId, startY: event.clientY, dragging: false };
-                    holdTimer = setTimeout(() => {
-                        if (!active) return;
-                        active.dragging = true;
-                        card.classList.add('dragging-section');
-                        handle.setPointerCapture?.(active.pointerId);
-                        if (navigator.vibrate) navigator.vibrate(15);
-                        showToast('Déplacez l’étape');
-                    }, 280);
+                    drag = { card, id:e.pointerId, y:e.clientY, start:e.clientY, active:false, children:[...container.children] };
+                    handle.setPointerCapture(e.pointerId);
                 });
-                handle.addEventListener('pointermove', event => {
-                    if (!active || event.pointerId !== active.pointerId) return;
-                    if (!active.dragging) {
-                        if (Math.abs(event.clientY - active.startY) > 12) clearHold();
-                        return;
-                    }
-                    event.preventDefault();
-                    const siblings = [...container.querySelectorAll('.step-draggable-item')].filter(el => el !== active.card);
-                    const target = siblings.find(el => event.clientY < el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2);
-                    if (target) container.insertBefore(active.card, target);
-                    else container.appendChild(active.card);
+                handle.addEventListener('pointermove', e => {
+                    if (!drag || e.pointerId !== drag.id) return;
+                    if (!drag.active && Math.abs(e.clientY-drag.start) < 6) return;
+                    if (!drag.active) { drag.active=true; drag.card.classList.add('dragging-section'); try {navigator.vibrate?.(12)} catch(_){} }
+                    e.preventDefault();
+                    drag.y=e.clientY;
+                    const siblings=[...container.querySelectorAll('.step-draggable-item')].filter(el=>el!==drag.card);
+                    const target=siblings.find(el=>e.clientY<el.getBoundingClientRect().top+el.getBoundingClientRect().height/2);
+                    if (target && target.previousElementSibling !== drag.card) container.insertBefore(drag.card,target);
+                    else if (!target && container.lastElementChild !== drag.card) container.append(drag.card);
+                    // Moving a captured node may release capture in WebKit; capture again if needed.
+                    if (!handle.hasPointerCapture(e.pointerId)) { try{handle.setPointerCapture(e.pointerId)}catch(_){} }
+                    const scroller=document.getElementById('app-viewport'), bounds=scroller.getBoundingClientRect();
+                    if(e.clientY<bounds.top+56)scroller.scrollTop-=16;
+                    if(e.clientY>bounds.bottom-100)scroller.scrollTop+=16;
                 });
-                const finish = event => {
-                    if (!active || event.pointerId !== active.pointerId) return;
-                    clearHold();
-                    const didDrag = active.dragging;
-                    active.card.classList.remove('dragging-section');
-                    active = null;
-                    if (didDrag) reorderItineraryFromDOM();
+                const finish=(e,cancelled=false)=>{
+                    if(!drag||e.pointerId!==drag.id)return;
+                    const current=drag;drag=null;current.card.classList.remove('dragging-section');
+                    if(cancelled){current.children.forEach(node=>container.append(node));return;}
+                    if(current.active)reorderItineraryFromDOM();
                 };
-                handle.addEventListener('pointerup', finish);
-                handle.addEventListener('pointercancel', finish);
-                handle.addEventListener('lostpointercapture', finish);
-            });
-            // Souris / trackpad : glisser-déposer natif.
-            container.querySelectorAll('.step-draggable-item').forEach(card => {
-                card.draggable = true;
-                card.addEventListener('dragstart', event => {
-                    if (event.target.closest('button,a')) { event.preventDefault(); return; }
-                    card.classList.add('dragging-section');
-                    event.dataTransfer.effectAllowed = 'move';
-                    event.dataTransfer.setData('text/plain', card.dataset.stepId);
-                });
-                card.addEventListener('dragend', () => { card.classList.remove('dragging-section'); reorderItineraryFromDOM(); });
-                card.addEventListener('dragover', event => {
-                    event.preventDefault();
-                    const dragging = container.querySelector('.step-draggable-item.dragging-section');
-                    if (!dragging || dragging === card) return;
-                    const rect = card.getBoundingClientRect();
-                    container.insertBefore(dragging, event.clientY < rect.top + rect.height / 2 ? card : card.nextSibling);
-                });
+                handle.addEventListener('pointerup', e=>finish(e));
+                handle.addEventListener('pointercancel', e=>finish(e,true));
             });
         }
 
         function openEditTransitModal(stepId) {
             const trip = getTrip();
             const steps = trip.itinerary[selectedDay] || [];
-            const idx = steps.findIndex(s => s.id === stepId);
+            const idx = steps.findIndex(s => String(s.id) === String(stepId));
             if (idx <= 0) return;
             editingTransitStepId = stepId;
             document.getElementById('edit-transit-val').value = computeAutoTransit(steps[idx - 1], steps[idx]);
@@ -2806,7 +2895,15 @@ function normalizeAlbaTripTitle(value) {
             document.getElementById('current-day-date').textContent = `${meta.date && /^\d{4}-\d{2}-\d{2}$/.test(meta.date) ? prettyDate(meta.date) + ' • ' : ''}${pluralize(steps.length, 'étape')} • ${daySpend.toFixed(0)} € dépensés • ${linkedCount} réservation(s)`;
 
             const container = document.getElementById('itinerary-timeline');
-            loadDayWeather(false);
+            const originEl = document.getElementById('alba-day-origin');
+            if (originEl) {
+                const previousDay = Number(selectedDay)-1;
+                const previous = previousDay > 0 ? (trip.itinerary[previousDay] || []).slice(-1)[0] : null;
+                originEl.classList.toggle('hidden', !previous);
+                if (previous) originEl.innerHTML = '<i data-lucide="map-pin"></i><div><small>Départ depuis la dernière étape de la veille</small><strong>'+escapeHtml(previous.title || previous.address || 'Lieu précédent')+'</strong></div>';
+                lucide.createIcons();
+            }
+            if (!document.getElementById('tab-itineraire').classList.contains('hidden')) loadDayWeather(false);
 
             if (!steps.length) {
                 container.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-borderSubtle text-center ml-2 text-xs text-muted">Aucune étape prévue pour ce jour.</div>`;
@@ -2830,7 +2927,7 @@ function normalizeAlbaTripTitle(value) {
                                 <span>${transitLabel}</span>
                                 <a href="${mapsDirUrl}" target="_blank" class="text-sand font-semibold underline ml-1">Itinéraire Maps</a>
                             </div>
-                            <button onclick="openEditTransitModal(${step.id})" class="text-muted hover:text-ink p-1" title="Modifier le trajet">
+                            <button onclick="openEditTransitModal(${escapeHtml(JSON.stringify(step.id))})" class="text-muted hover:text-ink p-1" title="Modifier le trajet">
                                 <i data-lucide="pencil" class="w-3 h-3"></i>
                             </button>
                         </div>
@@ -2838,26 +2935,29 @@ function normalizeAlbaTripTitle(value) {
                 }
 
                 return `
-                    ${transitHtml}
-                    <div class="relative pl-4 step-draggable-item" data-step-id="${step.id}">
+                    <div class="relative step-draggable-item" data-step-id="${escapeHtml(step.id)}">
+                        ${transitHtml}
+                        <div class="relative pl-4">
                         <div class="absolute -left-[13px] top-4 w-2.5 h-2.5 rounded-full bg-sand ring-4 ring-stoneBg"></div>
                         <div class="bg-white rounded-2xl p-3.5 border border-borderSubtle">
                             <div class="flex items-center justify-between mb-1 gap-2">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <button type="button" class="step-drag-handle shrink-0 w-7 h-8 rounded-lg bg-stoneBg text-muted flex items-center justify-center cursor-grab active:cursor-grabbing" style="touch-action:none" aria-label="Maintenir pour déplacer"><i data-lucide="grip-vertical" class="w-4 h-4"></i></button>
-                                    <span class="text-xs font-bold text-ink">${step.time}</span>
+                                    <span class="text-xs font-bold text-ink">${escapeHtml(step.time)}</span>
                                 </div>
                                 <div class="flex items-center gap-1 flex-wrap justify-end">
                                     ${step.booked ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">Réservé ✓</span>` : ''}
                                     ${linkedReservation ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">Réservation liée</span>` : ''}
-                                    <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-sandLight text-sand">${step.tag || 'Étape'}</span>
-                                    <button onclick="removeItineraryStep(${step.id})" class="p-1.5 rounded-lg text-muted hover:text-red-600 hover:bg-red-50" title="Retirer du programme" aria-label="Retirer du programme"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                    <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-sandLight text-sand">${escapeHtml(step.tag || 'Étape')}</span>
+                                    <button onclick="openAddStepModal(${escapeHtml(JSON.stringify(step.id))})" class="alba-icon-button" title="Modifier l’étape" aria-label="Modifier l’étape"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                    <button onclick="removeItineraryStep(${escapeHtml(JSON.stringify(step.id))})" class="p-1.5 rounded-lg text-muted hover:text-red-600 hover:bg-red-50" title="Retirer du programme" aria-label="Retirer du programme"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                                 </div>
                             </div>
-                            <h3 class="text-xs font-semibold text-ink">${step.title}</h3>
-                            ${step.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(step.address)}" target="_blank" class="text-[11px] text-sand flex items-center gap-1 mt-1"><i data-lucide="map-pin" class="w-3 h-3"></i> ${step.address}</a>` : ''}
+                            <h3 class="text-xs font-semibold text-ink">${escapeHtml(step.title)}</h3>
+                            ${step.address ? `<a href="https://maps.google.com/?q=${encodeURIComponent(step.address)}" target="_blank" class="text-[11px] text-sand flex items-center gap-1 mt-1"><i data-lucide="map-pin" class="w-3 h-3"></i> ${escapeHtml(step.address)}</a>` : ''}
                             ${step.durationMinutes ? `<p class="text-[10px] text-muted mt-1">Durée prévue : ${step.durationMinutes >= 60 ? `${Math.floor(step.durationMinutes/60)} h${step.durationMinutes%60 ? ` ${step.durationMinutes%60} min` : ''}` : `${step.durationMinutes} min`}</p>` : ''}
-                            <div class="flex items-center justify-between mt-2"><button onclick="openReservationForStep(${step.id})" class="text-[10px] font-semibold text-sand flex items-center gap-1"><i data-lucide="ticket" class="w-3 h-3"></i> Lier une réservation</button><span class="text-[9px] text-muted">Maintenir ⋮⋮ pour déplacer</span></div>
+                            <div class="flex items-center justify-between mt-2"><button onclick="openReservationForStep(${escapeHtml(JSON.stringify(step.id))})" class="text-[10px] font-semibold text-sand flex items-center gap-1"><i data-lucide="ticket" class="w-3 h-3"></i> Lier une réservation</button><span class="alba-step-order"><button type="button" onclick="moveItineraryStep(${escapeHtml(JSON.stringify(step.id))},-1)" aria-label="Déplacer vers le haut" ${idx===0?'disabled':''}><i data-lucide="chevron-up"></i></button><button type="button" onclick="moveItineraryStep(${escapeHtml(JSON.stringify(step.id))},1)" aria-label="Déplacer vers le bas" ${idx===steps.length-1?'disabled':''}><i data-lucide="chevron-down"></i></button></span></div>
+                        </div>
                         </div>
                     </div>
                 `;
@@ -2877,7 +2977,21 @@ function normalizeAlbaTripTitle(value) {
             window.albaReservationLinkedStepId = step.id;
         }
 
-        function openAddStepModal() {
+        let editingStepId = null;
+        function openAddStepModal(stepId = null) {
+            const trip = getTrip(); if (!trip || trip._albaRole === 'viewer') return;
+            const step = stepId == null ? null : (trip.itinerary[selectedDay] || []).find(x => String(x.id) === String(stepId));
+            if (stepId != null && !step) return;
+            editingStepId = step?.id ?? null;
+            document.getElementById('step-modal-title').textContent = step ? 'Modifier l’étape' : 'Ajouter une étape';
+            document.getElementById('new-step-time').value = step?.time || '12:00';
+            const tag = document.getElementById('new-step-tag');
+            if (step?.tag && ![...tag.options].some(o=>o.value===step.tag)) tag.add(new Option(step.tag, step.tag));
+            tag.value = step?.tag || 'Activités';
+            document.getElementById('new-step-title').value = step?.title || '';
+            document.getElementById('new-step-address').value = step?.address || '';
+            document.getElementById('new-step-duration').value = step?.durationMinutes || '';
+            document.getElementById('new-step-booked').value = String(!!step?.booked);
             document.getElementById('step-modal').classList.remove('hidden');
         }
 
@@ -2893,24 +3007,30 @@ function normalizeAlbaTripTitle(value) {
         }
 
         function saveManualStep() {
-            const trip = getTrip();
+            const trip = getTrip(); if (!trip || trip._albaRole === 'viewer') return;
             const time = document.getElementById('new-step-time').value || '12:00';
             const tag = document.getElementById('new-step-tag').value;
             const title = document.getElementById('new-step-title').value.trim();
             const address = document.getElementById('new-step-address').value.trim();
             const booked = document.getElementById('new-step-booked').value === 'true';
-
-            if (!title) return;
-            if (!trip.itinerary[selectedDay]) trip.itinerary[selectedDay] = [];
-            trip.itinerary[selectedDay].push({ id: Date.now(), time, title, address, transit: '', booked, tag, durationMinutes: Number(document.getElementById('new-step-duration').value)||0 });
-
-            document.getElementById('new-step-title').value = '';
-            document.getElementById('new-step-address').value = '';
-            document.getElementById('new-step-duration').value = '';
-            closeModal('step-modal');
+            const durationMinutes = Number(document.getElementById('new-step-duration').value) || 0;
+            if (!title) return showToast('Indique le nom de l’étape');
+            if (durationMinutes < 0 || durationMinutes > 1440) return showToast('Durée invalide');
+            const steps = trip.itinerary[selectedDay] ||= [];
+            const previous = steps.find(x => String(x.id) === String(editingStepId));
+            const changedTime = !previous || previous.time !== time;
+            if (previous) {
+                if (previous.address !== address) { delete previous.lat; delete previous.lng; delete previous.lon; delete previous.coordinates; }
+                Object.assign(previous,{ time, tag, title, address, booked, durationMinutes });
+            } else {
+                steps.push({ id: Date.now(), time, title, address, transit:'', booked, tag, durationMinutes });
+            }
+            if (changedTime) steps.sort((a,b)=>String(a.time||'99:99').localeCompare(String(b.time||'99:99')));
+            editingStepId = null;
             saveState();
+            closeModal('step-modal');
             refreshTripUI();
-            showToast('Étape enregistrée');
+            showToast(previous ? 'Étape modifiée' : 'Étape enregistrée');
         }
 
         // --- BAGAGE : UNE SECTION DÉDIÉE PAR BAGAGE + POIDS À VIDE ---
@@ -3158,7 +3278,7 @@ function normalizeAlbaTripTitle(value) {
             selectedExpenseParticipants = selectedExpenseParticipants.filter(p => people.includes(p));
             document.getElementById('expense-split-people').innerHTML = people.map(p => {
                 const checked = selectedExpenseParticipants.includes(p);
-                return `<button type="button" onclick="toggleExpenseParticipant(${JSON.stringify(p).replace(/</g,'\\u003c')})" class="px-3 py-1.5 rounded-full border text-[10px] font-semibold ${checked ? 'bg-sandLight border-sand text-sand' : 'bg-white border-borderSubtle text-muted'}">${p}</button>`;
+                return `<button type="button" onclick="toggleExpenseParticipant(${escapeHtml(JSON.stringify(p))})" class="px-3 py-1.5 rounded-full border text-[10px] font-semibold ${checked ? 'bg-sandLight border-sand text-sand' : 'bg-white border-borderSubtle text-muted'}">${escapeHtml(p)}</button>`;
             }).join('');
         }
         function toggleExpenseParticipantEncoded(encodedPerson) { toggleExpenseParticipant(decodeURIComponent(encodedPerson)); }
@@ -3222,7 +3342,8 @@ function normalizeAlbaTripTitle(value) {
             const note = document.getElementById('exp-note')?.value.trim() || '';
 
             if (!label || isNaN(raw) || raw <= 0) { showToast('Ajoute un libellé et un montant valide'); return; }
-            const amountEur = expCurrency === 'EUR' ? raw : raw / trip.rate;
+            const amountEur = expCurrency === 'EUR' ? raw : raw / Number(trip.rate);
+            if(!Number.isFinite(amountEur)||amountEur<=0) return showToast('Vérifie le taux de change');
 
             const people = getTripPeople(trip);
             const splitWith = people.length > 1 ? [...(selectedExpenseParticipants || people)] : ['Moi'];
@@ -3300,9 +3421,17 @@ function normalizeAlbaTripTitle(value) {
 
         function renderBudget() {
             const trip = getTrip();
-            const spent = trip.expenses.reduce((s, e) => s + e.amountEur, 0);
-            const rem = trip.totalBudget - spent;
-            const pct = Math.min((spent / trip.totalBudget) * 100, 100);
+            if (!trip) return;
+            const spent = trip.expenses.reduce((s, e) => s + (Number(e.amountEur)||0), 0);
+            const rem = (Number(trip.totalBudget)||0) - spent;
+            const pct = Number(trip.totalBudget)>0 ? Math.max(0,Math.min((spent / trip.totalBudget) * 100, 100)) : 0;
+            document.getElementById('budget-balance-label').textContent = rem < 0 ? 'Budget dépassé' : 'Reste disponible';
+            const histCurrency=document.getElementById('budget-history-currency');
+            const desired=histCurrency.value;
+            histCurrency.replaceChildren(new Option('EUR','EUR'));
+            if (trip.currency && trip.currency!=='EUR') histCurrency.add(new Option(trip.currency,trip.currency));
+            histCurrency.value=[...histCurrency.options].some(o=>o.value===desired)?desired:'EUR';
+            const historyMoney = value => ((Number(value)||0)*(histCurrency.value==='EUR'?1:(Number(trip.rate)||1))).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(histCurrency.value==='EUR'?'€':histCurrency.value);
 
             document.getElementById('budget-total-label').textContent = `Total : ${trip.totalBudget} €`;
             document.getElementById('budget-remaining').textContent = `${rem.toFixed(2).replace('.', ',')} €`;
@@ -3328,10 +3457,14 @@ function normalizeAlbaTripTitle(value) {
             if (overviewSpent) overviewSpent.textContent = spent.toLocaleString('fr-FR',{maximumFractionDigits:0}) + ' € dépensés';
 
             const daySel = document.getElementById('exp-day-select');
+            const priorDay = daySel.value;
             daySel.innerHTML = Object.keys(trip.daysMeta).map(d => `<option value="Jour ${d}">Jour ${d}</option>`).join('');
 
+            if ([...daySel.options].some(o=>o.value===priorDay)) daySel.value=priorDay;
             const paidSel = document.getElementById('exp-paid-by');
-            paidSel.innerHTML = `<option value="Moi">Payé par Moi</option>` + trip.companions.map(c => `<option value="${c}">Payé par ${c}</option>`).join('');
+            const priorPayer = paidSel.value;
+            paidSel.replaceChildren(...getTripPeople(trip).map(c=>new Option('Payé par '+c,c)));
+            if ([...paidSel.options].some(o=>o.value===priorPayer)) paidSel.value=priorPayer;
 
             const people = getTripPeople(trip);
             const splitCard = document.getElementById('split-balance-card');
@@ -3357,49 +3490,26 @@ function normalizeAlbaTripTitle(value) {
             } else { splitCard.classList.add('hidden'); settlementPanel.classList.add('hidden'); }
 
             const chartEl = document.getElementById('budget-chart-container');
-            if (budgetChartMode === 'category') {
-                const rows = EXPENSE_CATEGORIES.map(c => ({
-                    label: c,
-                    val: trip.expenses.filter(e => e.category === c).reduce((s, e) => s + e.amountEur, 0)
-                })).sort((a, b) => b.val - a.val);
-
-                chartEl.innerHTML = rows.map(r => {
-                    const sharePct = spent > 0 ? Math.round((r.val / spent) * 100) : 0;
-                    const isSelected = expenseCategoryFilter === r.label;
-                    return `
-                        <button type="button" onclick="toggleExpenseCategoryFilter('${r.label}')" class="w-full text-left p-1.5 rounded-xl transition ${isSelected ? 'bg-sandLight ring-1 ring-sand/40' : 'hover:bg-stoneBg'}">
-                            <div class="flex justify-between text-[11px] mb-1">
-                                <span class="font-medium ${isSelected ? 'text-sand font-bold' : 'text-ink'}">${r.label}</span>
-                                <span class="text-muted">${Math.round(r.val)} € (${sharePct}%)</span>
-                            </div>
-                            <div class="w-full h-1.5 bg-stoneBg rounded-full overflow-hidden">
-                                <div class="h-full bg-sand rounded-full transition-all duration-300" style="width: ${sharePct}%"></div>
-                            </div>
-                        </button>
-                    `;
-                }).join('');
-            } else {
-                const days = Object.keys(trip.daysMeta).map(d => `Jour ${d}`);
-                const rows = days.map(dLabel => ({
-                    label: dLabel,
-                    val: trip.expenses.filter(e => (e.day || 'Jour 1') === dLabel).reduce((s, e) => s + e.amountEur, 0)
-                }));
-                const maxVal = Math.max(...rows.map(r => r.val), 1);
-                chartEl.innerHTML = rows.map(r => {
-                    const barW = Math.round((r.val / maxVal) * 100);
-                    const isSelected = expenseCategoryFilter === r.label;
-                    return `
-                        <button type="button" onclick="toggleExpenseCategoryFilter('${r.label}')" class="w-full text-left p-1.5 rounded-xl transition ${isSelected ? 'bg-sandLight ring-1 ring-sand/40' : 'hover:bg-stoneBg'}">
-                            <div class="flex justify-between text-[11px] mb-1">
-                                <span class="font-medium text-ink">${r.label}</span>
-                                <span class="font-semibold text-ink">${Math.round(r.val)} €</span>
-                            </div>
-                            <div class="w-full h-1.5 bg-stoneBg rounded-full overflow-hidden">
-                                <div class="h-full bg-zinc-800 rounded-full transition-all duration-300" style="width: ${barW}%"></div>
-                            </div>
-                        </button>
-                    `;
-                }).join('');
+            const colors=['#bd593d','#d59b3a','#55667b','#93766a','#427f79','#b86e91','#9b9c46','#7986a6','#db8867','#597f93','#b59cba','#777c84'];
+            const grouping=new Map();
+            for(const e of trip.expenses) {
+                const label=budgetChartMode==='category' ? (e.category||'Autre') : (e.day||'Jour 1');
+                grouping.set(label,(grouping.get(label)||0)+(Number(e.amountEur)||0));
+            }
+            const rows=[...grouping].map(([label,val])=>({label,val})).filter(r=>r.val>0);
+            rows.sort(budgetChartMode==='category'?(a,b)=>b.val-a.val:(a,b)=>a.label.localeCompare(b.label,'fr',{numeric:true}));
+            if(!rows.length) chartEl.innerHTML='<div class="alba-empty-chart"><i data-lucide="chart-pie"></i><p>Aucune dépense enregistrée</p></div>';
+            else {
+                let pos=0;
+                const total=rows.reduce((sum,r)=>sum+r.val,0);
+                const segments=rows.map((r,i)=>{const start=pos;pos+=r.val/total*100;return colors[i%colors.length]+' '+start+'% '+pos+'%';});
+                const donut=budgetChartMode==='category'?'<div class="alba-donut" role="img" aria-label="Répartition des dépenses" style="--donut-gradient:conic-gradient('+segments.join(',')+')"><div><small>Dépensé</small><strong>'+escapeHtml(spent.toLocaleString('fr-FR',{maximumFractionDigits:0})+' €')+'</strong></div></div>':'';
+                const max=Math.max(...rows.map(r=>r.val));
+                chartEl.innerHTML=donut+'<div class="alba-chart-legend">'+rows.map((r,i)=>{
+                    const pct=Math.round(r.val/total*100),selected=expenseCategoryFilter===r.label;
+                    return '<button type="button" class="alba-chart-row'+(selected?' is-selected':'')+'" data-budget-filter="'+escapeHtml(r.label)+'" aria-pressed="'+selected+'"><span class="alba-chart-dot" style="background:'+colors[i%colors.length]+'"></span><span class="alba-chart-label">'+escapeHtml(r.label)+(budgetChartMode==='day'?'<span class="alba-day-bar" style="--bar:'+r.val/max*100+'%;--bar-color:'+colors[i%colors.length]+'"></span>':'')+'</span><strong>'+escapeHtml(historyMoney(r.val))+'</strong><small>'+pct+' %</small></button>';
+                }).join('')+'</div>';
+                chartEl.querySelectorAll('[data-budget-filter]').forEach(b=>b.onclick=()=>toggleExpenseCategoryFilter(b.dataset.budgetFilter));
             }
 
             const clearBtn = document.getElementById('clear-exp-filter-btn');
@@ -3411,6 +3521,8 @@ function normalizeAlbaTripTitle(value) {
             }
 
             let list = [...trip.expenses];
+            const methodFilter=document.getElementById('budget-method-filter').value;
+            if(methodFilter!=='all')list=list.filter(e=>(e.method||'CB')===methodFilter);
             if (expenseCategoryFilter) {
                 list = list.filter(e => e.category === expenseCategoryFilter || (e.day || 'Jour 1') === expenseCategoryFilter);
             }
@@ -3427,20 +3539,20 @@ function normalizeAlbaTripTitle(value) {
             document.getElementById('expenses-list').innerHTML = list.length ? list.map(exp => {
                 const methodBadge = exp.method === 'Espèces' ? '💵 Espèces' : '💳 CB';
                 return `
-                    <div class="bg-white rounded-2xl p-3 border border-borderSubtle flex items-center justify-between">
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <p class="text-xs font-semibold text-ink">${exp.label}</p>
+                    <div class="alba-expense-card bg-white rounded-2xl p-3 border border-borderSubtle">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <p class="text-xs font-semibold text-ink">${escapeHtml(exp.label)}</p>
                                 <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-stoneBg border border-borderSubtle text-ink">${methodBadge}</span>
                             </div>
-                            <p class="text-[10px] text-muted mt-0.5">${exp.category} • ${exp.day || 'Jour 1'} • Payé par ${exp.paidBy}</p>
-                            ${exp.note ? `<p class="text-[10px] text-muted mt-1">${exp.note}</p>` : ''}
-                            <p class="text-[9px] text-muted">Partagé avec : ${(exp.splitWith || getTripPeople(trip)).join(', ')}</p>
+                            <p class="text-[10px] text-muted mt-0.5">${escapeHtml(exp.category)} • ${escapeHtml(exp.day || 'Jour 1')} • Payé par ${escapeHtml(exp.paidBy)}</p>
+                            ${exp.note ? `<p class="text-[10px] text-muted mt-1">${escapeHtml(exp.note)}</p>` : ''}
+                            <p class="text-[9px] text-muted">Partagé avec : ${escapeHtml((exp.splitWith || getTripPeople(trip)).join(', '))}</p>
                         </div>
                         <div class="flex items-center gap-2.5">
-                            <span class="text-xs font-bold text-ink">-${Number(exp.amountEur||0).toFixed(2)} €</span>
-                            <button onclick='editExpense(${JSON.stringify(exp.id)})' class="text-muted hover:text-blue-500" aria-label="Modifier la dépense"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                            <button onclick='deleteExpense(${JSON.stringify(exp.id)})' class="text-muted hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            <span class="text-xs font-bold text-ink">−${escapeHtml(historyMoney(exp.amountEur))}</span>
+                            <button onclick="editExpense(${escapeHtml(JSON.stringify(exp.id))})" class="text-muted hover:text-blue-500" aria-label="Modifier la dépense"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteExpense(${escapeHtml(JSON.stringify(exp.id))})" class="text-muted hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
                 `;
@@ -3582,7 +3694,7 @@ function normalizeAlbaTripTitle(value) {
             saveState();
             renderCompanionsList();
             refreshTripUI();
-            refreshTripGroupMode().then(() => loadTripVotes());
+            refreshTripGroupMode().then(() => loadTripVotes()).catch(err=>console.warn('ALBA groupe:',err));
         }
 
         function removeCompanion(name) {
@@ -3591,7 +3703,7 @@ function normalizeAlbaTripTitle(value) {
             saveState();
             renderCompanionsList();
             refreshTripUI();
-            refreshTripGroupMode().then(() => loadTripVotes());
+            refreshTripGroupMode().then(() => loadTripVotes()).catch(err=>console.warn('ALBA groupe:',err));
         }
 
         function openShareTripModal() {
@@ -4187,20 +4299,23 @@ function normalizeAlbaTripTitle(value) {
     button.dataset.albaHapticBound='1';
     button.addEventListener('click',()=>{try{navigator.vibrate?.(8)}catch(_){}},{passive:true});
   });
-  root.querySelectorAll('[id$="-modal"].flex.items-end').forEach(modal=>{
+  let z=85;
+  root.querySelectorAll('[id$="-modal"]').forEach(modal=>{
+    const maintain=()=>{if(!modal.classList.contains('hidden')) { modal.style.zIndex=String(++z); modal.setAttribute('aria-modal','true');modal.setAttribute('role','dialog'); }else{modal.removeAttribute('aria-modal');}};
+    new MutationObserver(maintain).observe(modal,{attributes:true,attributeFilter:['class']});
     const sheet=modal.firstElementChild, handle=sheet?.querySelector('.w-10.h-1');
     if(!sheet||!handle||handle.dataset.albaSwipeBound)return;
-    handle.dataset.albaSwipeBound='1'; let startY=0; handle.style.touchAction='pan-y';
-    handle.addEventListener('pointerdown',event=>{startY=event.clientY});
+    handle.dataset.albaSwipeBound='1'; let startY=0; handle.style.touchAction='none';
+    handle.addEventListener('pointerdown',event=>{startY=event.clientY;try{handle.setPointerCapture(event.pointerId)}catch(_){}});
     handle.addEventListener('pointerup',event=>{if(event.clientY-startY>72&&typeof closeModal==='function')closeModal(modal.id)});
   });
 })();
 
 
 (function albaLaunchScreen(){
-  const hide=()=>{const screen=document.getElementById('alba-launch-screen');if(!screen)return;screen.classList.add('is-leaving');setTimeout(()=>screen.remove(),380);};
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(hide,350),{once:true});
-  else setTimeout(hide,350);
+  const hide=()=>{const screen=document.getElementById('alba-launch-screen');if(!screen)return;screen.classList.add('is-leaving');setTimeout(()=>screen.remove(),220);};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(hide,30),{once:true});
+  else setTimeout(hide,30);
 })();
 
 
@@ -4221,11 +4336,18 @@ function normalizeAlbaTripTitle(value) {
  if(!frame||!overview)return;
  const converter=$('curr-input-1')?.closest('.bg-white');
  if(converter)converter.classList.add('alba-ios-converter');
- const kpis=$('overview-weight-val')?.closest('.grid.grid-cols-2');
+ const kpis=$('overview-budget-val')?.closest('.grid.grid-cols-2');
  if(kpis)kpis.classList.add('alba-ios-kpis');
  const readiness=$('trip-readiness-card');
  const departure=overview.querySelector('button[onclick="openDepartureMode()"]');
  const tripUtility=readiness?.nextElementSibling;
+ const headerEl=$('trip-header-editable');
+ if(converter&&headerEl)headerEl.after(converter);
+ if(kpis&&converter)converter.after(kpis);
+ if(readiness)overview.append(readiness);
+ if(tripUtility)overview.insertBefore(tripUtility,readiness);
+ if(departure)overview.insertBefore(departure,tripUtility||readiness);
+
 
 
 
@@ -4234,8 +4356,8 @@ function normalizeAlbaTripTitle(value) {
  const specs=[
   {id:'flights',icon:'plane',label:'Vols',count:'flights-count-badge'},
   {id:'rentals',icon:'car-front',label:'Location véhicule',count:'rentals-count-badge'},
-  {id:'reservations',icon:'bed-double',label:'Hébergements & résas'},
-  {id:'todos',icon:'list-checks',label:'Things to do / buy',count:'todos-count-badge'},
+  {id:'reservations',icon:'bed-double',label:'Hébergements & réservations'},
+  {id:'todos',icon:'list-checks',label:'À faire / à acheter',count:'todos-count-badge'},
   {id:'wallet',icon:'qr-code',label:'Portefeuille QR'},
   {id:'notes',icon:'notebook-pen',label:'Notes & infos'}
  ];
@@ -4267,6 +4389,8 @@ function normalizeAlbaTripTitle(value) {
   });
  }
  function closeModules(){modules?.querySelectorAll('.overview-draggable').forEach(el=>{el.classList.add('alba-ios-collapsed');el.classList.remove('alba-ios-expanded')});}
+ window.closeOpenOverviewModules=()=>{closeModules();rows.classList.remove('alba-show-empty');};
+ window.refreshAlbaOverview=refreshCounts;
  rows.addEventListener('click',e=>{
   if(e.target.closest('[data-alba-add]')){rows.classList.toggle('alba-show-empty');return;}
   const b=e.target.closest('[data-alba-action]');if(!b)return;const id=b.dataset.albaAction;closeModules();
@@ -4281,7 +4405,7 @@ function normalizeAlbaTripTitle(value) {
   const btn=document.createElement('button');btn.id='alba-ios-tools-button';btn.type='button';btn.setAttribute('aria-label','Plus');btn.className='w-9 h-9 rounded-full bg-white/80 border border-stone-200 flex items-center justify-center';btn.innerHTML='<i data-lucide="ellipsis" class="w-5 h-5"></i>';header.querySelector(':scope > div:last-child')?.appendChild(btn);
   const menu=document.createElement('div');menu.id='alba-ios-tools';menu.hidden=true;
   menu.innerHTML=[
-   ['sparkles','Assistant ALBA','assistant'],['gauge','Score de préparation','readiness'],['shield-check','Coffre-fort','vault'],['images','Album','album'],['bell','Rappels','reminders'],['user-round','Compte','account'],['trash-2','Corbeille','trash'],['settings','Préférences','preferences'],['navigation','Mode départ','departure']
+   ['sparkles','Assistant ALBA','assistant'],['gauge','Score de préparation','readiness'],['shield-check','Coffre-fort','vault'],['bell','Rappels','reminders'],['user-round','Compte','account'],['trash-2','Corbeille','trash'],['settings','Préférences','preferences'],['navigation','Mode départ','departure']
   ].map(x=>'<button type="button" data-tool="'+x[2]+'"><i data-lucide="'+x[0]+'" class="w-4 h-4"></i><span>'+x[1]+'</span></button>').join('');
   frame.appendChild(menu);btn.addEventListener('click',()=>{menu.hidden=!menu.hidden;window.lucide?.createIcons?.()});
   menu.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;menu.hidden=true;const a=b.dataset.tool;
@@ -4304,7 +4428,7 @@ function normalizeAlbaTripTitle(value) {
   wrapped.__albaIOSv3=true;window.renderBudget=wrapped;
  }
  // Navigation compacte : icônes seules, noms conservés pour VoiceOver.
- frame.querySelectorAll('nav .nav-btn').forEach((btn,i)=>{const labels=['Aperçu','Inspirations','Itinéraire','Budget'];btn.setAttribute('aria-label',labels[i]||'Navigation');btn.querySelectorAll(':scope > span:not(#nav-inspo-dot)').forEach(el=>el.setAttribute('aria-hidden','true'));});
+ frame.querySelectorAll('nav .nav-btn').forEach((btn,i)=>{const labels=['Aperçu','Inspirations','Itinéraire','Budget'];btn.setAttribute('aria-label',labels[i]||'Navigation');});
  // Les sections vides restent accessibles via le bouton +.
  // Transition de la liste vers l'espace voyage.
  const originalOpen=window.openTrip;
@@ -4324,36 +4448,12 @@ function normalizeAlbaTripTitle(value) {
   sheet.addEventListener('pointerdown',ev=>{const r=sheet.getBoundingClientRect();armed=ev.clientY-r.top<64;y=ev.clientY;},{passive:true});
   sheet.addEventListener('pointerup',ev=>{if(armed&&ev.clientY-y>78&&typeof closeModal==='function')closeModal(modal.id);armed=false;},{passive:true});
  });
- // Compteurs animés, désactivés si l'utilisateur préfère moins de mouvement.
- function animateFirstNumber(el,finalText){
-  if(!el)return;const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const oldText=el.textContent||'',oldMatch=oldText.match(/-?\d[\d\s.,]*/),newMatch=String(finalText).match(/-?\d[\d\s.,]*/);
-  if(reduced||!oldMatch||!newMatch){el.textContent=finalText;return;}
-  const parse=v=>Number(v.replace(/\s/g,'').replace(',','.'));
-  const from=parse(oldMatch[0]),to=parse(newMatch[0]);if(!Number.isFinite(from)||!Number.isFinite(to)){el.textContent=finalText;return;}
-  const start=performance.now(),duration=460,decimals=(newMatch[0].split(/[.,]/)[1]||'').length;
-  const tick=now=>{const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3),n=from+(to-from)*e;
-   const formatted=n.toLocaleString('fr-FR',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
-   el.textContent=String(finalText).replace(newMatch[0],formatted);if(p<1)requestAnimationFrame(tick);else el.textContent=finalText;};
-  requestAnimationFrame(tick);
- }
- const originalBudget=window.renderBudget;
- if(typeof originalBudget==='function'&&!originalBudget.__albaCountUp){
-  const budgetWrapped=function(){const before=$('budget-remaining')?.textContent;const result=originalBudget.apply(this,arguments);const remaining=$('budget-remaining');if(remaining&&before!==remaining.textContent)animateFirstNumber(remaining,remaining.textContent);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=Number(trip.totalBudget)||0;const spent=(trip.expenses||[]).reduce((n,x)=>n+(Number(x.amountEur)||0),0);const pct=total>0?Math.max(0,Math.min(1,spent/total)):0;const bar=$('budget-bar');if(bar){bar.style.width='100%';bar.style.transformOrigin='left center';bar.style.transform='scaleX('+pct+')';}}return result;};
-  budgetWrapped.__albaCountUp=true;window.renderBudget=budgetWrapped;
- }
- const originalReadiness=window.renderTripReadiness;
- if(typeof originalReadiness==='function'&&!originalReadiness.__albaCountUp){
-  const readinessWrapped=async function(){const before=$('trip-readiness-score')?.textContent;const result=await originalReadiness.apply(this,arguments);const score=$('trip-readiness-score');if(score&&before!==score.textContent)animateFirstNumber(score,score.textContent);const progress=$('trip-readiness-progress');if(progress){const value=Math.max(0,Math.min(100,Number(score?.textContent)||0));progress.style.width='100%';progress.style.transformOrigin='left center';progress.style.transform='scaleX('+(value/100)+')';}return result;};
-  readinessWrapped.__albaCountUp=true;window.renderTripReadiness=readinessWrapped;
- }
- const originalGear=window.renderGear;
- if(typeof originalGear==='function'&&!originalGear.__albaCountUp){
-  const gearWrapped=function(){const result=originalGear.apply(this,arguments);const trip=typeof getTrip==='function'?getTrip():null;if(trip){const total=(trip.gearList||[]).reduce((n,x)=>n+(x.checked?(Number(x.weight)||0):0),0)+(trip.luggages||[]).reduce((n,x)=>n+(Number(x.emptyWeight)||0),0);const max=(trip.luggages||[]).reduce((n,x)=>n+(Number(x.maxWeight)||10),0)||10;const pct=Math.min(1,total/max);['bag-progress-bar','overview-weight-bar'].forEach(id=>{const bar=$(id);if(bar){bar.style.width='100%';bar.style.transformOrigin='left center';bar.style.transform='scaleX('+pct+')';}});}return result;};
-  gearWrapped.__albaCountUp=true;window.renderGear=gearWrapped;
- }
+ // Update compact summary on explicit render, not after every DOM mutation.
  clean();refreshCounts();window.lucide?.createIcons?.();
- const observer=new MutationObserver(()=>{clean();refreshCounts()});observer.observe(frame,{subtree:true,childList:true,characterData:true});
+ const originalRefresh=window.refreshTripUI;
+ window.refreshTripUI=function(){const result=originalRefresh.apply(this,arguments);refreshCounts();return result;};
+ const originalBudget=window.renderBudget;
+ window.renderBudget=function(){const result=originalBudget.apply(this,arguments);refreshCounts();return result;};
 })();
 
 

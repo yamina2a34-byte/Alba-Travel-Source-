@@ -1,437 +1,225 @@
-
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .tab-content { animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .slide-back-anim {
-            animation: slideBack 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        @keyframes slideBack {
-            from { opacity: 0.7; transform: translateX(-18px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-        .ios-tab-blur {
-            background-color: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-        }
-        .safe-top-pad {
-            padding-top: max(14px, env(safe-area-inset-top));
-        }
-        .safe-bottom-pad {
-            padding-bottom: max(20px, env(safe-area-inset-bottom));
-        }
-        .dragging-section {
-            opacity: 0.65;
-            transform: scale(0.98);
-            box-shadow: 0 12px 24px -6px rgba(24, 24, 27, 0.18);
-            border-color: #B77A5F !important;
-        }
-        .long-press-hint {
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        /* Thème sombre ALBA : palette douce, contraste confortable le soir. */
-        #iphone-frame.theme-dark { background:#171615; color:#f2eee8; color-scheme:dark; }
-        #iphone-frame.theme-dark .bg-white { background-color:#242321 !important; }
-        #iphone-frame.theme-dark .bg-stoneBg, #iphone-frame.theme-dark .bg-zinc-50, #iphone-frame.theme-dark .bg-zinc-100 { background-color:#302e2b !important; }
-        #iphone-frame.theme-dark .bg-brandBg, #iphone-frame.theme-dark .bg-brandBg\/60 { background-color:#30291f !important; }
-        #iphone-frame.theme-dark .text-ink { color:#f2eee8 !important; }
-        #iphone-frame.theme-dark .text-muted { color:#b8b1a7 !important; }
-        #iphone-frame.theme-dark .border-borderSubtle, #iphone-frame.theme-dark .border-zinc-200 { border-color:#49453f !important; }
-        #iphone-frame.theme-dark .border-brandBorder, #iphone-frame.theme-dark .border-brandBorder\/60 { border-color:#5b4937 !important; }
-        #iphone-frame.theme-dark .bg-sandLight { background-color:#392d27 !important; }
-        #iphone-frame.theme-dark input, #iphone-frame.theme-dark select, #iphone-frame.theme-dark textarea { background-color:#302e2b !important; color:#f2eee8 !important; border-color:#514c45 !important; }
-        #iphone-frame.theme-dark input::placeholder, #iphone-frame.theme-dark textarea::placeholder { color:#aaa197 !important; }
-        #iphone-frame.theme-dark .ios-tab-blur { background-color:rgba(35,34,32,.96) !important; }
-        #iphone-frame.theme-dark .hover\:bg-stoneBg:hover { background-color:#393632 !important; }
-        #iphone-frame.theme-dark .text-zinc-400 { color:#b8b1a7 !important; }
-        #iphone-frame.theme-dark .bg-zinc-200 { background-color:#49453f !important; }
-        #iphone-frame.theme-dark .bg-zinc-900 { background-color:#111110 !important; }
-        #iphone-frame.theme-dark .text-zinc-900 { color:#f2eee8 !important; }
-        #iphone-frame.theme-dark .bg-ink { background-color:#e8dfd2 !important; color:#242321 !important; }
-        #iphone-frame.theme-dark .bg-ink .text-white, #iphone-frame.theme-dark .bg-ink.text-white { color:#242321 !important; }
-        #iphone-frame.theme-dark .bg-emerald-50 { background-color:#20342c !important; }
-        #iphone-frame.theme-dark .text-emerald-700 { color:#9ed7b8 !important; }
-        #iphone-frame.theme-dark .bg-red-50 { background-color:#3b2624 !important; }
-        #iphone-frame.theme-dark .text-red-500 { color:#ff9a91 !important; }
-        #iphone-frame.theme-dark .bg-sandLight.text-sand { color:#e5b79e !important; }
-    
-/* ALBA iOS interaction layer */
-#iphone-frame button, #iphone-frame .nav-btn, #iphone-frame [role="button"] { -webkit-tap-highlight-color: transparent; transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s ease; }
-#iphone-frame button:active, #iphone-frame .nav-btn:active, #iphone-frame [role="button"]:active { transform: scale(.97); }
-#iphone-frame .ios-tab-blur { -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); background: rgba(255,255,255,.78); padding-bottom: max(env(safe-area-inset-bottom), 8px); }
-#iphone-frame [id$="-modal"].flex.items-end > div:last-child { border-radius: 26px 26px 0 0; transform: translateY(0); opacity: 1; transition: transform .32s cubic-bezier(.22,1,.36,1), opacity .22s ease; will-change: transform, opacity; }
-#iphone-frame [id$="-modal"]:not(.hidden) { animation: alba-sheet-backdrop .22s ease both; }
-@keyframes alba-sheet-backdrop { from { opacity: 0 } to { opacity: 1 } }
-#iphone-frame .alba-skeleton { position:relative; overflow:hidden; color:transparent !important; border-radius:8px; background:#eee; }
-#iphone-frame .alba-skeleton::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent); transform:translateX(-100%); animation:alba-shimmer-transform 1.25s ease infinite; }
-@keyframes alba-shimmer-transform { to { transform:translateX(100%); } }
-@media (prefers-reduced-motion: reduce) { #iphone-frame *, #iphone-frame *::before, #iphone-frame *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
-
-/* ALBA visual system: one typeface and three deliberate type scales. */
-#iphone-frame, #iphone-frame * { font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important; }
-#iphone-frame [class~="text-[9px]"], #iphone-frame [class~="text-[10px]"], #iphone-frame [class~="text-[11px]"], #iphone-frame [class~="text-xs"] { font-size: 11px !important; line-height: 1.35 !important; }
-#iphone-frame [class~="text-sm"], #iphone-frame [class~="text-base"] { font-size: 14px !important; line-height: 1.4 !important; }
-#iphone-frame [class~="text-lg"], #iphone-frame [class~="text-xl"], #iphone-frame [class~="text-2xl"], #iphone-frame [class~="text-3xl"] { font-size: 18px !important; line-height: 1.25 !important; }
-#alba-launch-screen { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #FAFAFA; color: #18181B; opacity: 1; transition: opacity .35s ease; }
-#alba-launch-screen.is-leaving { opacity: 0; pointer-events: none; }
-#alba-launch-screen .alba-launch-mark { font-size: 28px; font-weight: 600; letter-spacing: .2em; padding-left: .2em; }
-#alba-launch-screen .alba-launch-dot { width: 7px; height: 7px; border-radius: 50%; background: #B77A5F; }
-@media (prefers-color-scheme: dark) { #alba-launch-screen { background: #18181B; color: #FAFAFA; } }
-
-/* Sheet rises from the bottom; only transform and opacity are animated. */
-#iphone-frame [id$="-modal"]:not(.hidden) > div:last-child { animation: alba-sheet-rise .32s cubic-bezier(.22,1,.36,1) both; }
-@keyframes alba-sheet-rise { from { transform: translateY(32px); opacity: .72; } to { transform: translateY(0); opacity: 1; } }
-#iphone-frame .overview-draggable.dragging, #iphone-frame .overview-draggable.is-dragging { transform: translateY(-3px) scale(1.015); opacity: .94; box-shadow: 0 16px 32px rgba(24,24,27,.14); z-index: 10; }
-
-/* Compact four-icon navigation */
-#iphone-frame nav .nav-btn { position:relative; min-height:48px; gap:0 !important; }
-#iphone-frame nav .nav-btn > span:not(#nav-inspo-dot) { display:none !important; }
-#iphone-frame nav .nav-btn svg { width:22px; height:22px; stroke-width:1.65; }
-#iphone-frame nav .nav-btn.active svg { stroke-width:1.9; }
-/* Empty overview rows appear only after the discreet + action. */
-#iphone-frame .alba-ios-row[data-empty="true"] { display:none; }
-#iphone-frame #alba-ios-overview-list.alba-show-empty .alba-ios-row[data-empty="true"] { display:flex; }
-#iphone-frame .alba-ios-add-row { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:43px; border:0; background:transparent; color:#9a7663; font-size:11px; font-weight:600; }
-#iphone-frame .alba-ios-add-icon { display:grid; place-items:center; width:22px; height:22px; border:1px solid currentColor; border-radius:50%; font-size:17px; line-height:1; }
-#iphone-frame .alba-ios-row, #iphone-frame .alba-ios-add-row { transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease; }
-#iphone-frame .alba-ios-row:active, #iphone-frame .alba-ios-add-row:active { transform:scale(.985); }
-/* Shared-element-like opening transition between trips and the workspace. */
-#iphone-frame .alba-trip-enter { animation:alba-trip-enter .36s cubic-bezier(.22,1,.36,1) both; }
-@keyframes alba-trip-enter { from { opacity:.72; transform:translateY(12px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
-/* Animate progress using compositor transforms. */
-#iphone-frame #budget-bar, #iphone-frame #bag-progress-bar, #iphone-frame #overview-weight-bar { transform-origin:left center; transition:transform .65s cubic-bezier(.22,1,.36,1); }
-/* Terracotta is the only interface accent; muted surfaces remain neutral. */
-#iphone-frame .alba-ios-row-icon { background:#f4eee9; color:#a66f55; }
-#iphone-frame .text-sand, #iphone-frame .border-sand { color:#a66f55 !important; }
-#iphone-frame .bg-sand { background-color:#a66f55 !important; }
-/* Dark theme refinements for the custom overview and menu. */
-#iphone-frame.theme-dark .alba-ios-list,
-#iphone-frame.theme-dark .alba-ios-row { background:#242321 !important; color:#f2eee8 !important; }
-#iphone-frame.theme-dark .alba-ios-row { border-color:#49453f !important; }
-#iphone-frame.theme-dark .alba-ios-add-row { color:#d5a58d !important; }
-#iphone-frame.theme-dark .alba-ios-row-icon { background:#392d27 !important; color:#e0ad91 !important; }
-#iphone-frame.theme-dark #alba-ios-tools { background:rgba(36,35,33,.96) !important; border-color:#49453f !important; }
-#iphone-frame.theme-dark #alba-ios-tools button { color:#f2eee8 !important; }
-#iphone-frame.theme-dark nav.ios-tab-blur { background:rgba(35,34,32,.82) !important; }
-#iphone-frame #budget-bar, #iphone-frame #bag-progress-bar, #iphone-frame #overview-weight-bar { will-change:transform; }
-@media (prefers-reduced-motion:reduce) {
- #iphone-frame .alba-trip-enter, #iphone-frame .alba-ios-row, #iphone-frame .alba-ios-add-row { animation:none !important; transition:none !important; }
-}
-
-
-/* ALBA production iOS overview */
-
-:root{--alba-ios-bg:#fafafa;--alba-ios-line:rgba(120,120,128,.14)}
-#iphone-frame{background:var(--alba-ios-bg)!important}
-#iphone-frame #app-viewport{background:var(--alba-ios-bg)!important}
-#iphone-frame #tab-apercu{padding:18px 18px 30px!important;gap:15px!important}
-#iphone-frame #trip-header-editable{align-items:center!important;padding:2px 1px 3px}
-#iphone-frame #trip-header-editable .text-\[9px\].text-muted{display:none!important}
-
-#iphone-frame .alba-ios-converter{padding:10px 12px!important;border:1px solid var(--alba-ios-line)!important;border-radius:17px!important;box-shadow:none!important}
-#iphone-frame .alba-ios-converter>div:first-child{margin-bottom:7px!important}
-#iphone-frame .alba-ios-converter .grid{gap:7px!important}
-#iphone-frame .alba-ios-converter .grid>div{display:flex;align-items:center;gap:6px;padding:6px 9px!important;border:0!important;border-radius:11px!important}
-#iphone-frame .alba-ios-converter label{white-space:nowrap;font-size:9px!important}
-#iphone-frame .alba-ios-converter input{font-size:14px!important;margin:0!important;min-width:0}
-#iphone-frame .alba-ios-kpis{gap:9px!important}
-#iphone-frame .alba-ios-kpis>div{min-height:100px;padding:13px!important;border:1px solid var(--alba-ios-line)!important;border-radius:18px!important;box-shadow:none!important}
-#iphone-frame #overview-budget-val{font-size:17px!important;line-height:1.25!important}
-#iphone-frame #overview-budget-sub{display:none!important}
-#iphone-frame .alba-ios-list{overflow:hidden;border:1px solid var(--alba-ios-line);border-radius:18px;background:white}
-#iphone-frame .alba-ios-row{display:flex;align-items:center;gap:12px;width:100%;min-height:55px;padding:0 14px;border:0;border-bottom:1px solid var(--alba-ios-line);background:white;text-align:left;color:#222}
-#iphone-frame .alba-ios-row:last-child{border-bottom:0}
-#iphone-frame .alba-ios-row-icon{display:grid;place-items:center;width:31px;height:31px;flex:none;border-radius:10px;background:#f4f1eb;color:#8b725b}
-#iphone-frame .alba-ios-row-title{flex:1;font-size:12px;font-weight:600}
-#iphone-frame .alba-ios-row-count{font-size:10px;color:#8a8a90}
-#iphone-frame .alba-ios-row-chevron{font-size:20px;color:#a1a1aa;line-height:1}
-
-#iphone-frame .overview-draggable.alba-ios-expanded{display:block!important;margin-top:8px}
-#iphone-frame #alba-ios-tools{position:absolute;z-index:60;top:calc(env(safe-area-inset-top) + 58px);right:13px;width:224px;padding:7px;border:1px solid var(--alba-ios-line);border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 14px 38px rgba(0,0,0,.16);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-#iphone-frame #alba-ios-tools[hidden]{display:none!important}
-#iphone-frame #alba-ios-tools button{display:flex;align-items:center;gap:11px;width:100%;padding:11px;border-radius:12px;text-align:left;font-size:12px;color:#242424}
-#iphone-frame #alba-ios-tools button:active{background:#f3f0eb}
-#iphone-frame nav.ios-tab-blur{background:rgba(250,250,250,.82)!important;backdrop-filter:blur(28px) saturate(1.6)!important;-webkit-backdrop-filter:blur(28px) saturate(1.6)!important;border-top:1px solid rgba(120,120,128,.18)!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
-#iphone-frame nav.ios-tab-blur>div{padding-bottom:env(safe-area-inset-bottom)}
-#iphone-frame [id$="-modal"].flex.items-end{backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
-#iphone-frame [id$="-modal"].flex.items-end>div:first-child{border-radius:24px 24px 0 0!important;max-height:92dvh!important;padding-bottom:max(26px,env(safe-area-inset-bottom))!important;animation:albaIOSSheet .28s cubic-bezier(.2,.8,.2,1) both}
-#iphone-frame [id$="-modal"].flex.items-end>div:first-child>div:first-child.w-10.h-1{width:36px!important;height:4px!important;background:#a1a1aa!important;opacity:.55;margin:0 auto 14px!important}
-@keyframes albaIOSSheet{from{transform:translateY(28px);opacity:.8}to{transform:translateY(0);opacity:1}}
-
-
-
-
-
-/* ALBA GLASS 2026 — cool porcelain / graphite, no sand or beige */
-:root{
- --alba-surface:#f7f9fc;--alba-panel:rgba(255,255,255,.76);--alba-panel-solid:#fff;
- --alba-ink:#111827;--alba-muted:#788395;--alba-line:rgba(100,116,139,.17);
- --alba-accent:#8bb8ff;--alba-accent-strong:#3979d8;--alba-shadow:0 12px 36px rgba(15,23,42,.07);
-}
-#iphone-frame{background:var(--alba-surface)!important;color:var(--alba-ink)!important}
-#iphone-frame #app-viewport,#iphone-frame #home-view{background:var(--alba-surface)!important;scrollbar-width:none}
-#iphone-frame .bg-stoneBg,#iphone-frame .bg-zinc-50,#iphone-frame .bg-zinc-100{background-color:var(--alba-surface)!important}
-#iphone-frame .bg-brandBg,#iphone-frame .bg-brandBg\/60{background-color:rgba(247,249,252,.88)!important}
-#iphone-frame .border-brandBorder,#iphone-frame .border-brandBorder\/60,
-#iphone-frame .border-borderSubtle,#iphone-frame .border-zinc-200{border-color:var(--alba-line)!important}
-#iphone-frame .text-ink{color:var(--alba-ink)!important}
-#iphone-frame .text-muted{color:var(--alba-muted)!important}
-#iphone-frame .text-sand,#iphone-frame .border-sand{color:var(--alba-accent-strong)!important}
-#iphone-frame .bg-sand,#iphone-frame .bg-sandLight{background-color:#eaf2ff!important}
-#iphone-frame .bg-ink{background:#111827!important;color:#fff!important}
-#iphone-frame .bg-white{background-color:var(--alba-panel-solid)!important}
-#iphone-frame input,#iphone-frame select,#iphone-frame textarea{border-color:var(--alba-line)!important}
-
-#iphone-frame #home-view>header:first-child{
- background:rgba(248,250,253,.78)!important;border:0!important;border-bottom:1px solid var(--alba-line)!important;
- -webkit-backdrop-filter:blur(28px) saturate(1.8)!important;backdrop-filter:blur(28px) saturate(1.8)!important;
-}
-
-
-#iphone-frame #home-view>header:first-child button{border-color:var(--alba-line)!important}
-#iphone-frame #home-view>header:first-child button:first-of-type{background:rgba(255,255,255,.7)!important}
-#iphone-frame #trip-workspace>.alba-trip-topbar{
- position:relative;z-index:30;overflow:hidden;max-height:90px;opacity:1;transform:translateY(0);
- transition:max-height .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1),padding .28s ease;
- background:rgba(248,250,253,.76)!important;border:0!important;border-bottom:1px solid var(--alba-line)!important;
- -webkit-backdrop-filter:blur(28px) saturate(1.8)!important;backdrop-filter:blur(28px) saturate(1.8)!important;
-}
-#iphone-frame #trip-workspace>.alba-trip-topbar.alba-scroll-hidden{
- max-height:0!important;opacity:0;transform:translateY(-100%);padding-top:0!important;padding-bottom:0!important;border:0!important;pointer-events:none;
-}
-#iphone-frame #home-view>header:first-child.alba-scroll-hidden{
- max-height:0!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;opacity:0;transform:translateY(-100%);overflow:hidden;border:0!important;pointer-events:none;
- transition:max-height .28s ease,opacity .2s ease,transform .28s ease,padding .28s ease;
-}
-#iphone-frame nav.ios-tab-blur{
- position:absolute!important;left:12px!important;right:12px!important;bottom:max(6px,calc(env(safe-area-inset-bottom) - 24px))!important;
- width:auto!important;border:1px solid rgba(255,255,255,.68)!important;border-radius:23px!important;
- min-height:58px!important;padding:5px 7px!important;
- background:rgba(255,255,255,.68)!important;
- -webkit-backdrop-filter:blur(32px) saturate(1.9)!important;backdrop-filter:blur(32px) saturate(1.9)!important;
- box-shadow:0 8px 30px rgba(15,23,42,.13),inset 0 1px 0 rgba(255,255,255,.85)!important;
-}
-#iphone-frame nav.ios-tab-blur>div{padding:0!important;min-height:46px!important}
-#iphone-frame nav .nav-btn{min-height:44px!important;color:#8994a5!important}
-#iphone-frame nav .nav-btn.active{color:var(--alba-accent-strong)!important}
-#iphone-frame nav .nav-btn svg{width:21px!important;height:21px!important}
-#iphone-frame #app-viewport{padding-bottom:92px!important;overscroll-behavior-y:contain}
-#iphone-frame .alba-ios-list,#iphone-frame .alba-ios-converter,#iphone-frame .alba-ios-kpis>div{
- background:rgba(255,255,255,.78)!important;border-color:var(--alba-line)!important;
- box-shadow:var(--alba-shadow)!important;-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
-}
-#iphone-frame .alba-ios-row{background:transparent!important;color:var(--alba-ink)!important;border-color:var(--alba-line)!important}
-#iphone-frame .alba-ios-row-icon{background:#edf3fc!important;color:#477fc7!important}
-#iphone-frame .alba-ios-tools-button{background:rgba(255,255,255,.72)!important}
-#iphone-frame .alba-ios-tools{background:rgba(250,252,255,.88)!important;border-color:var(--alba-line)!important}
-#iphone-frame .bg-sandLight.text-sand{color:#3979d8!important}
-#iphone-frame.theme-dark{
- --alba-surface:#080b12;--alba-panel:rgba(25,31,43,.72);--alba-panel-solid:#171d29;
- --alba-ink:#f4f7fc;--alba-muted:#9aa7bb;--alba-line:rgba(164,184,214,.15);
- --alba-accent:#a9caff;--alba-accent-strong:#a9caff;--alba-shadow:0 14px 38px rgba(0,0,0,.28);
- background:var(--alba-surface)!important;color:var(--alba-ink)!important;
-}
-#iphone-frame.theme-dark #app-viewport,#iphone-frame.theme-dark #home-view{background:var(--alba-surface)!important}
-#iphone-frame.theme-dark .bg-white,#iphone-frame.theme-dark .alba-ios-list,#iphone-frame.theme-dark .alba-ios-kpis>div{background:var(--alba-panel-solid)!important}
-#iphone-frame.theme-dark .bg-stoneBg,#iphone-frame.theme-dark .bg-zinc-50,#iphone-frame.theme-dark .bg-zinc-100,
-#iphone-frame.theme-dark .bg-brandBg,#iphone-frame.theme-dark .bg-brandBg\/60{background-color:#101725!important}
-#iphone-frame.theme-dark .bg-sand,#iphone-frame.theme-dark .bg-sandLight{background-color:#1b2b43!important}
-#iphone-frame.theme-dark .text-ink{color:var(--alba-ink)!important}
-#iphone-frame.theme-dark .text-muted{color:var(--alba-muted)!important}
-#iphone-frame.theme-dark .text-sand{color:var(--alba-accent-strong)!important}
-#iphone-frame.theme-dark .border-borderSubtle,#iphone-frame.theme-dark .border-zinc-200,
-#iphone-frame.theme-dark .border-brandBorder,#iphone-frame.theme-dark .border-brandBorder\/60{border-color:var(--alba-line)!important}
-#iphone-frame.theme-dark #home-view>header:first-child,
-#iphone-frame.theme-dark #trip-workspace>.alba-trip-topbar{background:rgba(12,17,27,.72)!important;border-color:var(--alba-line)!important}
-
-
-#iphone-frame.theme-dark nav.ios-tab-blur{background:rgba(19,25,37,.76)!important;border-color:rgba(180,200,230,.16)!important;box-shadow:0 8px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08)!important}
-#iphone-frame.theme-dark nav .nav-btn{color:#8997ac!important}
-#iphone-frame.theme-dark nav .nav-btn.active{color:#a9caff!important}
-#iphone-frame.theme-dark .alba-ios-row{background:transparent!important;color:#f4f7fc!important}
-#iphone-frame.theme-dark .alba-ios-row-icon{background:#1b2b43!important;color:#a9caff!important}
-#iphone-frame.theme-dark #alba-ios-tools{background:rgba(18,25,38,.92)!important}
-#iphone-frame.theme-dark #alba-ios-tools button{color:#f4f7fc!important}
-#iphone-frame.theme-dark input,#iphone-frame.theme-dark select,#iphone-frame.theme-dark textarea{background:#111827!important;color:#f4f7fc!important}
-#iphone-frame.theme-dark .bg-ink{background:#e8eef8!important;color:#111827!important}
-#iphone-frame.theme-dark .bg-ink .text-white,#iphone-frame.theme-dark .bg-ink.text-white{color:#111827!important}
-@media(prefers-reduced-motion:reduce){
- #iphone-frame #trip-workspace>.alba-trip-topbar,#iphone-frame #home-view>header:first-child,#iphone-frame nav.ios-tab-blur{transition:none!important}
-}
-
-
-/* ALBA LIQUID GLASS — coherent, cool-toned surfaces and motion */
-:root{
- --alba-glass-line:rgba(255,255,255,.72);
- --alba-glass-shadow:0 14px 38px rgba(25,45,75,.09),inset 0 1px 0 rgba(255,255,255,.82);
-}
-#iphone-frame .tab-content:not(.hidden){animation:alba-page-enter .42s cubic-bezier(.2,.8,.2,1) both}
-@keyframes alba-page-enter{from{opacity:0;transform:translateY(10px) scale(.992);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-#iphone-frame .tab-content:not(.hidden)>header,
-#iphone-frame .tab-content:not(.hidden)>div,
-#iphone-frame #home-view .px-5.pt-5>div{
- animation:alba-stagger-in .48s cubic-bezier(.2,.8,.2,1) both;
-}
-#iphone-frame .tab-content:not(.hidden)>*:nth-child(2){animation-delay:.035s}
-#iphone-frame .tab-content:not(.hidden)>*:nth-child(3){animation-delay:.07s}
-#iphone-frame .tab-content:not(.hidden)>*:nth-child(4){animation-delay:.105s}
-#iphone-frame .tab-content:not(.hidden)>*:nth-child(5){animation-delay:.14s}
-@keyframes alba-stagger-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-#iphone-frame .bg-white.rounded-2xl,
-#iphone-frame .bg-white.rounded-xl,
-#iphone-frame #budget-kpi-row .alba-glass-kpi{
- background:rgba(255,255,255,.68)!important;
- border:1px solid rgba(255,255,255,.82)!important;
- box-shadow:0 10px 30px rgba(25,45,75,.055),inset 0 1px 0 rgba(255,255,255,.9)!important;
- -webkit-backdrop-filter:blur(24px) saturate(1.75)!important;
- backdrop-filter:blur(24px) saturate(1.75)!important;
-}
-#iphone-frame .alba-glass-kpi{min-width:0;padding:12px 10px;border-radius:17px;display:flex;flex-direction:column;gap:5px}
-#iphone-frame .alba-glass-kpi span{font-size:10px;color:#77849a;font-weight:600}
-#iphone-frame .alba-glass-kpi strong{font-size:14px;letter-spacing:-.02em;color:#172235;white-space:nowrap}
-#iphone-frame #tab-budget .bg-zinc-900{
- background:linear-gradient(145deg,rgba(27,38,57,.94),rgba(8,13,23,.97))!important;
- border:1px solid rgba(190,213,245,.2)!important;
- box-shadow:0 18px 42px rgba(10,20,38,.2),inset 0 1px 0 rgba(255,255,255,.14)!important;
- -webkit-backdrop-filter:blur(26px) saturate(1.6)!important;backdrop-filter:blur(26px) saturate(1.6)!important;
-}
-#iphone-frame input,#iphone-frame select,#iphone-frame textarea{
- transition:border-color .22s ease,box-shadow .22s ease,background .22s ease,transform .22s ease!important;
-}
-#iphone-frame input:focus,#iphone-frame select:focus,#iphone-frame textarea:focus{
- border-color:rgba(78,139,220,.62)!important;box-shadow:0 0 0 3px rgba(91,153,232,.13)!important;outline:none!important;
-}
-#iphone-frame button:active,#iphone-frame .nav-btn:active{transform:scale(.965)!important}
-#iphone-frame button:not(:disabled){transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s ease,box-shadow .2s ease!important}
-#iphone-frame .tab-content button:hover{filter:brightness(.985)}
-#iphone-frame .ios-tab-blur{
- background:rgba(245,249,255,.58)!important;border:1px solid rgba(255,255,255,.8)!important;
- -webkit-backdrop-filter:blur(34px) saturate(2)!important;backdrop-filter:blur(34px) saturate(2)!important;
- box-shadow:0 12px 34px rgba(18,35,60,.16),inset 0 1px 0 rgba(255,255,255,.95)!important;
-}
-#iphone-frame [id$="-modal"].flex.items-end{background:rgba(12,20,34,.32)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;backdrop-filter:blur(18px) saturate(1.4)!important}
-#iphone-frame [id$="-modal"].flex.items-end>div:last-child,
-#iphone-frame [id$="-modal"].flex.items-end>div:first-child{
- border:1px solid rgba(255,255,255,.66)!important;box-shadow:0 -12px 48px rgba(12,24,44,.16)!important;
-}
-#iphone-frame .bg-stoneBg,#iphone-frame .bg-zinc-50,#iphone-frame .bg-zinc-100{background-color:rgba(232,240,250,.72)!important}
-#iphone-frame .border-borderSubtle,#iphone-frame .border-zinc-200{border-color:rgba(116,139,170,.18)!important}
-#iphone-frame .text-sand{color:#4b86cf!important}
-#iphone-frame .bg-sandLight{background-color:rgba(222,236,255,.72)!important}
-#iphone-frame.theme-dark .bg-white.rounded-2xl,
-#iphone-frame.theme-dark .bg-white.rounded-xl,
-#iphone-frame.theme-dark #budget-kpi-row .alba-glass-kpi{
- background:rgba(24,34,51,.66)!important;border-color:rgba(180,205,240,.14)!important;
- box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07)!important;
-}
-#iphone-frame.theme-dark .alba-glass-kpi span{color:#a9b8ce}
-#iphone-frame.theme-dark .alba-glass-kpi strong{color:#f1f6ff}
-#iphone-frame.theme-dark .bg-stoneBg,#iphone-frame.theme-dark .bg-zinc-50,#iphone-frame.theme-dark .bg-zinc-100{background-color:rgba(18,27,42,.8)!important}
-#iphone-frame.theme-dark .ios-tab-blur{background:rgba(15,23,37,.66)!important;border-color:rgba(190,210,240,.16)!important}
-@media(prefers-reduced-motion:reduce){
- #iphone-frame .tab-content:not(.hidden),#iphone-frame .tab-content:not(.hidden)>*{animation:none!important}
-}
-
-/* ALBA GLASS SYSTEM — 60 / 30 / 10 */
+/* ALBA — a single, mobile-first visual system. Existing utility classes remain functional. */
+:root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;background:#f2f2f5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overscroll-behavior:none}
+.hidden,[hidden]{display:none!important}
+.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
+.safe-top-pad{padding-top:max(16px,env(safe-area-inset-top))}
+.safe-bottom-pad{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #iphone-frame{
- --alba-base:#f5f8fc;--alba-secondary:rgba(255,255,255,.64);--alba-accent:#5d8fcf;
- --alba-brand-copper:#b07a63;--alba-brand-sand:#e9dfd3;
- background:var(--alba-base)!important;
+ --surface:#f4f4f6;--panel:#fff;--subtle:#eeeef1;--ink:#202126;--muted:#62636c;--line:#e3e3e8;
+ --accent:#b84c38;--accent-soft:#fae9e3;--accent-strong:#aa412f;--nav-bg:rgba(255,255,255,.88);--chrome:rgba(244,244,246,.92);
+ --shadow:0 7px 24px rgba(19,20,25,.065);--card-radius:22px;--hero:#26272d;--hero-ink:#fff;
+ width:100%!important;max-width:720px;height:100dvh!important;min-height:0;max-height:100dvh;
+ position:relative;display:flex;flex-direction:column;overflow:hidden!important;
+ background:var(--surface)!important;color:var(--ink)!important;font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
 }
-#iphone-frame #app-viewport,#iphone-frame #home-view{background:var(--alba-base)!important}
-#iphone-frame .tab-content:not(.hidden){animation:alba-glass-in .48s cubic-bezier(.16,1,.3,1) both}
-@keyframes alba-glass-in{0%{opacity:0;transform:translate3d(0,14px,0) scale(.985);filter:blur(5px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
-#iphone-frame .bg-white.rounded-2xl,#iphone-frame .bg-white.rounded-xl,
-#iphone-frame .inspo-card-item,#iphone-frame #inspo-cities-section,
-#iphone-frame #budget-kpi-row>div{
- background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(239,245,253,.52))!important;
- border:1px solid rgba(255,255,255,.9)!important;
- box-shadow:0 16px 40px rgba(31,54,86,.075),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(130,160,200,.08)!important;
- -webkit-backdrop-filter:blur(28px) saturate(1.8)!important;backdrop-filter:blur(28px) saturate(1.8)!important;
-}
-#iphone-frame input,#iphone-frame select,#iphone-frame textarea{
- background:rgba(235,242,251,.62)!important;border:1px solid rgba(133,157,190,.18)!important;
- -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;
-}
-#iphone-frame .ios-tab-blur{
- background:rgba(246,250,255,.58)!important;border:1px solid rgba(255,255,255,.9)!important;
- -webkit-backdrop-filter:blur(38px) saturate(2.1)!important;backdrop-filter:blur(38px) saturate(2.1)!important;
- box-shadow:0 14px 42px rgba(22,42,72,.18),inset 0 1px 0 rgba(255,255,255,.98)!important;
-}
-#iphone-frame .alba-glass-kpi{background:rgba(255,255,255,.58)!important;border:1px solid rgba(255,255,255,.88)!important;backdrop-filter:blur(24px) saturate(1.7)!important}
-#iphone-frame .tab-content button:active{transform:scale(.96);transition:transform .16s ease}
-#iphone-frame .tab-content button,#iphone-frame .tab-content a{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background .22s ease}
-#iphone-frame .inspo-card-item{transform:translateZ(0);transition:transform .28s ease,box-shadow .28s ease!important}
-#iphone-frame .inspo-card-item:active{transform:scale(.99)!important;box-shadow:0 8px 24px rgba(35,60,95,.12)!important}
-#iphone-frame #inspo-cities-section{padding:16px;border-radius:24px}
-#iphone-frame #inspo-cities-list button{transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
-#iphone-frame #inspo-cities-list button:active{transform:scale(.95)}
 #iphone-frame.theme-dark{
- --alba-base:#080d16;--alba-secondary:rgba(24,34,50,.7);--alba-accent:#a9caff;
+ color-scheme:dark;--surface:#101114;--panel:#1d1e23;--subtle:#292a31;--ink:#f6f5f8;--muted:#b4b4bf;--line:#34353d;
+ --accent:#ffa38d;--accent-soft:#422a28;--accent-strong:#ffa38d;--nav-bg:rgba(29,30,35,.91);--chrome:rgba(16,17,20,.9);
+ --shadow:0 8px 24px rgba(0,0,0,.19);
 }
-#iphone-frame.theme-dark #app-viewport,#iphone-frame.theme-dark #home-view{background:var(--alba-base)!important}
-#iphone-frame.theme-dark .bg-white.rounded-2xl,#iphone-frame.theme-dark .bg-white.rounded-xl,
-#iphone-frame.theme-dark .inspo-card-item,#iphone-frame.theme-dark #inspo-cities-section,
-#iphone-frame.theme-dark #budget-kpi-row>div{
- background:linear-gradient(145deg,rgba(28,40,59,.78),rgba(15,23,37,.72))!important;
- border-color:rgba(190,213,245,.15)!important;
- box-shadow:0 18px 42px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.09)!important;
-}
-#iphone-frame.theme-dark input,#iphone-frame.theme-dark select,#iphone-frame.theme-dark textarea{background:rgba(16,25,40,.8)!important;border-color:rgba(180,205,240,.14)!important;color:#f3f7ff!important}
-#iphone-frame.theme-dark .ios-tab-blur{background:rgba(12,19,31,.72)!important;border-color:rgba(190,210,240,.16)!important}
-@media(prefers-reduced-motion:reduce){#iphone-frame .tab-content:not(.hidden),#iphone-frame .inspo-card-item{animation:none!important;transition:none!important}}
-
-
-/* ALBA brand lockup — restore the original editorial wordmark without changing the mark. */
-#iphone-frame .font-alba,
-#iphone-frame .font-alba *,
-#alba-launch-screen .alba-launch-mark{
-  font-family:"Bodoni Moda","Didot","Playfair Display",Georgia,serif!important;
-  font-optical-sizing:auto;
-}
-#iphone-frame #home-view>header:first-child .font-alba{
-  font-size:23px!important;font-weight:400!important;letter-spacing:.055em!important;
-}
-#iphone-frame #home-view>header:first-child .font-alba+span{
-  font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif!important;
-  font-size:8px!important;font-weight:500!important;letter-spacing:.28em!important;
-}
-#alba-launch-screen .alba-launch-mark{font-size:30px;letter-spacing:.2em;font-weight:400}
-
-/* Budget cockpit: clear figures, payment channels and fast search. */
-#iphone-frame .alba-budget-mini{
-  min-width:0;padding:12px 10px;border-radius:17px;
-  background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(235,243,252,.56));
-  border:1px solid rgba(255,255,255,.88);
-  box-shadow:0 12px 30px rgba(24,45,75,.06),inset 0 1px 0 rgba(255,255,255,.92);
-  -webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);
-}
-#iphone-frame .alba-budget-mini span{display:block;font-size:9px;font-weight:600;color:#78869a;white-space:nowrap}
-#iphone-frame .alba-budget-mini strong{display:block;margin-top:5px;font-size:14px;letter-spacing:-.025em;color:#182438;white-space:nowrap}
-#iphone-frame .alba-budget-mini small{display:block;margin-top:2px;font-size:9px;color:#9aa6b8}
-#iphone-frame #budget-search{min-height:42px}
-#iphone-frame #expenses-list>div{transition:transform .2s ease,box-shadow .2s ease}
-#iphone-frame #expenses-list>div:active{transform:scale(.99)}
-#iphone-frame.theme-dark .alba-budget-mini{background:linear-gradient(145deg,rgba(29,42,62,.78),rgba(15,24,39,.72));border-color:rgba(190,213,245,.15)}
-#iphone-frame.theme-dark .alba-budget-mini span,#iphone-frame.theme-dark .alba-budget-mini small{color:#a9b8ce}
-#iphone-frame.theme-dark .alba-budget-mini strong{color:#f1f6ff}
-
-/* Keep motion fluid on iPhone: animate composited properties only. */
-#iphone-frame .tab-content:not(.hidden){animation:alba-glass-in-lite .32s cubic-bezier(.2,.8,.2,1) both}
-@keyframes alba-glass-in-lite{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-#iphone-frame .tab-content:not(.hidden)>header,
-#iphone-frame .tab-content:not(.hidden)>div{filter:none!important}
-#iphone-frame button,#iphone-frame input,#iphone-frame select,#iphone-frame textarea{touch-action:manipulation}
-#iphone-frame .bg-white.rounded-2xl,#iphone-frame .bg-white.rounded-xl{
-  -webkit-backdrop-filter:blur(22px) saturate(1.65);
-  backdrop-filter:blur(22px) saturate(1.65);
-}
-@media(prefers-reduced-motion:reduce){
- #iphone-frame .tab-content:not(.hidden){animation:none!important}
-}
+body.alba-dark-outer{background:#090a0c!important;color-scheme:dark}
+@media(min-width:721px){body{padding:0!important;background:#e7e7ed!important}#iphone-frame{box-shadow:0 0 60px #00000012!important}}
+#iphone-frame #trip-workspace,#iphone-frame #home-view,#iphone-frame #app-viewport,#iphone-frame #departure-mode{min-height:0;background:var(--surface)!important}
+#iphone-frame #home-view,#iphone-frame #app-viewport{overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+#iphone-frame #app-viewport{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;scroll-padding-top:70px}
+#iphone-frame #home-view{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+#iphone-frame .font-alba,#iphone-frame .font-alba *,#alba-launch-screen .alba-launch-mark{font-family:"Bodoni Moda",Didot,Georgia,serif!important;font-optical-sizing:auto}
+#iphone-frame #home-view>header .font-alba{font-size:23px!important;font-weight:400!important;letter-spacing:.055em!important}
+#iphone-frame #home-view>header .font-alba+span{font:500 8px/1.2 -apple-system,BlinkMacSystemFont,Inter,sans-serif!important;letter-spacing:.28em!important}
+#iphone-frame #home-view>header,#iphone-frame .alba-trip-topbar{background:var(--chrome)!important;border-color:var(--line)!important;backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);position:relative;z-index:34}
+#iphone-frame #home-view>header{position:sticky;top:0}
+#iphone-frame .alba-trip-topbar{min-height:62px;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
+#iphone-frame #home-view>header.alba-scroll-hidden{transform:translateY(-100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#iphone-frame .alba-trip-topbar.alba-scroll-hidden{transform:translateY(-100%);opacity:0;pointer-events:none}
+#iphone-frame #companions-pill{max-width:110px;min-width:0;padding:8px 10px}
+#iphone-frame #companions-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#iphone-frame .text-ink{color:var(--ink)!important}
+#iphone-frame .text-muted{color:var(--muted)!important}
+#iphone-frame .text-sand{color:var(--accent-strong)!important}
+#iphone-frame .border-borderSubtle,#iphone-frame .border-brandBorder,#iphone-frame .border-brandBorder\/60,#iphone-frame .border-zinc-200{border-color:var(--line)!important}
+#iphone-frame .bg-white,#iphone-frame .bg-white\/75,#iphone-frame .bg-white\/80,#iphone-frame .bg-white\/70,#iphone-frame .bg-white\/95{background:var(--panel)!important}
+#iphone-frame .bg-stoneBg,#iphone-frame .bg-zinc-50,#iphone-frame .bg-zinc-100,#iphone-frame .bg-brandBg,#iphone-frame .bg-brandBg\/60,#iphone-frame .bg-brandBg\/80{background:var(--subtle)!important}
+#iphone-frame .bg-sandLight{background:var(--accent-soft)!important}
+#iphone-frame .bg-sand{background-color:#b84c38!important;color:white}
+#iphone-frame .bg-ink{background:#26272d!important;color:white!important}
+#iphone-frame.theme-dark .bg-ink{background:#eeeef1!important;color:#202126!important}
+#iphone-frame.theme-dark .bg-ink .text-white,#iphone-frame.theme-dark .bg-ink .text-white\/65,#iphone-frame.theme-dark .bg-ink .text-sand{color:#323138!important}
+#iphone-frame.theme-dark .bg-ink .bg-white\/10{background:#dedee3!important}
+#iphone-frame.theme-dark .text-zinc-700,#iphone-frame.theme-dark .text-zinc-900{color:var(--ink)!important}
+#iphone-frame.theme-dark .text-zinc-400,#iphone-frame.theme-dark .text-zinc-500{color:var(--muted)!important}
+#iphone-frame.theme-dark .bg-emerald-50{background:#203c32!important}
+#iphone-frame.theme-dark .text-emerald-700{color:#b5e3c8!important}
+#iphone-frame.theme-dark .bg-red-50,#iphone-frame.theme-dark .bg-red-100{background:#42282b!important}
+#iphone-frame.theme-dark .text-red-500,#iphone-frame.theme-dark .text-red-600{color:#ff9e9e!important}
+#iphone-frame.theme-dark .bg-blue-50{background:#253144!important}
+#iphone-frame.theme-dark .text-blue-700{color:#c3d8ff!important}
+#iphone-frame.theme-dark .bg-amber-50{background:#453b21!important}
+#iphone-frame.theme-dark .text-amber-700,#iphone-frame.theme-dark .text-amber-800{color:#ffde99!important}
+#iphone-frame.theme-dark .bg-zinc-200{background:#555660!important}
+#iphone-frame .bg-white.rounded-2xl,#iphone-frame .bg-white.rounded-xl,#iphone-frame .bg-white\/75.rounded-2xl{border-radius:var(--card-radius)!important;box-shadow:var(--shadow);border:1px solid var(--line)}
+#iphone-frame .bg-white.rounded-xl{border-radius:15px!important}
+#iphone-frame .tab-content{padding:20px 18px 28px!important}
+#iphone-frame .tab-content:not(.hidden){animation:alba-in .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes alba-in{from{opacity:.5;transform:translate3d(0,7px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+#iphone-frame .alba-trip-enter{animation:alba-in .25s ease-out both}
+#iphone-frame h1{font-size:30px!important;line-height:1.1!important;letter-spacing:-.047em;font-weight:730}
+#iphone-frame h2{letter-spacing:-.025em}
+#iphone-frame .tab-content h3{font-size:15px;line-height:1.3}
+#iphone-frame .text-xs{font-size:13px;line-height:1.35}
+#iphone-frame .text-sm{font-size:15px;line-height:1.4}
+#iphone-frame [class~="text-[9px]"],#iphone-frame [class~="text-[10px]"],#iphone-frame [class~="text-[11px]"]{font-size:11px;line-height:1.3}
+#iphone-frame .tab-content>header>div>p,#iphone-frame #trip-subtitle-display{font-size:13px;line-height:1.45}
+#iphone-frame button,#iphone-frame a{touch-action:manipulation;transition:transform .15s cubic-bezier(.2,.8,.2,1),opacity .16s ease,background-color .16s}
+#iphone-frame button:not(:disabled):active,#iphone-frame .alba-primary:not(:disabled):active{transform:scale(.965)}
+#iphone-frame button:disabled{opacity:.48;cursor:default}
+#iphone-frame button:focus-visible,#iphone-frame a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#iphone-frame input:not([type=checkbox]):not([type=file]),#iphone-frame select,#iphone-frame textarea{min-width:0;background:var(--subtle)!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:12px;font-size:16px!important;line-height:1.3;min-height:41px}
+#iphone-frame input::placeholder,#iphone-frame textarea::placeholder{color:var(--muted);opacity:.8}
+#iphone-frame input:focus,#iphone-frame select:focus,#iphone-frame textarea:focus{outline:none;border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)}
+#iphone-frame input[type=checkbox]{accent-color:var(--accent-strong)}
+#iphone-frame .alba-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 15px;background:#b84c38;color:#fff;border:0;border-radius:15px;font-weight:650;font-size:13px;white-space:nowrap}
+#iphone-frame .alba-primary svg{width:17px;height:17px}
+#iphone-frame .alba-small-action{min-height:35px;color:var(--accent-strong);font-size:12px;font-weight:650;text-align:left;padding:5px 7px}
+#iphone-frame .alba-icon-button{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--subtle);color:var(--ink);flex:none}
+#iphone-frame #home-view>div{padding-top:26px}
+#iphone-frame #home-hero-container>div.bg-zinc-900{position:relative;overflow:hidden;min-height:227px;isolation:isolate;background:linear-gradient(133deg,#313238 0%,#202127 59%,#552e2b 100%)!important;box-shadow:0 12px 29px rgba(22,17,18,.19);padding:21px!important;border-radius:29px!important;border:1px solid #ffffff22}
+#iphone-frame #home-hero-container>div.bg-zinc-900:before{content:"";position:absolute;z-index:-1;width:235px;height:235px;right:-91px;top:-78px;border-radius:50%;background:radial-gradient(circle,transparent 27%,#ffffff13 27.4%,transparent 28.1%,transparent 39%,#ffffff17 39.5%,transparent 40%,transparent 53%,#ffffff15 53.4%,transparent 54%,transparent 66%,#ffffff14 66.5%,transparent 67%);transform:rotate(-18deg);pointer-events:none}
+#iphone-frame #home-hero-container h2{font-size:29px;line-height:1.1;letter-spacing:-.04em;font-weight:720;max-width:90%;overflow-wrap:anywhere}
+#iphone-frame #home-hero-container .text-zinc-400{color:#e2e0e5!important}
+#iphone-frame #home-hero-container .text-sand{color:#ffb19e!important}
+#iphone-frame #home-hero-container .border-zinc-800{border-color:#ffffff24}
+#iphone-frame #home-hero-container .bg-sand{background:#a94032!important}
+#iphone-frame #home-hero-container .bg-zinc-800{background:#ffffff20!important}
+#iphone-frame #home-upcoming-list>div,#iphone-frame #home-past-list>div{min-height:77px}
+#iphone-frame #home-upcoming-list h3,#iphone-frame #home-past-list h3{font-size:15px}
+#iphone-frame #home-upcoming-list>div>div,#iphone-frame #home-past-list>div>div{min-width:0;flex:1}
+#iphone-frame #trip-header-editable{gap:8px;align-items:flex-start}
+#iphone-frame #trip-header-editable>div:first-child{min-width:0}
+#iphone-frame #trip-header-editable h1{font-size:27px!important;overflow-wrap:anywhere}
+#iphone-frame #trip-header-editable>div:last-child{gap:4px}
+#iphone-frame #trip-header-editable>div:last-child button{width:35px;height:35px}
+#iphone-frame #trip-header-editable .text-\[9px\].text-muted,.alba-ios-silent-copy{display:none!important}
+#iphone-frame .alba-ios-converter{padding:15px!important}
+#iphone-frame .alba-ios-converter .grid>div{min-width:0;padding:8px 10px;background:var(--subtle)!important;border:1px solid var(--line)}
+#iphone-frame .alba-ios-converter input{background:transparent!important;border:0!important;font-size:20px!important;font-weight:700;box-shadow:none;min-height:32px;padding:0;margin:0}
+#iphone-frame .alba-ios-kpis{gap:9px}
+#iphone-frame .alba-ios-kpis>div{padding:15px!important;min-height:109px}
+#iphone-frame #overview-budget-val,#iphone-frame #overview-spent-val{font-size:17px!important;letter-spacing:-.04em;line-height:1.25;overflow-wrap:anywhere}
+#iphone-frame #overview-budget-sub{display:none!important}
+#iphone-frame #alba-ios-overview-list{border:1px solid var(--line);border-radius:var(--card-radius);background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
+#iphone-frame .alba-ios-row{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 13px;border-bottom:1px solid var(--line);text-align:left;color:var(--ink)}
+#iphone-frame .alba-ios-row[data-empty="true"]{display:none}
+#iphone-frame #alba-ios-overview-list.alba-show-empty .alba-ios-row[data-empty="true"]{display:flex}
+#iphone-frame .alba-ios-row-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong)}
+#iphone-frame .alba-ios-row-title{flex:1;font-size:13px;font-weight:650}
+#iphone-frame .alba-ios-row-count{font-size:12px;color:var(--muted)}
+#iphone-frame .alba-ios-row-chevron{font-size:23px;color:var(--muted)}
+#iphone-frame .alba-ios-add-row{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;background:transparent;color:var(--accent-strong);font-size:13px;font-weight:650}
+#iphone-frame .alba-ios-add-icon{width:22px;height:22px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1}
+#iphone-frame .overview-draggable.alba-ios-collapsed{display:none!important}
+#iphone-frame .overview-draggable.alba-ios-expanded{display:block!important}
+#iphone-frame #alba-ios-tools[hidden]{display:none!important}
+#iphone-frame #alba-ios-tools{position:absolute;z-index:60;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 64px);width:min(248px,calc(100% - 24px));max-height:calc(100% - 140px);overflow:auto;padding:8px;border:1px solid var(--line);background:var(--nav-bg);border-radius:21px;box-shadow:0 14px 42px #00000030;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+#iphone-frame #alba-ios-tools button{width:100%;min-height:44px;display:flex;align-items:center;gap:13px;padding:10px 12px;text-align:left;color:var(--ink);font-size:14px;border-radius:11px}
+#iphone-frame #alba-ios-tools button:active{background:var(--subtle)}
+#iphone-frame nav.ios-tab-blur{display:block;position:absolute;left:12px;right:12px;bottom:calc(7px + env(safe-area-inset-bottom));width:auto;padding:6px;border:1px solid var(--line);border-radius:24px;background:var(--nav-bg)!important;backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);box-shadow:0 10px 30px #00000017;z-index:35;isolation:isolate}
+#iphone-frame nav .nav-btn{position:relative;min-width:0;min-height:51px;gap:3px!important;border-radius:18px;color:var(--muted)!important}
+#iphone-frame nav .nav-btn>span:not(#nav-inspo-dot){display:block!important;font-size:10px!important;line-height:1.15;font-weight:600;white-space:nowrap}
+#iphone-frame nav .nav-btn svg{width:22px;height:22px;stroke-width:1.75}
+#iphone-frame nav .nav-btn.active{color:var(--accent-strong)!important;background:var(--accent-soft)}
+#iphone-frame nav .nav-btn.active svg{stroke-width:2.15}
+#iphone-frame #nav-inspo-dot{right:17px;top:5px;background:var(--accent)}
+#iphone-frame [id$="-modal"].flex.items-end{z-index:65;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);background:rgba(0,0,0,.31)!important}
+#iphone-frame [id$="-modal"].flex.items-end:not(.hidden){animation:alba-fade .18s ease both}
+@keyframes alba-fade{from{opacity:0}to{opacity:1}}
+#iphone-frame [id$="-modal"].flex.items-end>div:first-child{max-height:calc(100dvh - max(18px,env(safe-area-inset-top)));max-width:720px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(20px + env(safe-area-inset-bottom));border-radius:27px 27px 0 0;box-shadow:0 -10px 48px #00000023;background:var(--panel)!important}
+#iphone-frame [id$="-modal"].flex.items-end:not(.hidden)>div:first-child{animation:alba-sheet-rise .27s cubic-bezier(.22,1,.36,1) both}
+@keyframes alba-sheet-rise{from{transform:translateY(25px);opacity:.75}to{transform:translateY(0);opacity:1}}
+#iphone-frame [id$="-modal"] .w-10.h-1{background:var(--muted)!important;opacity:.55;touch-action:none}
+#iphone-frame [id$="-modal"] h3{font-size:19px!important;line-height:1.3;letter-spacing:-.025em}
+#iphone-frame #account-modal{z-index:75}
+#iphone-frame #toast{z-index:120;max-width:calc(100% - 24px);top:calc(12px + env(safe-area-inset-top))}
+#iphone-frame #toast>div{white-space:normal;min-width:110px}
+#iphone-frame .alba-inspo-toolbar{display:flex;gap:8px;align-items:center}
+#iphone-frame .alba-search{display:flex;position:relative;align-items:center;min-width:0;flex:1}
+#iphone-frame .alba-search svg{position:absolute;width:17px;height:17px;left:12px;color:var(--muted);pointer-events:none}
+#iphone-frame .alba-search input{width:100%;padding:10px 10px 10px 37px!important;font-size:14px!important}
+#iphone-frame .alba-selection-bar{display:flex;justify-content:space-between;align-items:center}
+#iphone-frame .alba-batch{display:grid;gap:10px;padding:13px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+#iphone-frame .alba-checkbox{display:flex;align-items:center;flex:none;padding:6px}
+#iphone-frame .alba-checkbox input{width:19px;height:19px}
+#iphone-frame .inspo-card-item{margin-top:9px;overflow-wrap:anywhere}
+#iphone-frame .inspo-card-item h3{font-weight:700;font-size:16px}
+#iphone-frame .inspo-card-item a{max-width:100%;overflow-wrap:anywhere}
+#iphone-frame #inspo-cities-section{background:var(--panel);border:1px solid var(--line);border-radius:var(--card-radius);padding:16px;box-shadow:var(--shadow)}
+#iphone-frame #day-selector{position:sticky;top:0;z-index:12;background:var(--surface);padding:7px 0}
+#iphone-frame #day-selector>button{min-height:42px}
+#iphone-frame .alba-origin{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+#iphone-frame .alba-origin svg{width:20px;height:20px;color:var(--accent-strong);flex:none}
+#iphone-frame .alba-origin small,#iphone-frame .alba-origin strong{display:block;line-height:1.35}
+#iphone-frame .alba-origin small{font-size:11px;color:var(--muted)}
+#iphone-frame .alba-origin strong{font-size:14px;margin-top:4px}
+#iphone-frame #itinerary-timeline{border-color:var(--line);min-height:0}
+#iphone-frame .step-draggable-item{touch-action:pan-y;margin:0 0 9px}
+#iphone-frame .step-drag-handle{width:33px;height:36px;touch-action:none!important;user-select:none;-webkit-user-select:none}
+#iphone-frame .dragging-section{opacity:.8;box-shadow:0 10px 28px #00000028;z-index:20;position:relative}
+#iphone-frame .alba-step-order{display:inline-flex;gap:5px;align-items:center}
+#iphone-frame .alba-step-order button{display:grid;place-items:center;width:32px;height:31px;background:var(--subtle);color:var(--ink);border-radius:9px}
+#iphone-frame .alba-step-order svg{width:17px;height:17px}
+#iphone-frame #tab-budget>.bg-zinc-900{background:linear-gradient(135deg,#33343c 0%,#222329 60%,#4c2d2b 100%)!important;border-radius:27px!important;box-shadow:0 12px 34px rgba(22,17,18,.17);padding:20px!important;color:#fff!important}
+#iphone-frame #tab-budget>.bg-zinc-900 .text-zinc-400{color:#e1dce1!important}
+#iphone-frame #tab-budget>.bg-zinc-900 .bg-sand{background:#ff9e86!important}
+#iphone-frame .alba-balance-line{display:flex;align-items:baseline;gap:6px;justify-content:space-between;flex-wrap:wrap}
+#iphone-frame #budget-remaining{font-size:37px!important;line-height:1.1;letter-spacing:-.05em;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#iphone-frame #budget-bar,#iphone-frame #trip-readiness-progress{transition:width .22s ease}
+#iphone-frame #budget-method-summary{gap:7px}
+#iphone-frame .alba-budget-mini,#iphone-frame .alba-glass-kpi{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:13px 10px}
+#iphone-frame .alba-budget-mini span,#iphone-frame .alba-budget-mini small,#iphone-frame .alba-glass-kpi span{display:block;color:var(--muted);font-size:11px;line-height:1.3}
+#iphone-frame .alba-budget-mini strong,#iphone-frame .alba-glass-kpi strong{display:block;font-size:17px;font-weight:720;color:var(--ink);letter-spacing:-.035em;margin:6px 0 3px;overflow-wrap:anywhere}
+#iphone-frame .alba-donut{width:177px;height:177px;margin:14px auto 18px;display:grid;place-items:center;border-radius:50%;background:var(--donut-gradient);box-shadow:inset 0 0 0 1px #0000000c}
+#iphone-frame .alba-donut>div{width:133px;height:133px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--panel);border:5px solid var(--panel);box-shadow:0 0 0 3px var(--panel)}
+#iphone-frame .alba-donut small{font-size:12px;color:var(--muted)}
+#iphone-frame .alba-donut strong{font-size:25px;letter-spacing:-.045em;max-width:100%;text-align:center;overflow-wrap:anywhere}
+#iphone-frame .alba-chart-legend{display:grid;gap:3px}
+#iphone-frame .alba-chart-row{display:grid;grid-template-columns:10px minmax(0,1fr) auto 42px;gap:8px;width:100%;align-items:center;text-align:left;padding:9px 5px;border-radius:11px;min-height:39px;color:var(--ink);font-size:12px}
+#iphone-frame .alba-chart-row.is-selected{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+#iphone-frame .alba-chart-dot{width:9px;height:9px;border-radius:3px}
+#iphone-frame .alba-chart-label{min-width:0;overflow-wrap:anywhere}
+#iphone-frame .alba-chart-row strong{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+#iphone-frame .alba-chart-row small{text-align:right;color:var(--muted);font-size:11px}
+#iphone-frame .alba-day-bar{margin-top:5px;height:5px;display:block;border-radius:8px;background:linear-gradient(to right,var(--bar-color) var(--bar),var(--subtle) var(--bar))}
+#iphone-frame .alba-empty-chart{display:grid;justify-items:center;gap:7px;padding:24px;text-align:center;font-size:13px;color:var(--muted);background:var(--subtle);border-radius:15px}
+#iphone-frame .alba-empty-chart svg{width:28px;height:28px;color:var(--accent)}
+#iphone-frame .alba-history-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px;color:var(--muted);font-size:11px}
+#iphone-frame .alba-history-controls select{font-size:13px!important;padding:7px 5px;min-height:38px}
+#iphone-frame #exp-sort-select{max-width:135px;font-size:11px!important}
+#iphone-frame #expenses-list .alba-expense-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px}
+#iphone-frame #expenses-list .alba-expense-card>div:last-child{display:grid;grid-template-columns:1fr 1fr;justify-items:end;gap:4px}
+#iphone-frame #expenses-list .alba-expense-card>div:last-child>span{grid-column:1/-1;font-size:14px;font-weight:720;white-space:nowrap}
+#iphone-frame #expenses-list .alba-expense-card>div:last-child button{width:32px;height:30px;display:grid;place-items:center;background:var(--subtle);border-radius:10px}
+#iphone-frame #expenses-list .alba-expense-card p{overflow-wrap:anywhere}
+#iphone-frame .long-press-hint{user-select:none;-webkit-user-select:none}
+#iphone-frame #departure-mode{position:absolute;z-index:80}
+#iphone-frame #departure-mode header.bg-ink{background:#26272d!important;color:#fff!important}
+#iphone-frame #departure-mode .text-white\/80{color:#eee!important}
+#iphone-frame .alba-skeleton{border-radius:8px;opacity:.85}
+#alba-launch-screen{position:fixed;inset:0;z-index:9999;display:flex;gap:14px;align-items:center;justify-content:center;flex-direction:column;background:#f4f4f6;color:#202126;transition:opacity .2s ease;pointer-events:none;animation:alba-launch-safety 0s 1.8s forwards}
+#alba-launch-screen.is-leaving{opacity:0}
+@keyframes alba-launch-safety{to{visibility:hidden}}
+#alba-launch-screen .alba-launch-mark{font-size:34px;font-weight:400;letter-spacing:.16em}
+#alba-launch-screen .alba-launch-dot{width:7px;height:7px;border-radius:50%;background:#b84c38}
+@media(prefers-color-scheme:dark){#alba-launch-screen{background:#101114;color:#fafafa}}
+@media(max-width:350px){#iphone-frame .tab-content{padding-left:13px!important;padding-right:13px!important}#iphone-frame nav .nav-btn>span{font-size:9px!important}#iphone-frame #trip-header-editable>div:last-child{gap:1px}#iphone-frame #trip-header-editable>div:last-child button{width:28px;height:32px}#iphone-frame .alba-budget-mini strong{font-size:14px}#iphone-frame .alba-history-controls{grid-template-columns:auto minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#iphone-frame *,#iphone-frame *:before,#iphone-frame *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* The trip toolbar floats above the scroller rather than changing its height while scrolling. */
+#iphone-frame #trip-workspace{position:relative}
+#iphone-frame #trip-workspace>.alba-trip-topbar{position:absolute;top:0;left:0;right:0;min-height:calc(max(16px,env(safe-area-inset-top)) + 47px)}
+#iphone-frame #trip-workspace #app-viewport{padding-top:calc(max(16px,env(safe-area-inset-top)) + 47px)}
+#iphone-frame [id$="-modal"] [onclick^="closeModal"]{min-width:36px;min-height:36px}
+#iphone-frame #alba-ios-tools-button{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#iphone-frame #tab-itineraire>header{flex-wrap:wrap;gap:10px}
+#iphone-frame #tab-itineraire>header>div:last-child{margin-left:auto}
+#iphone-frame #budget-history-currency,#iphone-frame #budget-method-filter{max-width:100%}
