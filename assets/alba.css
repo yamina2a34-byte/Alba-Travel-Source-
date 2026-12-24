@@ -585,3 +585,43 @@ body.alba-dark-outer{background:#090a0c!important;color-scheme:dark}
 #iphone-frame .alba-sheet-modal:not(.hidden)>.alba-sheet-content{animation-fill-mode:backwards!important}
 #iphone-frame .alba-qr-fullscreen>div{max-width:min(100%,500px)!important}
 #iphone-frame .alba-inspo-filters select{font-size:16px!important}
+/* ALBA 29 */
+#iphone-frame #home-hero-container>div.bg-zinc-900{background:radial-gradient(ellipse at 110% 0%,#ffcd96 0%,#cc7554 28%,transparent 59%),linear-gradient(145deg,#623c38,#2e2024 76%)!important;box-shadow:inset 0 1px 1px #ffffff4d,0 10px 24px #68352a24;border-radius:29px!important;min-height:248px;padding:19px!important}
+#iphone-frame #home-hero-container>div.bg-zinc-900:before{content:"";width:340px;height:480px;right:-165px;top:-107px;transform:rotate(31deg);background:repeating-radial-gradient(ellipse,#fff0 0 10px,#fff2 11px,#fff0 12px);mask-image:linear-gradient(to left,black,transparent)}
+#iphone-frame #home-hero-container h2{font:600 clamp(30px,8.6vw,40px)/1.08 "Bodoni Moda",Georgia,serif!important;letter-spacing:-.043em;max-width:99%;text-wrap:balance;text-shadow:0 2px 13px #24091044;margin:0 0 9px}
+#iphone-frame #home-hero-container .text-zinc-400{color:#fff!important;text-shadow:0 1px 5px #362123}
+#iphone-frame #home-hero-container .bg-sand,#iphone-frame #home-hero-container button{background:#291c2144!important;border:1px solid #ffffff57;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:6px 10px;color:white}
+#iphone-frame #home-hero-container button{padding:5px;width:34px;height:34px}
+#iphone-frame #home-view>header{background:linear-gradient(125deg,#f5e6d3ef,#f5e6d3b8)!important;backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 -1px #fffc}
+#iphone-frame .alba-trip-topbar{background:color-mix(in srgb,var(--surface) 68%,transparent)!important}
+#iphone-frame nav.ios-tab-blur{touch-action:pan-y;bottom:max(10px,calc(env(safe-area-inset-bottom) - 6px));left:15px;right:15px;background:linear-gradient(120deg,#fff9,#f3eee687 35%,#f2d2bd59 66%,#fffc)!important;border:1px solid #fffd!important;box-shadow:0 9px 26px #49251626,inset 1px 2px 2px #fffe,inset -1px -2px 3px #77534029,inset 0 0 0 2px #ffffff69;backdrop-filter:blur(19px) saturate(200%);-webkit-backdrop-filter:blur(19px) saturate(200%)}
+#iphone-frame nav.ios-tab-blur::before{background:linear-gradient(155deg,#fff9,#f8be9f77 58%,#fff9)!important;box-shadow:inset 1px 1px 2px white,inset -1px -2px 3px #b97e5a47,0 2px 7px #723c2121;transition:transform .42s cubic-bezier(.16,1.23,.27,1)}
+#iphone-frame nav.ios-tab-blur.gliding::before{transform:translateX(calc(var(--glide)*100%)) scale(1.1,1.06);transition:none}
+#iphone-frame nav.ios-tab-blur .nav-btn.active,#iphone-frame nav.ios-tab-blur .nav-btn.active svg{color:var(--accent-strong)!important}
+#iphone-frame.theme-dark nav.ios-tab-blur{background:linear-gradient(130deg,#4d423bbd,#221f1bb0,#49372bb3)!important;border-color:#fff4!important;box-shadow:inset 1px 1px 1px #fff4,inset 0 -2px 2px #fff1,0 8px 26px #0006}
+#iphone-frame.theme-dark nav.ios-tab-blur:before{background:linear-gradient(150deg,#fff3,#dc926443,#fff2)!important;box-shadow:inset 1px 1px 2px #fff5,0 2px 7px #0003}
+#iphone-frame #budget-chart-container .orbit{position:relative;width:min(232px,100%);height:auto;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;background:none;box-shadow:none;margin:0 auto 9px;cursor:pointer}
+#iphone-frame .orbit>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#iphone-frame .orbit circle{transition:stroke-width .19s cubic-bezier(.16,1.4,.4,1),opacity .17s}
+#iphone-frame .orbit>div{width:55%;height:55%;text-align:center;box-shadow:none;border:none;line-height:1.25;gap:4px}
+#iphone-frame .orbit strong{font-size:18px;letter-spacing:-.04em}
+#iphone-frame .orbit em{font-size:12px;font-style:normal;color:var(--accent-strong);font-weight:600}
+@media(prefers-reduced-transparency:reduce){#iphone-frame nav.ios-tab-blur,#iphone-frame.theme-dark nav.ios-tab-blur{background:var(--panel)!important}}
+@media(prefers-reduced-motion:reduce){#iphone-frame .orbit circle{transition:none}}
+#iphone-frame #ideas29{background:radial-gradient(ellipse at 0 0,var(--accent-soft),transparent 75%),var(--panel);padding:15px;border-radius:23px;border:1px solid var(--line)}
+#ideas29 header,#ideas29 form,#ideas29 .chips29,#ideas29 .idea29,#more29{display:flex;align-items:center;gap:8px}
+#ideas29 header>svg,#ideas29 #more29{color:var(--accent-strong)}
+#ideas29 header button{margin-left:auto;color:var(--muted);padding:8px}
+#ideas29 svg{width:18px;height:18px}
+#ideas29 .chips29{overflow:auto;scrollbar-width:none;padding:11px 0}
+#ideas29 .chips29 button,#ideas29 .idea29 button{flex:none;border-radius:24px;padding:9px 11px;font-size:12px;font-weight:550;background:var(--panel);border:1px solid var(--line)}
+#ideas29 form{background:var(--panel);padding:4px;border-radius:28px;box-shadow:inset 0 0 0 1px var(--line)}
+#iphone-frame #ideas29 form input:not([type=checkbox]):not([type=file]){flex:1;min-width:0;background:transparent!important;border:0!important;padding:5px 10px}
+#ideas29 form button{background:var(--ink);color:var(--panel);border-radius:100%;padding:10px}
+#talk29{max-height:310px;overflow-y:auto;overscroll-behavior:contain;line-height:1.5}
+#talk29 p{margin:10px 0}
+#talk29 .mine{width:fit-content;max-width:88%;margin-left:auto;padding:8px 13px;border-radius:17px 17px 4px 17px;background:var(--ink);color:var(--panel);overflow-wrap:anywhere}
+#ideas29 .idea29{padding:9px 0;border-top:1px solid var(--line);justify-content:space-between;font-weight:600}
+#ideas29 .idea29 button{color:var(--accent-strong)}
+#ideas29 #more29{font-weight:600;font-size:12px;margin:12px auto 0;min-height:32px}
+#ideas29 .idea29 a svg{display:inline;margin-left:5px;width:14px;height:14px;vertical-align:middle}

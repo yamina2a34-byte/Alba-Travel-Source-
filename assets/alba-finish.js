@@ -31,7 +31,7 @@ if(expenseForm){createSheet('alba-expense-add-modal','Nouvelle dépense','<div i
 createSheet('alba-duplicate-modal','Inspiration similaire','<p id="alba-duplicate-copy" class="alba-sheet-copy"></p><div class="alba-sheet-actions"><button type="button" id="alba-duplicate-existing">Voir l’inspiration existante</button><button type="button" id="alba-duplicate-keep" class="alba-solid">Ajouter quand même</button></div>');
 createSheet('alba-restore-modal','Restaurer une sauvegarde','<div id="alba-restore-summary" class="alba-sheet-copy"></div><div class="alba-sheet-actions"><button type="button" onclick="closeModal(\'alba-restore-modal\')">Annuler</button><button type="button" id="alba-restore-confirm" class="alba-solid">Fusionner les voyages</button></div>');
 createSheet('alba-batch-plan-modal','Planifier la sélection','<label for="alba-batch-plan-day" class="alba-field-label">Journée</label><select id="alba-batch-plan-day"></select><label for="alba-batch-plan-time" class="alba-field-label">À partir de</label><input id="alba-batch-plan-time" type="time" value="09:00"><p id="alba-batch-plan-note" class="alba-sheet-copy"></p><button type="button" id="alba-batch-plan-confirm" class="alba-solid">Programmer</button>');
-createSheet('alba-info-modal','À propos du copilote','<p class="alba-sheet-copy">Le copilote analyse localement tes données, les prévisions et tes inspirations. Ce n’est pas un modèle génératif intégré. Les recherches de lieux et la météo nécessitent Internet, sauf données mémorisées. Pour les rappels, l’application doit être ouverte pour les notifications locales.</p><p class="alba-sheet-copy">Vérifie les horaires d’ouverture, tarifs et conditions de déplacement avant de partir.</p>');
+createSheet('alba-info-modal','À propos du copilote','<p class="alba-sheet-copy">Le copilote analyse localement tes données, les prévisions et tes inspirations. Dans Inspirations, un modèle local complète les suggestions si le navigateur en fournit un. Les recherches de lieux et la météo nécessitent Internet, sauf données mémorisées. Pour les rappels, l’application doit être ouverte pour les notifications locales.</p><p class="alba-sheet-copy">Vérifie les horaires d’ouverture, tarifs et conditions de déplacement avant de partir.</p>');
 window.openCopilotInfo=()=>openSheet('alba-info-modal');
 createSheet('alba-batch-unplan-modal','Remettre à trier','<p class="alba-sheet-copy">Les étapes liées à ces inspirations seront retirées de l’itinéraire. Les inspirations et leurs documents restent enregistrés. Les étapes créées manuellement ne sont pas supprimées.</p><button type="button" id="alba-unplan-confirm" class="alba-solid">Confirmer</button>');
 createSheet('alba-inspo-delete-modal','Retirer l’inspiration','<p id="alba-inspo-delete-copy" class="alba-sheet-copy"></p><button type="button" id="alba-inspo-delete-confirm" class="alba-danger">Supprimer l’inspiration</button>');
@@ -182,13 +182,13 @@ $('alba-restore-input')?.addEventListener('change',async e=>{
    openSheet('alba-restore-modal');
  }catch(err){pendingRestore=null;showToast('Restauration impossible : '+err.message);}
 });
-$('alba-restore-confirm')?.addEventListener('click',()=>{
+$('alba-restore-confirm')?.addEventListener('click',async ()=>{
  if(!pendingRestore)return;
  try{
    // Recompute against latest state, and commit once. Quota failure leaves the original untouched.
    const plan=mergeBackup(state,pendingRestore.input),encoded=JSON.stringify(plan.state);
-   localStorage.setItem(STORAGE_KEY,encoded);
-   state=plan.state;pendingRestore=null;try{localStorage.setItem('noma_travel_v4_state',encoded);}catch(_){}
+   write29(encoded);if(!await pendingWrite)throw Error();
+   state=plan.state;pendingRestore=null;
    stampBackup('restored');closeModal('alba-restore-modal');renderHome();if(getTrip())refreshTripUI();
    if(storageMode==='hybrid'&&albaUserId&&!isHydrating)scheduleCloudSync();
    showToast(plan.stats.newTrips+' ajouté(s), '+plan.stats.merged+' fusionné(s)');
@@ -602,4 +602,51 @@ const helpPatterns=[/Appui long (?:ou|pour|:|sur)/i,/Maintenir .*pour déplacer/
 for(const el of frame.querySelectorAll('p,span,small')){if(el.children.length===0&&helpPatterns.some(re=>re.test(el.textContent.trim())))el.classList.add('alba-ios-silent-copy');}
 icons();
 window.albaV28QA={quickParse,inspectLink,canonical,findDuplicate,nextFree,budgetPace,validateState,mergeBackup};
+})();
+
+/* V29 — continuous polar hit testing also works in the gaps between slices. */
+window.albaRing=function(root,rows,colors,total,format){
+ const ring=root.querySelector('.alba-donut'),center=ring.firstElementChild;
+ ring.classList.add('orbit');ring.setAttribute('role','group');
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 240 240');svg.setAttribute('aria-hidden','true');ring.prepend(svg);
+ let offset=0,active=-2,pointer=null,moved=false,first;
+ const slices=rows.map(({val},i)=>{
+  const part=val/total,arc=document.createElementNS(svg.namespaceURI,'circle');
+  for(const [k,v] of Object.entries({cx:120,cy:120,r:91,fill:'none',stroke:colors[i%colors.length],'stroke-width':27,pathLength:1,'stroke-dasharray':(part-(rows.length===1?0:Math.min(.005,part*.15)))+' 1','stroke-dashoffset':-offset,transform:'rotate(-90 120 120)'}))arc.setAttribute(k,v);
+  svg.append(arc);offset+=part;return {arc,end:offset};
+ });
+ const selected=rows.findIndex(r=>r.label===expenseCategoryFilter);
+ const paint=i=>{
+  if(i===active)return;active=i;
+  slices.forEach(({arc},k)=>{arc.style.strokeWidth=k===i?'41':'27';arc.style.opacity=i===-1||i===k?'1':'.62'});
+  center.querySelector('small').textContent=i<0?'Dépensé':rows[i].label;
+  center.querySelector('strong').textContent=format(i<0?total:rows[i].val);
+  center.querySelector('em').textContent=i<0?'':(100*rows[i].val/total).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %';
+ };
+ center.append(document.createElement('em'));paint(selected);
+ function index(e){const b=ring.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
+ if(Math.hypot(x,y)<b.width*.269)return -1;
+ const f=(Math.atan2(x,-y)/(2*Math.PI)+1)%1;return slices.findIndex(s=>f<s.end);}
+ ring.onpointerdown=e=>{if(pointer!==null||e.button!==0)return;pointer=e.pointerId;first=index(e);moved=false;ring.setPointerCapture(pointer);paint(first)};
+ ring.onpointermove=e=>{if(pointer===e.pointerId){const i=index(e);if(i!==first)moved=true;paint(i)}};
+ ring.onpointercancel=()=>{pointer=null;paint(selected)};
+ ring.onpointerup=e=>{if(e.pointerId!==pointer)return;pointer=null;const i=index(e);expenseCategoryFilter=i<0||(!moved&&i===selected)?null:rows[i].label;renderBudget()};
+};
+(()=>{
+ const nav=document.querySelector('nav.ios-tab-blur');if(!nav)return;
+ let drag=null,suppress=false;
+ nav.addEventListener('pointerdown',e=>{if(e.button!==0)return;suppress=false;drag={x:e.clientX,id:e.pointerId};});
+ nav.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.active&&Math.abs(e.clientX-drag.x)<8)return;
+  drag.active=true;nav.setPointerCapture(e.pointerId);
+  const r=nav.getBoundingClientRect();drag.i=Math.max(0,Math.min(3,(e.clientX-r.left)/r.width*4-.5));
+  nav.classList.add('gliding');nav.style.setProperty('--glide',drag.i);
+ });
+ nav.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;
+  if(drag.active){suppress=true;switchTab(nav.querySelectorAll('.nav-btn')[Math.round(drag.i)].dataset.tab);setTimeout(()=>suppress=false,350)}
+  drag=null;nav.classList.remove('gliding')});
+ nav.addEventListener('pointercancel',()=>{drag=null;nav.classList.remove('gliding')});
+ nav.addEventListener('click',e=>{if(suppress&&e.detail){e.stopImmediatePropagation();e.preventDefault();suppress=false}},true);
 })();

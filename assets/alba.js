@@ -208,6 +208,49 @@
         // --- STATE ---
         let localStateReadError = false;
         let state = loadState();
+        let expandedStore=false, db29, pendingWrite=Promise.resolve(true), ready29=false;
+        function vault29(encoded){
+            return new Promise((resolve,reject)=>{
+                if(!db29)return reject(new Error('Stockage étendu indisponible'));
+                const tx=db29.transaction('snapshots',encoded===undefined?'readonly':'readwrite');
+                const store=tx.objectStore('snapshots');
+                const request=encoded===undefined?store.get(STORAGE_KEY):store.put(encoded,STORAGE_KEY);
+                tx.oncomplete=()=>resolve(request.result);
+                tx.onabort=()=>reject(tx.error||Error('Stockage saturé'));
+            });
+        }
+        async function start29(){
+            try{
+                db29=await new Promise((resolve,reject)=>{
+                    const r=indexedDB.open('alba-travel-local-v29',1);
+                    r.onupgradeneeded=()=>r.result.createObjectStore('snapshots');
+                    r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+                });
+                const saved=await vault29();
+                if(saved===undefined&&localStorage.getItem('alba_extended_v29'))throw Error('Copie étendue non disponible');
+                if(saved!==undefined){
+                    expandedStore=true;
+                    const parsed=JSON.parse(saved);
+                    if(!Array.isArray(parsed.trips))throw Error('Copie illisible');
+                    state=parsed;localStateReadError=false;
+                }
+            }catch(err){
+                if(expandedStore||localStorage.getItem('alba_extended_v29')){localStateReadError=true;showToast('Sauvegarde étendue inaccessible. Relance ALBA.');}
+                console.warn('Stockage étendu',err);
+            }
+            ready29=true;
+        }
+        function write29(encoded){
+            if(!expandedStore){
+                try{localStorage.setItem(STORAGE_KEY,encoded);pendingWrite=Promise.resolve(true);return true;}
+                catch(err){if(!db29)throw err;expandedStore=true;}
+            }
+            pendingWrite=vault29(encoded).then(()=>{
+                try{localStorage.setItem('alba_extended_v29','1')}catch(_){}
+                return true;
+            }).catch(err=>{console.warn('ALBA stockage',err);showToast('Écriture impossible. Exporte une sauvegarde avant de quitter.');return false;});
+            return true;
+        }
         let activeTripId = null;
         let isEurFirst = true;
         let inspoBookedFlag = false;
@@ -250,7 +293,7 @@
             currentThemePreference = mode; localStorage.setItem('alba_theme_preference', mode); applyTheme();
         }
         function openPreferencesModal() {
-            applyTheme(); refreshStoragePreferenceUI(); document.getElementById('preferences-modal').classList.remove('hidden'); lucide.createIcons();
+            applyTheme(); refreshStoragePreferenceUI(); document.getElementById('v29-storage').textContent=(expandedStore?'Stockage étendu':'Sur cet appareil')+' · '+(new Blob([JSON.stringify(state)]).size/1048576).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Mo'+(getTrip()&&isProtectedLocalTrip(getTrip())?' · Ce voyage est conservé uniquement sur cet appareil.':''); document.getElementById('preferences-modal').classList.remove('hidden'); lucide.createIcons();
         }
         async function openAccountModal() {
             document.getElementById('account-modal').classList.remove('hidden');
@@ -511,9 +554,7 @@
             const changedTrip = activeTripId ? state.trips.find(t => t.id === activeTripId) : null;
             if (changedTrip) changedTrip.updated_at = new Date().toISOString();
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                // Maintient aussi la clé historique pour compatibilité avec les anciens exports.
-                try { localStorage.setItem('noma_travel_v4_state', JSON.stringify(state)); } catch(e) { console.warn('Copie historique non actualisée',e); }
+                write29(JSON.stringify(state));
             } catch (e) {
                 showToast('Stockage local saturé (photo trop lourde)');
                 return false;
@@ -679,7 +720,7 @@ function normalizeAlbaTripTitle(value) {
                         new Date(currentUpdatedAt).getTime() >= new Date(remoteUpdatedAt).getTime()) return;
                     isApplyingRemoteTrip = true;
                     state.trips[index] = { ...row.data, id: row.id, title: row.title, _albaOwnerId: row.owner_id, _albaRole: current._albaRole || 'editor' };
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    write29(JSON.stringify(state));
                     if (activeTripId === row.id) refreshTripUI();
                     isApplyingRemoteTrip = false;
                     showToast('Voyage mis à jour par un compagnon');
@@ -749,7 +790,7 @@ function normalizeAlbaTripTitle(value) {
                 // Cloud wins for existing IDs/titles; genuinely local trips are migrated once.
                 state.trips = [...cloudTrips, ...localTrips];
                 state.trips.forEach(t => { t.id = ensureUuid(t.id); });
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                write29(JSON.stringify(state));
                 isHydrating = false;
                 if (localTrips.length) await syncTripsToCloud();
                 await acceptTripInviteFromUrl();
@@ -3392,10 +3433,10 @@ function normalizeAlbaTripTitle(value) {
             saveState(); renderBudget(); showToast('Remboursement enregistré');
         }
 
-        function addExpense() {
+        async function addExpense() {
             const trip = getTrip(); if(!trip||trip._albaRole==='viewer')return;
             const label = document.getElementById('exp-label').value.trim();
-            const raw = parseFloat(document.getElementById('exp-amount').value);
+            const raw = albaMoney(document.getElementById('exp-amount').value);
             const category = document.getElementById('exp-category').value;
             const method = document.getElementById('exp-payment-method').value;
             const day = document.getElementById('exp-day-select').value;
@@ -3412,14 +3453,19 @@ function normalizeAlbaTripTitle(value) {
             if (!splitWith.length) { showToast('Sélectionne au moins une personne'); return; }
             const entry={ id: Date.now(), label, amountEur, category, method, day, paidBy, note, splitWith, createdAt: Date.now(),originalAmount:raw,originalCurrency:expCurrency,rateUsed,rateMode:expCurrency==='EUR'?'EUR':albaRates(trip).mode };
             trip.expenses.unshift(entry);
-            if(!saveState()){trip.expenses.shift();return;} 
+            const submit=document.getElementById('add-expense-btn');
+            submit.disabled=true;
+            const committed=saveState()&&await pendingWrite;
+            submit.disabled=false;
+            if(!committed){trip.expenses=trip.expenses.filter(x=>x!==entry);return;}
+            if(getTrip()?.id!==trip.id)return; 
             selectedExpenseParticipants = [...people];
             document.getElementById('exp-label').value = '';
             document.getElementById('exp-amount').value = '';
             if(document.getElementById('exp-note')) document.getElementById('exp-note').value = '';
             renderBudget();
             if(document.getElementById('alba-expense-add-modal'))closeModal('alba-expense-add-modal');
-            showToast('Dépense ajoutée');
+            showToast(isProtectedLocalTrip(trip)||storageMode==='local'?'Dépense enregistrée sur cet appareil':'Dépense ajoutée');
         }
 
         function editExpense(id) {
@@ -3558,7 +3604,7 @@ function normalizeAlbaTripTitle(value) {
             const grouping=new Map();
             for(const e of trip.expenses) {
                 const label=budgetChartMode==='category' ? (e.category||'Autre') : (e.day||'Jour 1');
-                grouping.set(label,(grouping.get(label)||0)+(Number(e.amountEur)||0));
+                grouping.set(label,(grouping.get(label)||0)+Math.round((albaMoney(e.amountEur)||0)*100)/100);
             }
             const rows=[...grouping].map(([label,val])=>({label,val})).filter(r=>r.val>0);
             rows.sort(budgetChartMode==='category'?(a,b)=>b.val-a.val:(a,b)=>a.label.localeCompare(b.label,'fr',{numeric:true}));
@@ -3573,6 +3619,7 @@ function normalizeAlbaTripTitle(value) {
                     const pct=Math.round(r.val/total*100),selected=expenseCategoryFilter===r.label;
                     return '<button type="button" class="alba-chart-row'+(selected?' is-selected':'')+'" data-budget-filter="'+escapeHtml(r.label)+'" aria-pressed="'+selected+'"><span class="alba-chart-dot" style="background:'+colors[i%colors.length]+'"></span><span class="alba-chart-label">'+escapeHtml(r.label)+(budgetChartMode==='day'?'<span class="alba-day-bar" style="--bar:'+r.val/max*100+'%;--bar-color:'+colors[i%colors.length]+'"></span>':'')+'</span><strong>'+escapeHtml(historyMoney(r.val))+'</strong><small>'+pct+' %</small></button>';
                 }).join('')+'</div>';
+                if(donut)window.albaRing?.(chartEl,rows,colors,total,historyMoney);
                 chartEl.querySelectorAll('[data-budget-filter]').forEach(b=>b.onclick=()=>toggleExpenseCategoryFilter(b.dataset.budgetFilter));
             }
 
@@ -3588,7 +3635,7 @@ function normalizeAlbaTripTitle(value) {
             const methodFilter=document.getElementById('budget-method-filter').value;
             if(methodFilter!=='all')list=list.filter(e=>(e.method||'CB')===methodFilter);
             if (expenseCategoryFilter) {
-                list = list.filter(e => e.category === expenseCategoryFilter || (e.day || 'Jour 1') === expenseCategoryFilter);
+                list = list.filter(e => (e.category||'Autre') === expenseCategoryFilter || (e.day || 'Jour 1') === expenseCategoryFilter);
             }
             const searchTerm = (document.getElementById('budget-search')?.value || '').trim().toLocaleLowerCase('fr-FR');
             if (searchTerm) list = list.filter(e => [e.label,e.category,e.day,e.paidBy,e.method,e.note].some(v => String(v || '').toLocaleLowerCase('fr-FR').includes(searchTerm)));
@@ -4291,7 +4338,7 @@ function normalizeAlbaTripTitle(value) {
                 const deltaX = touch.clientX - touchStartX;
                 const deltaY = Math.abs(touch.clientY - touchStartY);
 
-                if (touchStartX <= 45 && deltaX > 75 && deltaY < 60) {
+                if (e.target.closest?.("nav,.orbit")) return; if (touchStartX <= 45 && deltaX > 75 && deltaY < 60) {
                     const modals = ['qr-modal', 'item-detail-modal', 'trip-actions-modal', 'edit-trip-header-modal', 'edit-inspo-modal', 'flight-modal', 'luggage-modal', 'transit-modal', 'rental-modal', 'currency-modal', 'create-trip-modal', 'assign-modal', 'step-modal', 'companions-modal', 'templates-modal', 'share-modal', 'doc-modal', 'preferences-modal', 'account-modal', 'trash-modal', 'reservation-modal'];
                     for (const id of modals) {
                         const el = document.getElementById(id);
@@ -4319,7 +4366,8 @@ function normalizeAlbaTripTitle(value) {
             }, { passive: true });
         })();
 
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
+            await start29();
             const createAccountButton = document.getElementById('account-create-button');
             if (createAccountButton) createAccountButton.addEventListener('click', createAlbaAccount);
             applyTheme();
@@ -4330,6 +4378,7 @@ function normalizeAlbaTripTitle(value) {
             if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js').catch(err => console.warn('ALBA offline worker:', err));
         });
         window.addEventListener('online', () => {
+            if(!ready29)return;
             if (storageMode === 'hybrid') {
                 initCloudSync({ throwOnError: true })
                     .then(() => scheduleCloudSync())
@@ -4337,6 +4386,7 @@ function normalizeAlbaTripTitle(value) {
             }
         });
     document.addEventListener('visibilitychange', () => {
+        if(!ready29)return;
         if (document.hidden) {
             // Dernière tentative immédiate avant mise en veille ; la copie locale reste toujours disponible.
             if (storageMode === 'hybrid' && albaUserId) {

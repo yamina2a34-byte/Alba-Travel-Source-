@@ -450,6 +450,71 @@
   const oldExit=window.exitTripToHome;
   window.exitTripToHome=function(){sequence++;liveSequence++;control?.abort();searchControl?.abort();if(!mount.classList.contains('hidden'))closeModal('ai-planner-modal');return oldExit.apply(this,arguments);};
   // Keep the assistant independent of legacy local state or cloud sync.
+  const ideas=document.createElement('section');
+  ideas.id='ideas29';
+  ideas.innerHTML='<header><i data-lucide="compass"></i><h2>Une idée de sortie ?</h2><button type="button" aria-label="Nouvelle discussion" id="fresh29"><i data-lucide="rotate-ccw"></i></button></header><div id="talk29" role="log" aria-live="polite"></div><div class="chips29"><button>Demain sous la pluie</button><button>Gratuit</button><button>Spot photo</button><button>Autre idée</button></div><form id="ask29"><input maxlength="450" autocomplete="off" placeholder="De quoi as-tu envie ?" aria-label="Demander une inspiration"><button aria-label="Envoyer"><i data-lucide="arrow-up"></i></button></form><button id="more29">Explorer avec le Copilote <i data-lucide="arrow-up-right"></i></button>';
+  $('tab-inspirations').append(ideas);
+  const log29=$('talk29'),input29=$('ask29').querySelector('input');
+  let session29=null,owner29=null,turn29=0,history29=[],used29=new Set(),place29='';
+  function reset29(){turn29++;session29?.destroy?.();session29=null;history29=[];used29.clear();log29.replaceChildren();input29.value='';place29='';owner29=getTrip()?.id;}
+  $('fresh29').onclick=reset29;
+  const originalOpen29=window.openTrip;
+  window.openTrip=function(id){const value=originalOpen29.apply(this,arguments);if(owner29!==id)reset29();return value;};
+  const options29=[
+    ['Galerie de photographie','Lieu à visiter','galerie photo','art culture photo exposition galerie',1,1],
+    ['Pause dans un café-librairie','Café','café librairie','cafe calme repos livre',1,0],
+    ['Marché couvert et spécialités locales','Lieu à visiter','marché couvert','marche manger cuisine shopping',1,1],
+    ['Musée des arts et traditions','Lieu à visiter','musée arts traditions','musee histoire culture art',1,0],
+    ['Atelier de céramique','Activités','atelier poterie','atelier creatif poterie activite',1,0],
+    ['Exposition en bibliothèque','Lieu à visiter','bibliothèque exposition','livre culture exposition calme',1,1],
+    ['Balade dans les ruelles historiques','Spot photo','centre historique','photo architecture balade histoire',0,1],
+    ['Coucher de soleil sur les hauteurs','Sunset View','belvédère','photo soleil vue soir panorama',0,1],
+    ['Promenade au jardin botanique','Activités','jardin botanique','parc jardin nature promenade calme',0,1],
+    ['Déjeuner de spécialités locales','Restaurant','restaurant traditionnel','restaurant manger diner dejeuner cuisine',1,0],
+    ['Promenade au bord de l’eau','Spot photo','promenade front de mer','mer plage balade photo',0,1],
+    ['Salon de thé et pâtisseries','Café','salon de thé','cafe gouter calme dessert',1,0]
+  ];
+  function line29(str,cls=''){const p=document.createElement('p');p.className=cls;p.textContent=str;log29.append(p);log29.scrollTop=log29.scrollHeight;return p;}
+  async function reply29(raw){
+    const t=getTrip();if(!t||!raw.trim())return;
+    const token=++turn29;line29(raw,'mine');input29.value='';
+    const previousCity=place29;const explicit=raw.match(/(?:^|\s)(?:à|sur|vers)\s+([\p{L}][\p{L} '-]*?)(?=\s+(?:demain|avec|pour|quand|sans|si|ce|en|mais|sous)\b|[?.,!]|$)/iu);
+    place29=explicit?.[1]?.trim()||window.albaInspoCityFilter||place29||guessCity(t,selectedDay)||'';
+    if(previousCity&&previousCity!==place29){used29.clear();history29=[];}history29.push(raw);history29=history29.slice(-5);
+    const q=normalized(history29.join(' ')),last=normalized(raw);
+    const wet=/pleut|pluie|averse|couvert|interieur/.test(q)&&!/soleil|plein air|dehors|sans pluie/.test(last);
+    const free=/gratuit|sans payer|petit budget|pas cher|0 euro/.test(q);
+    const rank=x=>x[3].split(' ').reduce((a,w)=>a+(last.includes(w)?6:q.includes(w)?2:0),0);
+    const pool=options29.filter(x=>(!wet||x[4])&&(!free||x[5])&&!normalized(last).includes('sans '+x[3].split(' ')[0])).sort((a,b)=>rank(b)-rank(a));
+    const picks=pool.filter(x=>!used29.has(x[0])).slice(0,2);
+    const city=place29;
+    const msg=line29(picks.length?(wet?'Pour rester au sec':picks.length===1?'Encore une piste':'Je te propose deux pistes')+(city?' à '+city:'')+(free?', avec entrée libre à vérifier.':'.'):'J’ai fait le tour de cette sélection. Essaie une autre ville ou explore les adresses du Copilote.');
+    for(const [title,cat,query] of picks){
+      used29.add(title);
+      const box=document.createElement('div');box.className='idea29';
+      const a=document.createElement('a');a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query+' '+city);a.target='_blank';a.rel='noopener noreferrer';a.textContent=title;const arrow=document.createElement('i');arrow.dataset.lucide='arrow-up-right';a.append(arrow);box.append(a);
+      if(t._albaRole!=='viewer'){
+        const add=document.createElement('button');add.textContent='+ Garder';add.onclick=()=>{
+          if(getTrip()?.id!==t.id||getTrip()?._albaRole==='viewer')return;
+          if(pendingPhotoDataUrl||inspoBookedFlag||[...$('inspo-add-form').querySelectorAll('input:not([type=file])')].some(el=>el.value.trim())){toggleInspoAdd();showToast('Termine ton brouillon avant de garder cette idée');return;}
+          toggleInspoAdd();$('inspo-url-input').value=a.href;$('inspo-url-input').dispatchEvent(new Event('input'));$('inspo-title-input').value=title;$('inspo-city-input').value=city;$('inspo-category-select').value=cat;$('inspo-category-select').dispatchEvent(new Event('change'));
+        };box.append(add);
+      }
+      log29.append(box);icons();
+    }
+    log29.scrollTop=log29.scrollHeight;
+    try{
+      const model=globalThis.LanguageModel;
+      if(!model||await model.availability()!=='available'||turn29!==token)return;
+      if(!session29)session29=await model.create();
+      const result=await session29.prompt('En français, comme guide de voyage, propose une seule idée concrète en 45 mots maximum. Pas de tarif, horaire ou adresse inventés. Ville : '+city+'. Demandes successives : '+history29.join(' / '));
+      if(token===turn29&&result)line29(result,'generated29');
+    }catch(_){}
+  }
+  ideas.querySelectorAll('.chips29 button').forEach(b=>b.onclick=()=>reply29(b.textContent));
+  $('ask29').onsubmit=e=>{e.preventDefault();reply29(input29.value.trim())};
+  $('more29').onclick=()=>{openAiPlannerModal();if(place29){cityInput.value=place29;current.cityEdited=true;}if(history29.length)ask(history29.join(' '));};
+
   window.albaCopilotInternals={parseIntent,availableSlots,occupation,getBudget,weatherMode};
 })();
 
